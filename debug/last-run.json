@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-11-28T16:56:30.538939+00:00",
+  "inicio": "2026-11-28T19:41:18.043924+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261128",
@@ -121,7 +121,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;b866cd17&#46;1795884994&#46;20191829 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;b866cd17&#46;1795884994&#46;20191829</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;530ed217&#46;1795894882&#46;65a8ab63 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;530ed217&#46;1795894882&#46;65a8ab63</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 56,
@@ -134,5 +134,5 @@
     "JUVENTUD Y JUSTICIA INTERGENERACIONAL — menos de cinco palabras"
   ],
   "semanas": [],
-  "fin": "2026-11-28T16:56:53.047881+00:00"
+  "fin": "2026-11-28T19:41:40.344021+00:00"
 }
