@@ -1,58 +1,273 @@
 {
-  "inicio": "2026-12-02T05:52:03.660852+00:00",
+  "inicio": "2026-12-02T06:40:24.955374+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261202",
-      "status": 404
+      "status": 200,
+      "bytes": 236076
     },
     {
-      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261201",
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261202",
       "status": 200,
-      "bytes": 376859
+      "bytes": 236076
     },
     {
-      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261201",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25303",
       "status": 200,
-      "bytes": 376859
+      "bytes": 109238
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25304",
+      "status": 200,
+      "bytes": 14694
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25305",
+      "status": 200,
+      "bytes": 14650
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25306",
+      "status": 200,
+      "bytes": 14515
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25307",
+      "status": 200,
+      "bytes": 14539
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25308",
+      "status": 200,
+      "bytes": 15052
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25309",
+      "status": 200,
+      "bytes": 14626
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25310",
+      "status": 200,
+      "bytes": 14905
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25311",
+      "status": 200,
+      "bytes": 14736
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25312",
+      "status": 200,
+      "bytes": 14568
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25313",
+      "status": 200,
+      "bytes": 14644
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25314",
+      "status": 200,
+      "bytes": 14792
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25315",
+      "status": 200,
+      "bytes": 15024
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25316",
+      "status": 200,
+      "bytes": 14570
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25317",
+      "status": 200,
+      "bytes": 14726
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25318",
+      "status": 200,
+      "bytes": 14725
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25319",
+      "status": 200,
+      "bytes": 14746
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25320",
+      "status": 200,
+      "bytes": 14599
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25321",
+      "status": 200,
+      "bytes": 14655
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25322",
+      "status": 200,
+      "bytes": 14565
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25323",
+      "status": 200,
+      "bytes": 15945
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25324",
+      "status": 200,
+      "bytes": 14745
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25325",
+      "status": 200,
+      "bytes": 14860
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25326",
+      "status": 200,
+      "bytes": 14854
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25327",
+      "status": 200,
+      "bytes": 14839
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25328",
+      "status": 200,
+      "bytes": 14605
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25329",
+      "status": 200,
+      "bytes": 15114
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25330",
+      "status": 200,
+      "bytes": 70031
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
       "status": 403
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25331",
+      "status": 200,
+      "bytes": 15400
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25332",
+      "status": 200,
+      "bytes": 15282
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25334",
+      "status": 200,
+      "bytes": 14590
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25335",
+      "status": 200,
+      "bytes": 31908
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25336",
+      "status": 200,
+      "bytes": 22536
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25337",
+      "status": 200,
+      "bytes": 22127
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25338",
+      "status": 200,
+      "bytes": 30525
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25339",
+      "status": 200,
+      "bytes": 476550
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25340",
+      "status": 200,
+      "bytes": 37490
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25341",
+      "status": 200,
+      "bytes": 18995
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25342",
+      "status": 200,
+      "bytes": 56960
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25343",
+      "status": 200,
+      "bytes": 16188
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25344",
+      "status": 200,
+      "bytes": 28297
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25346",
+      "status": 200,
+      "bytes": 34484
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25347",
+      "status": 200,
+      "bytes": 22332
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25348",
+      "status": 200,
+      "bytes": 59993
     }
   ],
   "nombramientos": {
-    "fecha": "2026-12-01",
+    "fecha": "2026-12-02",
     "fuente": "api",
-    "incluidos": 7,
+    "incluidos": 4,
     "descartes": {
-      "nombre sin patrón reconocido": 3,
-      "sin nombre propio": 7,
-      "II.B: sin nombre propio": 70
+      "sin nombre propio": 11,
+      "II.B: sin nombre propio": 29
     }
   },
   "provincias": {
-    "fecha": "2026-12-01",
-    "incluidos": 5,
+    "fecha": "2026-12-02",
+    "incluidos": 6,
     "descartes": {
-      "ambiguo sin contexto: Leon": 1
+      "ambiguo sin contexto: Guadalajara": 1
     }
   },
   "empleo": {
-    "fecha": "2026-12-01",
-    "incluidos": 70
+    "fecha": "2026-12-02",
+    "incluidos": 29
   },
   "403": {
     "url": "https://www.congreso.es/es/opendata/intervenciones",
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;8b1c2117&#46;1796190728&#46;ee58e2c <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;8b1c2117&#46;1796190728&#46;ee58e2c</P> </BODY> </HTML>"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;8615d617&#46;1796193656&#46;bfe53076 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;8615d617&#46;1796193656&#46;bfe53076</P> </BODY> </HTM"
   },
   "resumen": {
-    "boe_entradas": 97,
+    "boe_entradas": 76,
     "congreso_piezas": 0,
     "senado_docs": 0
   },
   "semanas": [],
-  "fin": "2026-12-02T05:52:11.966356+00:00"
+  "fin": "2026-12-02T06:41:15.242287+00:00"
 }
