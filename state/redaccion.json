@@ -15841,11 +15841,18 @@
   },
   "BOE-A-2026-25443": {
    "huella": "8de75685f2d412e7",
-   "descartado": "acaba en el número «2026» sin decir de qué",
-   "intentos": 1
+   "fuente": "ce06ddc1cce8b854",
+   "titular": "Trabajo registra la revisión salarial de Patentes Talgo hasta 2029",
+   "entradilla": "El Ministerio de Trabajo publica el acuerdo alcanzado entre la empresa Patentes Talgo y el Comité Intercentros para actualizar los sueldos entre 2026 y 2029.",
+   "claves": [
+    "La Dirección General de Trabajo ordena la inscripción y publicación oficial del acuerdo de revisión salarial para los años 2026, 2027, 2028 y 2029 del VII Convenio colectivo de Patentes Talgo, SLU.",
+    "El pacto fue suscrito el 14 de abril de 2026 por los representantes de la dirección de la empresa y el Comité Intercentros en representación de la plantilla afectada."
+   ],
+   "modelo": "gemini-3.5-flash-lite",
+   "fecha": "2026-12-03"
   }
  },
  "uso": {
-  "2026-12-03": 3
+  "2026-12-03": 4
  }
 }
