@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-03T15:47:51.049738+00:00",
+  "inicio": "2026-12-03T19:41:13.827698+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261203",
@@ -121,7 +121,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;5378ce17&#46;1796312874&#46;9d559938 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;5378ce17&#46;1796312874&#46;9d559938</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;5b0c3417&#46;1796326877&#46;a18db32d <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;5b0c3417&#46;1796326877&#46;a18db32d</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 115,
@@ -136,5 +136,5 @@
     "RÉGIMEN PATRIMONIAL DEL MATRIMONIO — menos de cinco palabras"
   ],
   "semanas": [],
-  "fin": "2026-12-03T15:48:12.347294+00:00"
+  "fin": "2026-12-03T19:41:36.409038+00:00"
 }
