@@ -1095,8 +1095,8 @@ def bloque_ficha_html(r: dict | None, nombre: str, slug: str, esc, fecha) -> str
                 else f" Los datos que tenemos son del {esc(fecha(a))}.")
 
     n, x = r["preguntas"], esc(nombre)
-    solo_titulo = (f'<p class="pf-nota">Solo contamos las preguntas cuyo título menciona {x}. Muchas que tratan '
-                   f'de la provincia no la nombran, así que esta cifra no mide todo lo que se pregunta sobre '
+    solo_titulo = (f'<p class="pf-nota">Solo contamos las preguntas cuyo título menciona {x}. Muchas preguntas que tratan '
+                   f'de la provincia no la nombran en el título, así que esta cifra no mide todo lo que se pregunta sobre '
                    f'ella.</p>')
     if n:
         lis = "".join(

@@ -66,8 +66,8 @@ class Resumen(unittest.TestCase):
         self.assertIn("Por grupo firmante: PP, 3 · Vox, 1.", h)
         self.assertIn("Una pregunta firmada por varios grupos cuenta en cada uno.", h)
         self.assertIn('href="https://www.congreso.es/x?id=2"', h)
-        self.assertIn("Solo contamos las preguntas cuyo título menciona Huesca. Muchas que tratan de la provincia "
-                      "no la nombran, así que esta cifra no mide todo lo que se pregunta sobre ella.", h)
+        self.assertIn("Solo contamos las preguntas cuyo título menciona Huesca. Muchas preguntas que tratan de la provincia "
+                      "no la nombran en el título, así que esta cifra no mide todo lo que se pregunta sobre ella.", h)
         self.assertIn("Periodo: de la primera coincidencia (", h)
         self.assertIn(f"({fecha('2026-02-01')}) a la última ({fecha('2026-05-01')})", h)
         self.assertIn("Secciones del BOE: I, «Disposiciones generales»; III, «Otras disposiciones».", h)
