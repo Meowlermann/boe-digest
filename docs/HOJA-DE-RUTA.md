@@ -84,6 +84,20 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   prioritario y de noticias (E8) y revisión de 4xx y canonicales (E9). El
   Senado sigue fuera.
 
+- **PR B «Fichas de provincia: qué se pregunta y qué publica el BOE»** (B2
+  del plan de fichas de provincia), abierta el 8 de diciembre de 2026, sin
+  fusionar y sin apilar sobre la PR A (#126). En las 52
+  `/diputados/provincia-*.html`, tras «Reparto de escaños» y antes de
+  «Preguntas frecuentes», dos secciones con las cifras de `/provincias/X.html`
+  (`provincias.resumen_fichas`, mismas reglas): cuántas preguntas al Gobierno
+  nombran X y cuántas firman sus diputados, con su periodo, el reparto por
+  grupo firmante y las 5 más recientes con su enlace al Congreso; y cuántas
+  disposiciones del BOE (secciones I y III) la nombran, por tipo, con las 5
+  más recientes y su BOE-A. Sin días ni estados calculados. `/provincias/` no
+  cambia. Al fusionar con #126: añadir las anclas `prov-preguntas` y
+  `prov-boe` a `elecciones.ANCLAS_FICHA` y la llamada a
+  `_resumen_provincia(prov)` tras `_reparto_provincia` en `resto_p`.
+
 - **#124 «Sitio: página 404 propia»** (E6), fusionada el 8 de diciembre de 2026:
   `/404.html` generada por `paginas_fijas.generar_404`, con la cabecera, el
   pie y el estilo de la web, el buscador de `/buscar/` y enlaces a las

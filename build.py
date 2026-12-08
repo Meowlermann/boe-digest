@@ -5976,6 +5976,37 @@ def renderizar_empleo() -> list:
             if s.get("indexable") or "noindex" not in em.ROBOTS]
 
 
+# PR B (B2): {slug: resumen de /provincias/} para las fichas de provincia de
+# /diputados/; lo llena preparar_resumen_fichas() antes de renderizar_diputados.
+RESUMEN_FICHAS: dict = {}
+
+
+def preparar_resumen_fichas(fichas_dip: list, dias: list) -> None:
+    """Calcula con provincias.resumen_fichas() las cifras de «Qué se pregunta»
+    y «Lo que el BOE publica» de cada provincia (las mismas de /provincias/).
+    Si falla, las fichas salen sin esas dos secciones y se anota."""
+    RESUMEN_FICHAS.clear()
+    try:
+        import congreso_datos as cd
+        import preguntas as pq
+        import provincias as pv
+        RESUMEN_FICHAS.update(pv.resumen_fichas({
+            "escritas": pq.cargar_escritas().get("exp") or {}, "orales": orales_de_ediciones(dias),
+            "fichas": fichas_dip or [], "slug_txt": _slug_txt, "clave_nombre": cd.clave_nombre,
+            "grupo_corto": pq.grupo_corto, "nombre_natural": cd.nombre_natural, "url_ficha": pq.url_ficha,
+            "grupo_ficha": lambda f: cd.GRUPO_CORTO.get((f or {}).get("grupo") or "", ""),
+        }))
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"fichas de provincia: resumen de preguntas y BOE no disponible ({exc})")
+
+
+def _resumen_provincia(prov: str) -> str:
+    """PR B: las dos secciones del resumen en la ficha de provincia."""
+    import provincias as pv
+    ps = _slug_txt(prov)
+    return pv.bloque_ficha_html(RESUMEN_FICHAS.get(ps), nombre_circunscripcion(prov), ps, esc_attr, fmt_date_es)
+
+
 def renderizar_provincias(fichas_dip: list, dias: list) -> list:
     """/provincias/: una página por circunscripción con sus diputados, lo que se
     pregunta y se tramita sobre ella, cómo votan y qué publica el BOE. Las
@@ -6847,7 +6878,8 @@ def renderizar_diputados(fichas: list) -> list:
             f"<dt>Diputados</dt><dd>{len(gente)}</dd>"
             f"<dt>Circunscripción</dt><dd>{esc_html(prov)}</dd>",
             # Tanda E3: reparto por formación y preguntas frecuentes, tras el bloque 29-N.
-            cuerpo_extra=bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)
+            # PR B (B2): qué se pregunta y qué publica el BOE, tras el reparto.
+            cuerpo_extra=bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov) + _resumen_provincia(prov)
             + FAQ_ELECCIONES.get(prov, "")
             + vr.bloque_html(datos_rdl, gente, nombre_circunscripcion(prov), prov)
             + _bloque_senadores(datos_sen, prov)
@@ -7788,6 +7820,7 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
         # datos/ultimas-votaciones.html que escribe renderizar_votaciones; en
         # el otro orden salía el de la pasada anterior.
         extras += renderizar_votaciones(fichas_dip)
+        preparar_resumen_fichas(fichas_dip, todos)       # PR B: antes de las fichas de provincia
         extras += renderizar_diputados(fichas_dip)
         # Los rankings son un añadido: si fallan, la edición sale igual.
         try:

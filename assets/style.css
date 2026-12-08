@@ -2000,6 +2000,19 @@ body:has(.tr-ix-em-prov) .ficha dd a:focus-visible, .tr-ix-em-prov a:focus-visib
 .elec-rep li{padding:.15rem 0}
 .elec-nota,.elec-fuente{margin:.5rem 0;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
 .elec-mas{margin:.7rem 0;font-size:15px}
+/* Fichas de provincia: «Qué se pregunta» y «Lo que el BOE publica» (PR B, B2).
+   Listas simples: sin tarjetas, sin tablas y sin subrayados en ningún estado. */
+.prov-pf p.pf-cifra,.prov-pf p.pf-grupos{margin:0 0 .6rem}
+.norma .cuerpo .prov-pf p.pf-grupos,.norma .cuerpo .prov-pf p.pf-fuente{font:400 14px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.pf-sub{margin:.9rem 0 .3rem;font:700 15px/1.3 "Work Sans",system-ui,sans-serif}
+.pf-lista{list-style:none;margin:0;padding:0}
+.pf-lista li{padding:.45rem 0;line-height:1.4;overflow-wrap:anywhere}
+.pf-ref{display:block;font:400 13px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.prov-pf a,.prov-pf a:link,.prov-pf a:visited,.prov-pf a:hover,.prov-pf a:focus,.prov-pf a:focus-visible,
+.prov-pf a:active{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;border:0}
+.prov-pf a:hover{color:var(--red)}
+.prov-pf a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+.pf-lista a,.pf-mas a{display:inline-block;min-height:24px}
 /* Aviso fijo de la noche del 29-N: un párrafo, sin caja ni subrayado. */
 .elec-aviso{margin:.4rem 0 1rem;font-size:15px;line-height:1.5;color:var(--ink)}
 .elec-indice{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 1rem;padding:0;list-style:none;font-size:14px}
