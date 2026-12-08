@@ -94,7 +94,10 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   grupo firmante y las 5 más recientes con su enlace al Congreso; y cuántas
   disposiciones del BOE (secciones I y III) la nombran, por tipo, con las 5
   más recientes y su BOE-A. Sin días ni estados calculados. `/provincias/` no
-  cambia. Al fusionar con #126: añadir las anclas `prov-preguntas` y
+  cambia, salvo la entidad «&#039;» mal escapada, que se corrige en las dos.
+  Títulos de preguntas cortados a 220 caracteres por `preguntas.py` (se
+  muestran cortados por palabra con «…»; pendiente decidir si se amplía el
+  límite al guardar, lo que exige releer fichas). Al fusionar con #126: añadir las anclas `prov-preguntas` y
   `prov-boe` a `elecciones.ANCLAS_FICHA` y la llamada a
   `_resumen_provincia(prov)` tras `_reparto_provincia` en `resto_p`.
 

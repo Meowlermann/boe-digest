@@ -66,6 +66,12 @@ class Resumen(unittest.TestCase):
         self.assertIn("Por grupo firmante: PP, 3 · Vox, 1.", h)
         self.assertIn("Una pregunta firmada por varios grupos cuenta en cada uno.", h)
         self.assertIn('href="https://www.congreso.es/x?id=2"', h)
+        self.assertIn("Solo contamos las preguntas cuyo título menciona Huesca. Muchas que tratan de la provincia "
+                      "no la nombran, así que esta cifra no mide todo lo que se pregunta sobre ella.", h)
+        self.assertIn("Periodo: de la primera coincidencia (", h)
+        self.assertIn(f"({fecha('2026-02-01')}) a la última ({fecha('2026-05-01')})", h)
+        self.assertIn("Secciones del BOE: I, «Disposiciones generales»; III, «Otras disposiciones».", h)
+        self.assertIn('<span class="pf-id">BOE-A-2026-', h)
         self.assertIn("presentada el", h)
         self.assertIn("respondida el", h)
         self.assertNotIn("(PP) (PP)", h)                       # el grupo de la oral ya va en la firma
@@ -79,13 +85,58 @@ class Resumen(unittest.TestCase):
         r = dict(self.r, preguntas=0, propias=0, grupos=[], recientes_preg=[], periodo_preg=("", ""),
                  boe=0, categorias=[], recientes_boe=[], periodo_boe=("", ""))
         h = pv.bloque_ficha_html(r, "Huesca", "huesca", esc, fecha)
-        self.assertIn("<b>0</b> preguntas al Gobierno nombran Huesca en su título entre el", h)
-        self.assertIn("<b>0</b> disposiciones de las secciones I y III nombran Huesca en su título entre el", h)
+        self.assertIn("<b>0</b> preguntas al Gobierno nombran Huesca en su título. Los datos que tenemos van del", h)
+        self.assertIn("<b>0</b> disposiciones de las secciones I y III nombran Huesca en su título. Los datos "
+                      "que tenemos van del", h)
+        self.assertIn("Solo contamos las preguntas cuyo título menciona Huesca.", h)
+        self.assertIn("Secciones del BOE: I,", h)
         self.assertNotIn("<ul", h)
         self.assertNotIn("Por grupo", h)
 
     def test_sin_resumen_no_sale(self):
         self.assertEqual(pv.bloque_ficha_html(None, "Huesca", "huesca", esc, fecha), "")
+
+
+class Titulos(unittest.TestCase):
+    def test_limite_es_el_de_preguntas_py(self):
+        src = (RAIZ / "preguntas.py").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"\)\[:%d\]" % pv.LIMITE_TITULO_PREGUNTA, src)), 2)
+
+    def test_entero_si_cabe(self):
+        self.assertEqual(pv.titulo_pregunta("Obras en Huesca."), "Obras en Huesca.")
+
+    def test_cortado_por_palabra_con_puntos_suspensivos(self):
+        t = ("Comunicación efectuada desde el Gobierno y recibida el día " * 4)[:pv.LIMITE_TITULO_PREGUNTA]
+        self.assertEqual(len(t), 220)
+        r = pv.titulo_pregunta(t)
+        self.assertTrue(r.endswith("…"))
+        self.assertLess(len(r), 221)
+        self.assertTrue(t.startswith(r[:-1]))
+        self.assertEqual(t[len(r) - 1], " ")                    # el corte cae en un espacio
+        self.assertNotIn(" …", r)
+
+    def test_entidad_partida_por_el_corte(self):
+        for corte in ("&#0", "&#03", "&#039", "&am"):
+            t = ("palabra " * 40)[:220 - len(corte)] + corte
+            self.assertEqual(len(t), 220)
+            self.assertNotIn("&", pv.texto_oficial(t))             # /provincias/: solo se quita la entidad rota
+            r = pv.titulo_pregunta(t)
+            self.assertNotIn("&", r)
+            self.assertTrue(r.endswith("…"), r[-20:])
+
+    def test_entidades_decodificadas_una_vez(self):
+        self.assertEqual(pv.texto_oficial("dossier &#039;Tertulianos&#039; &amp; Co"), "dossier 'Tertulianos' & Co")
+        h = pv.bloque_ficha_html(
+            {"nombre": "H", "preguntas": 1, "propias": 0, "periodo_preg": ("2026-01-01", "2026-01-01"),
+             "periodo_preg_datos": ("", ""), "grupos": [("PP", 1)], "boe": 0, "periodo_boe": ("", ""),
+             "periodo_boe_datos": ("", ""), "categorias": [], "recientes_boe": [],
+             "recientes_preg": [{"fecha": "2026-01-01", "tipo": "Escrita", "propia": False, "externo": True,
+                                 "titulo": pv.titulo_pregunta("El dossier &#039;Tertulianos&#039;"),
+                                 "url": "https://x", "firmantes": [], "grupos": [], "cuando": ("presentada el", "")}]},
+            "Huesca", "huesca", esc, fecha)
+        self.assertIn("El dossier 'Tertulianos'", h)
+        self.assertNotIn("&amp;#", h)
+        self.assertNotIn("&#039", h)
 
 
 class Estilo(unittest.TestCase):
@@ -132,8 +183,8 @@ class Render(unittest.TestCase):
             mf = re.search(r"<b>(\d+)</b> preguntas? al Gobierno nombran? .*? en su título; <b>(\d+)</b>", f)
             self.assertTrue(mp and mf, s)
             self.assertEqual(mf.groups(), mp.groups(), s)
-            per_p = re.search(r'id="preguntas">.*?<p class="rk-nota">(Periodo: [^<]+)</p>', p, re.S).group(1)
-            self.assertIn(per_p, f, s)
+            per_p = re.search(r'id="preguntas">.*?<p class="rk-nota">Periodo: del ([^<]+?) al ([^<]+?)\.</p>', p, re.S)
+            self.assertIn(f"({per_p.group(1)}) a la última ({per_p.group(2)})", f, s)
             lista_p = re.search(r'id="preguntas">.*?<ul class="indice">(.*?)</ul>', p, re.S).group(1)
             hrefs_p = re.findall(r'<li[^>]*><a href="([^"]+)"', lista_p)[:5]
             hrefs_f = re.findall(r'<li><a href="([^"]+)"', f)
@@ -160,6 +211,23 @@ class Render(unittest.TestCase):
                 self.assertIn(i, sec_p, s)
             for u in re.findall(r'<li><a href="([^"]+)"', f):
                 self.assertTrue(u.startswith("https://www.boe.es/"), u)
+
+    def test_sin_entidades_a_la_vista_y_cortes_con_puntos(self):
+        for s, h in list(self.pag.items()) + list(self.prov.items()):
+            self.assertNotIn("&amp;#", h, s)
+            self.assertNotIn("&#039", h, s)
+        for s, h in self.pag.items():
+            for t in re.findall(r'<li><a href="https://www\.congreso\.es[^"]*"[^>]*>(.*?)</a>', h):
+                self.assertLess(len(html_mod.unescape(t)), 222, s)
+                if len(html_mod.unescape(t)) >= 190 and not re.search(r"[.)»\"?!]$", t):
+                    self.assertTrue(t.endswith("…"), (s, t[-40:]))
+
+    def test_boe_a_sin_partir(self):
+        for s, h in self.pag.items():
+            sec = _seccion(h, "prov-boe")
+            ids = re.findall(r"BOE-A-\d{4}-\d+", " ".join(re.findall(r'<span class="pf-ref">(.*?)</span></span>', sec)))
+            self.assertEqual(len(ids), len(re.findall(r'<span class="pf-id">BOE-A-\d{4}-\d+</span>', sec)), s)
+        self.assertRegex(CSS, r"\.pf-id\{white-space:nowrap\}")
 
     def test_nada_calculado_y_cabecera_intacta(self):
         for s, h in self.pag.items():
