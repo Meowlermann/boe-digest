@@ -84,6 +84,16 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   prioritario y de noticias (E8) y revisión de 4xx y canonicales (E9). El
   Senado sigue fuera.
 
+- **#124 «Sitio: página 404 propia»** (E6), fusionada el 8 de diciembre de 2026:
+  `/404.html` generada por `paginas_fijas.generar_404`, con la cabecera, el
+  pie y el estilo de la web, el buscador de `/buscar/` y enlaces a las
+  secciones principales; `noindex`, fuera de los sitemaps y con rutas
+  absolutas. GitHub Pages la sirve sola, con código 404. Tras fusionar,
+  comprobar con `curl -I https://terceracamara.es/no-existe/` que da 404 y
+  la página propia (la caché de Cloudflare guarda la 404 actual hasta 10
+  minutos). El H1 de normas (la otra mitad de E6) sigue congelado por la
+  prueba de #75.
+
 - **E7, descarga de resultados de Interior: no hay feed público.** El
   repositorio de la noche electoral es solo para medios acreditados (plazo
   cerrado) y Infoelectoral responde con un desafío de Cloudflare a la box y
@@ -119,7 +129,7 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   relación de senadores electos de la misma resolución de la JEC. Nunca desde
   senado.es. Las dudosas se curan a mano en `curated/senadores_29n_manual.json`;
   la que siga sin estar clara no se publica. Falta la proclamación real.
-- **«Fichas: ruta sin subrayar y resúmenes a 360 px»** (PR abierta el 27 de noviembre de 2026, sin fusionar): la ruta de
+- **#123 «Fichas: ruta sin subrayar y resúmenes a 360 px»**, fusionada el 8 de diciembre de 2026 (`74b9a278`): la ruta de
   navegación («Portada › Parlamentarios › …») sin subrayado en ningún estado,
   con peso y color; el aviso «Legislatura disuelta» de las fichas de
   `/diputados/`, sin recuadro; el resumen «Escaños: …» de «Resultados
