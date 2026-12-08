@@ -84,7 +84,20 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   prioritario y de noticias (E8) y revisión de 4xx y canonicales (E9). El
   Senado sigue fuera.
 
-- **#124 «Sitio: página 404 propia»** (E6), fusionada el 8 de diciembre de 2026:
+- **PR A «Fichas de provincia: quiénes son, arriba»** (B1 del plan de fichas
+  de provincia), abierta el 8 de diciembre de 2026, sin fusionar. En las 52
+  `/diputados/provincia-*.html`, «Los N diputados por X en la XV
+  Legislatura» (en singular con uno) va justo tras la entradilla y el aviso,
+  antes de «Elecciones 29-N». Una línea por diputado: nombre con enlace,
+  formación · grupo, intervenciones y votos emitidos, y si va en las listas
+  del 29-N y con qué número (cruce letra por letra de #109; los dudosos, sin
+  marcar). Debajo del H2, anclas a las secciones que haya. Se quitan la
+  subsección «Diputados salientes en las listas», el recuadro Diputados /
+  Circunscripción y la rejilla de abajo. No cambian title, description,
+  canonical, robots, H1 ni el `ItemList` (prueba de #75 hasta el 16-12).
+  Después, PR B (B2) y, cuando haya proclamación, B5.
+
+- **#124 «Sitio: página 404 propia»** (E6), fusionada el 8 de diciembre de 2026 (`d7491b9e`):
   `/404.html` generada por `paginas_fijas.generar_404`, con la cabecera, el
   pie y el estilo de la web, el buscador de `/buscar/` y enlaces a las
   secciones principales; `noindex`, fuera de los sitemaps y con rutas

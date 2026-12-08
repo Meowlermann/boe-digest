@@ -278,7 +278,8 @@ class Pintadas(unittest.TestCase):
             self.assertEqual(h.count('<details class="pv-vot" open>'), 1, f.name)
             self.assertNotIn("Sin dato", h, f.name)
             i = h.index('<section class="prov-votos"')
-            self.assertLess(i, h.index('class="rejilla-dip"'), f.name)
+            # PR A: la lista de diputados va arriba (antes del 29-N); «¿Quién votó qué?» después.
+            self.assertLess(h.index('id="prov-diputados"'), i, f.name)
             head = h[:h.index("</head>")]
             self.assertNotIn("Quién votó qué", head, f.name)
         coruna = (RAIZ / "diputados" / "provincia-coruna-a.html").read_text(encoding="utf-8")

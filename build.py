@@ -5361,8 +5361,10 @@ def _lista_diputados_jsonld(prov: str, gente: list) -> list:
 
 def _pagina_listado(plantilla, carpeta, nombre, titulo, h1, entradilla, fichas,
                     url, miga, kicker, ficha_extra="", cuerpo_extra="", meta_desc=None,
-                    lastmod=None, jsonld_extra=None):
-    filas = "".join(_tarjeta_diputado(f, "") for f in fichas)   # misma carpeta: grupo-*.html y provincia-*.html viven en diputados/
+                    lastmod=None, jsonld_extra=None, rejilla=True):
+    # misma carpeta: grupo-*.html y provincia-*.html viven en diputados/.
+    # rejilla=False (fichas de provincia, PR A): la lista ya va arriba, en cuerpo_extra.
+    filas = "".join(_tarjeta_diputado(f, "") for f in fichas)
     hoy = dt.date.today().isoformat()
     _pagina_suelta(plantilla, carpeta, nombre, {
         "TITLE": esc_html(titulo),
@@ -5376,7 +5378,7 @@ def _pagina_listado(plantilla, carpeta, nombre, titulo, h1, entradilla, fichas,
         "HEADLINE": esc_html(h1),
         "STANDFIRST": esc_html(entradilla),
         "FICHA": ficha_extra or f"<dt>Diputados</dt><dd>{len(fichas)}</dd>",
-        "CUERPO": cuerpo_extra + f'<ul class="rejilla-dip">{filas}</ul>',
+        "CUERPO": cuerpo_extra + (f'<ul class="rejilla-dip">{filas}</ul>' if rejilla else ""),
         "FUENTE": "Fuente: datos abiertos del Congreso de los Diputados.",
         "RELACIONADAS": "", "RELACIONADAS_HIDDEN": "hidden",
     })
@@ -6468,6 +6470,24 @@ def _reparto_provincia(gente: list, prov: str) -> str:
 
 
 FAQ_ELECCIONES: dict = {}   # {circunscripción: HTML de las preguntas frecuentes}, lo llena _bloques_elecciones
+# PR A (B1): {slug del diputado: estado frente a las listas del 29-N} y la copia
+# del BOE con la que se calculó; los llena _bloques_elecciones.
+ESTADOS_LISTAS: dict = {}
+DATOS_ELECCIONES: dict = {}
+
+
+def _diputados_provincia(gente: list, prov: str, resto: str) -> str:
+    """PR A (B1): «Los N diputados por X en la XV Legislatura», arriba de la
+    ficha de provincia, con la línea de anclas a las secciones de `resto`."""
+    import elecciones as el
+    return el.lista_dip_html(gente, prov, prov, ESTADOS_LISTAS, DATOS_ELECCIONES or None,
+                             nombre_grupo, nombre_circunscripcion, el.anclas_html(resto))
+
+
+def sin_recuadro_ficha(plantilla: str) -> str:
+    """PR A: las fichas de provincia no llevan el recuadro Diputados /
+    Circunscripción (dl.ficha): la cifra ya está en el H2 de la lista."""
+    return plantilla.replace('<dl class="ficha">__SSR_FICHA__</dl>', "", 1)
 
 
 def plantilla_ficha_provincia(plantilla: str, ps: str, con_bloque: bool, og_elecciones: dict) -> str:
@@ -6506,18 +6526,16 @@ def _bloques_elecciones(fichas: list) -> dict:
             log("elecciones: no hay curated/elecciones_2026.json; fichas sin bloque 29-N")
             return {}
         sal = el.cruzar_salientes(datos, fichas)
-        fuera: dict = {}
-        for circ_rd, xs in sal.items():
-            for x in xs:
-                origen = x["ficha"].get("circunscripcion") or ""
-                if origen and origen != el.circ_congreso(circ_rd):
-                    fuera.setdefault(origen, []).append(
-                        {**x, "circ_nombre": nombre_circunscripcion(el.circ_congreso(circ_rd))})
+        ESTADOS_LISTAS.clear()
+        ESTADOS_LISTAS.update(el.estado_listas(datos, fichas))
+        DATOS_ELECCIONES.clear()
+        DATOS_ELECCIONES.update(datos)
         out = {}
         for c in datos["circunscripciones"]:
             cc = el.circ_congreso(c["circunscripcion"])
-            out[cc] = el.bloque_ficha(datos, c["circunscripcion"], sal.get(c["circunscripcion"], []),
-                                      nombre_circunscripcion(cc), _slug_txt(cc), fuera.get(cc, []))
+            # PR A: quién va en las listas sale en «Los N diputados por X» (ESTADOS_LISTAS).
+            out[cc] = el.bloque_ficha(datos, c["circunscripcion"], None,
+                                      nombre_circunscripcion(cc), _slug_txt(cc))
             # Tanda E3: preguntas frecuentes deterministas (BOE y Congreso).
             gente = [f for f in fichas if f.get("circunscripcion") == cc]
             FAQ_ELECCIONES[cc] = el.faq_html(el.faq_provincia(
@@ -6831,6 +6849,12 @@ def renderizar_diputados(fichas: list) -> list:
         plantilla_p = plantilla_ficha_provincia(plantilla, ps, bool(bloque_elecciones.get(prov)),
                                                 og_elecciones)
         plantilla_p = plantilla_con_salto_senadores(plantilla_p, _salto_senadores(datos_sen, prov))
+        plantilla_p = sin_recuadro_ficha(plantilla_p)
+        # Tanda E3: reparto por formación y preguntas frecuentes, tras el bloque 29-N.
+        resto_p = (bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)
+                   + FAQ_ELECCIONES.get(prov, "")
+                   + vr.bloque_html(datos_rdl, gente, nombre_circunscripcion(prov), prov)
+                   + _bloque_senadores(datos_sen, prov))
         salidas.append(_pagina_listado(
             plantilla_p, DIPUTADOS_DIR, f"provincia-{ps}.html",
             titulo_p,
@@ -6846,11 +6870,8 @@ def renderizar_diputados(fichas: list) -> list:
             "Circunscripción",
             f"<dt>Diputados</dt><dd>{len(gente)}</dd>"
             f"<dt>Circunscripción</dt><dd>{esc_html(prov)}</dd>",
-            # Tanda E3: reparto por formación y preguntas frecuentes, tras el bloque 29-N.
-            cuerpo_extra=bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)
-            + FAQ_ELECCIONES.get(prov, "")
-            + vr.bloque_html(datos_rdl, gente, nombre_circunscripcion(prov), prov)
-            + _bloque_senadores(datos_sen, prov)
+            # PR A (B1): primero quiénes son; después elecciones, reparto, preguntas, votos.
+            cuerpo_extra=_diputados_provincia(gente, prov, resto_p) + resto_p
             + (f'<p class="destacado"><a class="destacado-a" href="../provincias/{esc_attr(ps)}.html">'
                           f'Todo sobre {esc_html(nombre_provincia(ps, prov))}: qué se pregunta, qué se '
                           f'tramita, cómo votan y qué publica el BOE&nbsp;→</a></p>'),
@@ -6859,7 +6880,7 @@ def renderizar_diputados(fichas: list) -> list:
                                  f"con su actividad y sus votos."),
             lastmod=lastmod_listado_diputados(gente, resumen_preguntas),
             # Tanda E4: ItemList con los diputados de la ficha, en el orden de la página.
-            jsonld_extra=_lista_diputados_jsonld(prov, gente)))
+            jsonld_extra=_lista_diputados_jsonld(prov, gente), rejilla=False))
 
     # --- índice con hemiciclo --------------------------------------------
     conteo = {g: len(v) for g, v in por_grupo.items()}

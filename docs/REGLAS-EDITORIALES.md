@@ -59,6 +59,12 @@ publica como si lo estuviera. En la duda, se omite o se remite a la
 fuente oficial. Las herramientas nuevas son deterministas: nada de
 modelos ni de APIs de pago.
 
+Ejemplo: en las fichas de provincia, que un diputado «va en la lista» del
+29-N solo se dice si su nombre completo coincide letra por letra con el de
+la candidatura del BOE. Si el nombre se parece sin coincidir (un segundo
+nombre, una variante o una letra distinta), no se dice nada: ni que va ni
+que no va.
+
 ## Nunca calcular fechas, plazos ni estados en empleo
 
 En empleo no se calculan fechas de cierre, plazos ni estados. El plazo

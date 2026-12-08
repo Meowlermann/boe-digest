@@ -97,7 +97,11 @@ class Estilo404(unittest.TestCase):
             self.assertIn(f".e404-secciones a{e}", enlaces[0])
 
     def test_ruta_sin_subrayado(self):
-        reglas = [(s, c) for s, c in self._reglas() if ".miga a:hover" in s]
+        # Desde #123 la regla común de .miga a ya no subraya: la 404 no necesita una propia.
+        css = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+        reglas = [(s.strip(), c.replace(" ", "").replace("\n", ""))
+                  for s, c in re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+                  if s.strip().startswith(".miga a,") and ".miga a:hover" in s]
         self.assertTrue(reglas)
         self.assertIn("border-bottom:0", reglas[0][1])
         self.assertIn("text-decoration:none", reglas[0][1])

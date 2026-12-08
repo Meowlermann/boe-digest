@@ -271,7 +271,9 @@ class Render(unittest.TestCase):
         self.assertIn("elige <b>3</b> diputados", html)
         self.assertNotIn("<b>FALANGE", html)                   # no proclamada: fuera de la lista, solo en la nota
         self.assertLess(html.index("PSOE"), html.index("SALF"))  # orden del BOE
-        self.assertIn('href="ana.html"', html)
+        # PR A: los salientes van en «Los N diputados por X», ya no aquí.
+        self.assertNotIn('href="ana.html"', html)
+        self.assertNotIn("Diputados salientes en las listas", html)
         self.assertIn('/elecciones/2026/huesca.html', html)
         self.assertNotIn("tarjeta", html)
         self.assertNotIn("BOE BOE-", html)

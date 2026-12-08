@@ -546,8 +546,9 @@ class Render(unittest.TestCase):
     def test_va_en_el_cuerpo_de_la_ficha(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         i = src.index("+ _bloque_senadores(datos_sen, prov)")
-        # Dentro de cuerpo_extra, tras «¿Quién votó qué?»; meta_desc va después.
-        self.assertLess(src.index("cuerpo_extra=bloque_elecciones.get(prov"), i)
+        # Dentro del cuerpo, tras «¿Quién votó qué?»; meta_desc va después.
+        # PR A: el resto del cuerpo se arma en resto_p, tras el bloque 29-N.
+        self.assertLess(src.index("resto_p = (bloque_elecciones.get(prov"), i)
         self.assertLess(i, src.index("meta_desc=desc_p or"))
 
     def test_css_sin_subrayado_ni_tarjeta(self):

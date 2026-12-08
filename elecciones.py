@@ -45,6 +45,7 @@ distintas de la del RD. No se calcula ninguna fecha.
 
 from __future__ import annotations
 
+from difflib import SequenceMatcher
 import json
 import pathlib
 import re
@@ -615,25 +616,20 @@ def nota_no_proclamadas(c: dict) -> str:
     return f'<p class="elec-nota elec-np">{txt}</p>'
 
 
-def bloque_ficha(datos: dict, circ_rd: str, salientes: list, nombre: str, slug: str,
+def bloque_ficha(datos: dict, circ_rd: str, salientes: list | None, nombre: str, slug: str,
                  salen_fuera: list | None = None) -> str:
-    """Bloque «Elecciones 29-N» para /diputados/provincia-*.html."""
+    """Bloque «Elecciones 29-N» para /diputados/provincia-*.html.
+
+    PR A (B1): qué diputados de la legislatura disuelta van en las listas ya no
+    sale aquí, sino en cada línea de «Los N diputados por X» (lista_dip_html),
+    arriba de la ficha. `salientes` y `salen_fuera` se mantienen en la firma
+    por compatibilidad y no se usan."""
     c = next(x for x in datos["circunscripciones"] if x["circunscripcion"] == circ_rd)
     prof = [k for k in c["candidaturas"] if k["proclamada"]]
     items = "".join(
         f'<li value="{k["orden"]}"><b>{_esc(_rotulo(k))}</b>{_sigla_aparte(k)}'
         + (f'<span class="elec-cab">Encabeza: {_esc(k["titulares"][0])}</span>' if k["titulares"] else "")
         + "</li>" for k in prof)
-    rep = "".join(
-        f'<li><a href="{_esc(s["ficha"]["slug"])}.html">{_esc(s["ficha"]["natural"])}</a> · '
-        f'{_esc(_corto(s["candidatura"]))}, {_puesto(s)}'
-        + (f' (en la XV, por {_esc(s["ficha"]["circunscripcion"])})'
-           if s["ficha"].get("circunscripcion") != circ_congreso(circ_rd) else "")
-        + "</li>" for s in salientes)
-    fuera = "".join(
-        f'<li><a href="{_esc(s["ficha"]["slug"])}.html">{_esc(s["ficha"]["natural"])}</a> · se presenta '
-        f'por {_esc(s["circ_nombre"])}: {_esc(_corto(s["candidatura"]))}, '
-        f'{_puesto(s)}</li>' for s in (salen_fuera or []))
     n = c["escanos"]
     return (
         f'<section class="elec-29n" aria-labelledby="elec-29n">'
@@ -644,15 +640,152 @@ def bloque_ficha(datos: dict, circ_rd: str, salientes: list, nombre: str, slug: 
         f'en el orden del BOE.</p>'
         f'<ol class="elec-lista">{items}</ol>'
         + nota_no_proclamadas(c)
-        + f'<h3>Diputados salientes en las listas</h3>'
-        + (f'<ul class="elec-rep">{rep}{fuera}</ul>' if rep or fuera else
-           f'<p class="elec-nota">Ningún diputado de la legislatura disuelta figura con el mismo nombre '
-           f'en las candidaturas al Congreso por {_esc(nombre)}.</p>')
-        + f'<p class="elec-nota">Se marca solo cuando el nombre completo coincide letra por letra con el '
-          f'de la ficha del diputado; los parecidos no se marcan.</p>'
-        f'<p class="elec-mas"><a href="/{HUB}{_esc(slug)}.html">Las listas completas de {_esc(nombre)}, '
+        + f'<p class="elec-mas"><a href="/{HUB}{_esc(slug)}.html">Las listas completas de {_esc(nombre)}, '
         f'con suplentes&nbsp;→</a> · <a href="/{HUB}">Candidaturas en las 52 circunscripciones&nbsp;→</a></p>'
         f'<p class="elec-fuente">{fuentes_html(datos, c.get("escanos_anterior") not in (None, n))}</p></section>')
+
+
+# ---------------------------------------------------------------------------
+# PR A (B1): «Los N diputados por X en la XV Legislatura», arriba de la ficha
+# ---------------------------------------------------------------------------
+
+ANCLA_DIPUTADOS = "prov-diputados"
+
+
+def _parecidos(clave: str, indice: dict) -> bool:
+    """¿Hay algún candidato con un nombre parecido, pero no idéntico? Parecido:
+    uno de los dos nombres contiene todas las palabras del otro (un segundo
+    nombre o un apellido de más o de menos), o coinciden las dos últimas
+    palabras (los apellidos: «Maribel» y «María Isabel», «Francina» y
+    «Francesca Lluch»). Sirve para no afirmar «no figura» cuando hay duda,
+    aunque a veces sean dos personas distintas con los mismos apellidos), o
+    solo cambia una palabra y por poco («Arzallus» y «Arzalluz»)."""
+    f = clave.split()
+    if not f:
+        return True
+    fs = set(f)
+    vistos: set = set()
+    for t in fs:
+        for c in indice.get(t, ()):
+            if c in vistos or c == clave:
+                continue
+            vistos.add(c)
+            k = c.split()
+            ks = set(k)
+            if min(len(fs), len(ks)) >= 2 and (fs <= ks or ks <= fs):
+                return True
+            if len(f) >= 3 and len(k) >= 3 and f[-2:] == k[-2:]:
+                return True
+            if len(f) == len(k) >= 2:
+                distintas = [(a, b) for a, b in zip(f, k) if a != b]
+                if len(distintas) == 1 and SequenceMatcher(None, *distintas[0]).ratio() >= 0.75:
+                    return True
+    return False
+
+
+def estado_listas(datos: dict, fichas: list) -> dict:
+    """{slug: estado} de cada diputado frente a las candidaturas al Congreso:
+    {"tipo": "lista", "s": cruce} si el nombre completo coincide letra por
+    letra (la regla de cruzar_salientes, #109); {"tipo": "dudoso"} si el
+    nombre está repetido o se parece al de algún candidato sin coincidir; y
+    {"tipo": "no"} si no aparece ni parecido. Los dudosos no se marcan."""
+    marcados = {s["ficha"]["slug"]: s for xs in cruzar_salientes(datos, fichas).values() for s in xs}
+    apariciones: dict = {}
+    indice: dict = {}
+    for c in datos["circunscripciones"]:
+        for k in c["candidaturas"]:
+            for n in list(k["titulares"]) + list(k["suplentes"]):
+                cl = clave_cruce(n)
+                apariciones[cl] = apariciones.get(cl, 0) + 1
+                for t in set(cl.split()):
+                    indice.setdefault(t, set()).add(cl)
+    claves_f: dict = {}
+    for f in fichas or []:
+        cl = clave_cruce(f.get("natural") or "")
+        claves_f[cl] = claves_f.get(cl, 0) + 1
+    out: dict = {}
+    for f in fichas or []:
+        if f["slug"] in marcados:
+            out[f["slug"]] = {"tipo": "lista", "s": marcados[f["slug"]]}
+            continue
+        cl = clave_cruce(f.get("natural") or "")
+        if not cl or apariciones.get(cl) or claves_f.get(cl, 0) > 1 or _parecidos(cl, indice):
+            out[f["slug"]] = {"tipo": "dudoso"}
+        else:
+            out[f["slug"]] = {"tipo": "no"}
+    return out
+
+
+def linea_listas(estado: dict | None, circ_aqui: str, nombre_circ) -> str:
+    """Texto de la línea «listas del 29-N» de un diputado, o "" si es dudoso.
+    `circ_aqui` es la circunscripción del Congreso de la ficha."""
+    if not estado or estado["tipo"] == "dudoso":
+        return ""
+    if estado["tipo"] == "no":
+        return "No figura con su nombre completo en las listas al Congreso del 29-N"
+    s = estado["s"]
+    cand = _esc(_corto(s["candidatura"]))
+    cc = circ_congreso(s["circ"])
+    if cc != circ_aqui:                                   # se presenta por otra provincia
+        cand += f' por {_esc(nombre_circ(cc))}'
+    return (f'Va en la lista de {cand}, n.º {s["puesto"]}' if s["lista"] == "titular"
+            else f'Va de suplente n.º {s["puesto"]} en la lista de {cand}')
+
+
+def lista_dip_html(gente: list, nombre: str, circ_aqui: str, estados: dict, datos: dict | None,
+                   nombre_grupo, nombre_circ, anclas: str = "") -> str:
+    """Sección «Los N diputados por X en la XV Legislatura»: una línea por
+    diputado (nombre con enlace, formación · grupo, intervenciones y votos
+    emitidos, y si va en las listas del 29-N), en el mismo orden que el
+    ItemList (#112). Lista simple, sin tarjetas, tablas ni subrayados."""
+    if not gente:
+        return ""
+    n = len(gente)
+    h2 = (f"El diputado por {_esc(nombre)} en la XV Legislatura" if n == 1 else
+          f"Los {n} diputados por {_esc(nombre)} en la XV Legislatura")
+
+    def linea(f):
+        formacion = f.get("partido") or f.get("sigla") or ""
+        grupo = nombre_grupo(f.get("grupo") or "")
+        meta = " · ".join(x for x in (_esc(formacion), _esc(grupo)) if x)
+        emitidos = f.get("si", 0) + f.get("no", 0) + f.get("abstencion", 0)
+        cifras = f'{f.get("intervenciones", 0)} intervenciones' + (
+            f' · {emitidos} votos emitidos de {f["votaciones"]}' if f.get("votaciones") else "")
+        lst = linea_listas(estados.get(f["slug"]), circ_aqui, nombre_circ) if datos else ""
+        return (f'<li><a href="{_esc(f["slug"])}.html">{_esc(f["natural"])}</a>'
+                + (f'<span class="pd-meta">{meta}</span>' if meta else "")
+                + f'<span class="pd-cifras">{cifras}</span>'
+                + (f'<span class="pd-lista">{lst}</span>' if lst else "")
+                + "</li>")
+    nota = ('<p class="elec-nota">Formación, grupo, intervenciones y votos: datos abiertos del Congreso '
+            'de los Diputados.')
+    if datos:
+        fu = datos["fuentes"]
+        nota += (f' Listas del 29-N: <a href="{url_boe(fu["candidaturas"])}">{_esc(fu["candidaturas"])}</a>, '
+                 f'con su <a href="{url_boe(fu["correccion"])}">corrección de errores</a> '
+                 f'({_esc(fu["correccion"])}). Se indica solo cuando el nombre completo coincide letra por '
+                 f'letra con el de la ficha del diputado; si se parece sin coincidir, no se indica nada.')
+    nota += '</p>'
+    return (f'<section class="prov-dip" aria-labelledby="{ANCLA_DIPUTADOS}">'
+            f'<h2 id="{ANCLA_DIPUTADOS}">{h2}</h2>'
+            + anclas
+            + '<ul class="pd-lista-dip">' + "".join(linea(f) for f in gente) + '</ul>'
+            + nota + '</section>')
+
+
+ANCLAS_FICHA = (("prov-diputados", "Diputados"), ("elec-29n", "Elecciones 29-N"),
+                ("prov-reparto", "Reparto"), ("prov-faq", "Preguntas frecuentes"),
+                ("prov-votos", "Quién votó qué"), ("tus-senadores", "Tus senadores"))
+
+
+def anclas_html(cuerpo: str) -> str:
+    """Línea de anclas bajo el H2 de diputados: solo las secciones que están
+    en la página (las de resultados y senadores, cuando haya datos)."""
+    xs = [(a, t) for a, t in ANCLAS_FICHA if a == ANCLA_DIPUTADOS or f'id="{a}"' in cuerpo]
+    if len(xs) < 2:
+        return ""
+    return ('<nav class="pd-anclas" aria-label="En esta página">'
+            + " · ".join(f'<a href="#{a}">{_esc(t)}</a>' for a, t in xs) + '</nav>')
 
 
 def fecha_iso_literal(literal: str) -> str:
