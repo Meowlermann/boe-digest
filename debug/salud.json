@@ -1,15 +1,15 @@
 {
   "esquema": 1,
   "modo": "diario",
-  "fecha": "2026-12-08",
+  "fecha": "2026-12-09",
   "graves": 0,
   "avisos": 1,
   "hallazgos": [
     {
       "nivel": "aviso",
-      "comprobacion": "duplicados",
-      "detalle": "[boe] titular repetido del 2026-12-02: «ACUERDO CON LA COMUNIDAD DE MADRID».",
-      "fichero": "data/2026-12-08.json"
+      "comprobacion": "titulares",
+      "detalle": "No hay edición del 2026-12-09.",
+      "fichero": "data/2026-12-09.json"
     }
   ]
 }
