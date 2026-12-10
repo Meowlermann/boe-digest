@@ -32,6 +32,7 @@ Mejor quedarse corto que asignar mal. Por eso:
 from __future__ import annotations
 
 import datetime as dt
+import html as html_mod
 import json
 import pathlib
 import re
@@ -365,6 +366,33 @@ def de_la_provincia(e: dict, slug: str, ccaa: str) -> tuple[list, list]:
 
 VENTANA_INDICE = 90        # días que cuenta el índice de provincias
 CLASE_PROPIA = ' class="propia"'   # preguntas firmadas por diputados de la provincia
+
+
+# preguntas.py guarda los títulos de las preguntas escritas con [:220]: lo que llega
+# con 220 caracteres está cortado por nuestro código, no por el Congreso.
+LIMITE_TITULO_PREGUNTA = 220
+
+
+def texto_oficial(t: str) -> str:
+    """El texto tal como lo escribió la fuente. Los datos del Congreso traen
+    entidades HTML («&#039;» por «'»); esc() escapa el «&» otra vez y salía el
+    código a la vista. Se decodifica una vez, y esc() se encarga de lo demás."""
+    t = t or ""
+    if len(t) >= LIMITE_TITULO_PREGUNTA:                    # entidad partida por el corte
+        t = re.sub(r"&#\w{0,8}$|&[a-z]{1,5}$", "", t)
+    return html_mod.unescape(t)
+
+
+def titulo_pregunta(t: str) -> str:
+    """Título de una pregunta escrita para la ficha. Si llega con el largo
+    del límite está cortado por nuestro código a media palabra (y a veces a
+    media entidad): se quita la palabra incompleta y se añade «…». Los
+    títulos más cortos están enteros y se dejan como están."""
+    t = t or ""
+    if len(t) < LIMITE_TITULO_PREGUNTA:
+        return texto_oficial(t)
+    cortado = texto_oficial(t).rsplit(" ", 1)[0].rstrip(" ,;:-–—(¿¡")
+    return cortado + "…"
 
 
 def _en_rango(fechas: list) -> tuple[str, str]:
@@ -738,7 +766,7 @@ def generar_paginas(h: dict) -> list:
                 estado_txt = "pendiente" + (f' desde hace {dias_txt(n)}' if n is not None else "")
             items.append((v.get("c") or v.get("pr") or "", propio,
                           f'<li{CLASE_PROPIA if propio else ""}><a href="{attr(h["url_ficha"](exp))}" '
-                          f'target="_blank" rel="noopener">{esc(v.get("t") or exp)}</a>'
+                          f'target="_blank" rel="noopener">{esc(texto_oficial(v.get("t") or exp))}</a>'
                           f'<span class="ref">Escrita · {esc(", ".join(h["nombre_natural"](a) for a in autores[:3]))}'
                           f'{" (" + esc(grupo) + ")" if grupo else ""} · al Gobierno · {esc(estado_txt)}'
                           f'{" · diputado de la provincia" if propio else ""}</span></li>'))
@@ -746,7 +774,7 @@ def generar_paginas(h: dict) -> list:
             propio = o.get("slug") in slugs_dip
             items.append((o["fecha"], propio,
                           f'<li{CLASE_PROPIA if propio else ""}><a href="/ediciones/{attr(o["edicion"])}.html">'
-                          f'{esc(o["texto"])}</a><span class="ref">Oral en Pleno · {esc(o["autor"])} · '
+                          f'{esc(texto_oficial(o["texto"]))}</a><span class="ref">Oral en Pleno · {esc(o["autor"])} · '
                           f'{esc(o["destinatario"] or "al Gobierno")} · respondida en la sesión del '
                           f'{esc(fecha(o["fecha"]))}{" · diputado de la provincia" if propio else ""}</span></li>'))
         items.sort(key=lambda x: x[0], reverse=True)
@@ -952,6 +980,179 @@ def generar_paginas(h: dict) -> list:
 
 
 generar_paginas.resumen = []
+
+
+# ---------------------------------------------------------------------------
+# PR B (B2): resumen para las fichas /diputados/provincia-*.html
+# ---------------------------------------------------------------------------
+#
+# Las mismas cifras que /provincias/<slug>.html, sacadas con las mismas reglas
+# (menciones() en el título, de_la_provincia(), el mismo orden), sin tocar
+# generar_paginas(). Solo cifras, títulos oficiales, fechas del dato y enlaces:
+# sin días transcurridos, sin estados calculados y sin IA.
+
+N_RECIENTES_FICHA = 5
+ANCLA_PREGUNTAS_FICHA = "prov-preguntas"
+ANCLA_BOE_FICHA = "prov-boe"
+
+
+def resumen_fichas(h: dict) -> dict:
+    """{slug: resumen} para las 52 provincias. `h` trae "escritas", "orales",
+    "fichas", "slug_txt", "clave_nombre", "grupo_corto", "grupo_ficha"
+    (grupo corto de una ficha de diputado), "nombre_natural" y "url_ficha"."""
+    ref = cargar_referencia()
+    estado = cargar()
+    escritas_por: dict = {}
+    fechas_preg: list = []
+    for exp, v in (h["escritas"] or {}).items():
+        fechas_preg.append(v.get("c") or v.get("pr") or "")
+        for s in menciones(v.get("t") or ""):
+            escritas_por.setdefault(s, []).append((exp, v))
+    orales_por: dict = {}
+    for o in h["orales"] or []:
+        fechas_preg.append(o["fecha"])
+        for s in menciones(o["texto"]):
+            orales_por.setdefault(s, []).append(o)
+    ficha_por_slug = {f.get("slug"): f for f in h["fichas"] or []}
+    out: dict = {}
+    for p in ref["provincias"]:
+        slug, ccaa = p["slug"], p["ccaa"]
+        fichas = [f for f in h["fichas"] or [] if h["slug_txt"](f.get("circunscripcion", "")) == slug]
+        claves = {f.get("clave") for f in fichas}
+        slugs_dip = {f.get("slug") for f in fichas}
+        items = []
+        for exp, v in escritas_por.get(slug, []):
+            autores = v.get("a") or []
+            grupos = []
+            for g in v.get("g") or []:
+                c = h["grupo_corto"](g)
+                if c and c not in grupos:
+                    grupos.append(c)
+            items.append({
+                "fecha": v.get("c") or v.get("pr") or "", "tipo": "Escrita",
+                "propia": any(h["clave_nombre"](a) in claves for a in autores),
+                "titulo": titulo_pregunta(v.get("t") or exp), "url": h["url_ficha"](exp), "externo": True,
+                "firmantes": [h["nombre_natural"](a) for a in autores], "grupos": grupos,
+                "cuando": ("respondida el", v["c"]) if v.get("c") else ("presentada el", v.get("pr") or ""),
+            })
+        for o in orales_por.get(slug, []):
+            g = h["grupo_ficha"](ficha_por_slug.get(o.get("slug")))
+            items.append({
+                "fecha": o["fecha"], "tipo": "Oral en Pleno", "propia": o.get("slug") in slugs_dip,
+                "titulo": texto_oficial(o["texto"]), "url": f"/ediciones/{o['edicion']}.html", "externo": False,
+                "firmantes": [o["autor"]] if o.get("autor") else [], "grupos": [g] if g else [],
+                "cuando": ("respondida en la sesión del", o["fecha"]),
+                "grupo_en_firma": (o.get("autor") or "").rstrip().endswith(")"),   # «Nombre (Vox)»
+            })
+        items.sort(key=lambda x: x["fecha"], reverse=True)          # el mismo orden que /provincias/
+        por_grupo: dict = {}
+        for it in items:
+            for g in it["grupos"] or ["Sin grupo identificado"]:
+                por_grupo[g] = por_grupo.get(g, 0) + 1
+        propios, _comunidad = de_la_provincia(estado, slug, ccaa)
+        por_cat: dict = {}
+        for r in propios:
+            por_cat[r["cat"]] = por_cat.get(r["cat"], 0) + 1
+        out[slug] = {
+            "nombre": p["nombre"],
+            "preguntas": len(items),
+            "propias": sum(1 for it in items if it["propia"]),
+            "periodo_preg": _en_rango([it["fecha"] for it in items]),
+            "periodo_preg_datos": _en_rango(fechas_preg),
+            "grupos": sorted(por_grupo.items(), key=lambda x: (-x[1], x[0])),
+            "recientes_preg": items[:N_RECIENTES_FICHA],
+            "boe": len(propios),
+            "periodo_boe": _en_rango([r["fecha"] for r in propios]),
+            "periodo_boe_datos": _en_rango([v["fecha"] for v in estado["registros"].values()]),
+            "categorias": [(ETIQUETA_CATEGORIA[c], por_cat[c]) for c, _e, _r in CATEGORIAS if c in por_cat],
+            "recientes_boe": propios[:N_RECIENTES_FICHA],
+        }
+    return out
+
+
+def bloque_ficha_html(r: dict | None, nombre: str, slug: str, esc, fecha) -> str:
+    """«Qué se pregunta sobre X en el Congreso» y «Lo que el BOE publica sobre
+    X» para la ficha de provincia. Vacío si no hay resumen. Con 0, una frase
+    con el 0 y el periodo de los datos, sin lista."""
+    if not r:
+        return ""
+
+    def periodo(ab, segun):
+        """De la primera a la última coincidencia, con las dos fechas dichas."""
+        a, b = ab
+        if not a:
+            return ""
+        if a == b:
+            return f'<p class="pf-nota">Fecha de la coincidencia: {esc(fecha(a))}, {segun}.</p>'
+        return (f'<p class="pf-nota">Periodo: de la primera coincidencia ({esc(fecha(a))}) a la última '
+                f'({esc(fecha(b))}), {segun}.</p>')
+
+    def datos(ab):
+        a, b = ab
+        if not a:
+            return ""
+        return (f" Los datos que tenemos van del {esc(fecha(a))} al {esc(fecha(b))}." if a != b
+                else f" Los datos que tenemos son del {esc(fecha(a))}.")
+
+    n, x = r["preguntas"], esc(nombre)
+    solo_titulo = (f'<p class="pf-nota">Solo contamos las preguntas cuyo título menciona {x}. Muchas preguntas que tratan '
+                   f'de la provincia no la nombran en el título, así que esta cifra no mide todo lo que se pregunta sobre '
+                   f'ella.</p>')
+    if n:
+        lis = "".join(
+            f'<li><a href="{esc(it["url"])}"' + (' target="_blank" rel="noopener"' if it["externo"] else "")
+            + f'>{esc(it["titulo"])}</a><span class="pf-ref">{esc(it["tipo"])}'
+            + (f' · {esc(", ".join(it["firmantes"][:3]))}' if it["firmantes"] else "")
+            + (f' ({esc(", ".join(it["grupos"]))})' if it["grupos"] and not it.get("grupo_en_firma") else "")
+            + (f' · {esc(it["cuando"][0])} {esc(fecha(it["cuando"][1]))}' if it["cuando"][1] else "")
+            + (" · diputado de la provincia" if it["propia"] else "") + "</span></li>"
+            for it in r["recientes_preg"])
+        suma = sum(k for _g, k in r["grupos"])
+        preg = (f'<p class="pf-cifra"><b>{n}</b> {"pregunta" if n == 1 else "preguntas"} al Gobierno '
+                f'{"nombra" if n == 1 else "nombran"} {x} en su título; <b>{r["propias"]}</b> '
+                f'{"la firma" if n == 1 and r["propias"] == 1 else "las firman"} diputados de la provincia.</p>'
+                + solo_titulo
+                + periodo(r["periodo_preg"], "según la fecha de respuesta (en las orales, la de la sesión) o, "
+                                             "si aún no hay, la de presentación")
+                + '<p class="pf-grupos">Por grupo firmante: '
+                + " · ".join(f"{esc(g)}, {k}" for g, k in r["grupos"]) + "."
+                + (" Una pregunta firmada por varios grupos cuenta en cada uno." if suma > n else "") + "</p>"
+                + f'<h3 class="pf-sub">Las {min(n, N_RECIENTES_FICHA)} más recientes</h3>'
+                + f'<ul class="pf-lista">{lis}</ul>'
+                + f'<p class="pf-mas"><a href="/provincias/{esc(slug)}.html#preguntas">Todas las preguntas '
+                  f'sobre {x}&nbsp;→</a></p>')
+    else:
+        preg = (f'<p class="pf-cifra"><b>0</b> preguntas al Gobierno nombran {x} en su título.{datos(r["periodo_preg_datos"])}</p>'
+                + solo_titulo)
+    nb = r["boe"]
+    secciones = ('<p class="pf-nota">Secciones del BOE: I, «Disposiciones generales»; III, «Otras '
+                 'disposiciones».</p>')
+    if nb:
+        lis = "".join(
+            f'<li><a href="{esc(it.get("url") or url_boe(it["id"]))}" target="_blank" rel="noopener">'
+            f'{esc(it["titulo"])}</a><span class="pf-ref">{esc(fecha(it["fecha"]))} · '
+            f'<span class="pf-id">{esc(it["id"])}</span></span></li>'
+            for it in r["recientes_boe"])
+        boe = (f'<p class="pf-cifra"><b>{nb}</b> {"disposición" if nb == 1 else "disposiciones"} de las '
+               f'secciones I y III {"nombra" if nb == 1 else "nombran"} {x} en su título.</p>'
+               + secciones
+               + periodo(r["periodo_boe"], "según la fecha de publicación en el BOE")
+               + '<p class="pf-grupos">Por tipo: ' + " · ".join(f"{esc(e)}, {k}" for e, k in r["categorias"]) + ".</p>"
+               + f'<h3 class="pf-sub">Las {min(nb, N_RECIENTES_FICHA)} más recientes</h3>'
+               + f'<ul class="pf-lista">{lis}</ul>'
+               + f'<p class="pf-mas"><a href="/provincias/{esc(slug)}.html#boe">Todo lo que publica el BOE '
+                 f'sobre {x}&nbsp;→</a></p>')
+    else:
+        boe = (f'<p class="pf-cifra"><b>0</b> disposiciones de las secciones I y III nombran {x} en su '
+               f'título.{datos(r["periodo_boe_datos"])}</p>' + secciones)
+    return (f'<section class="prov-pf" aria-labelledby="{ANCLA_PREGUNTAS_FICHA}">'
+            f'<h2 id="{ANCLA_PREGUNTAS_FICHA}">Qué se pregunta sobre {x} en el Congreso</h2>{preg}</section>'
+            f'<section class="prov-pf" aria-labelledby="{ANCLA_BOE_FICHA}">'
+            f'<h2 id="{ANCLA_BOE_FICHA}">Lo que el BOE publica sobre {x}</h2>{boe}'
+            '<p class="pf-fuente">Fuentes: datos abiertos del Congreso de los Diputados (preguntas) y sumario '
+            'del BOE, secciones I y III (disposiciones). Cuenta lo que nombra la provincia en el título, con las '
+            'reglas de <a href="/provincias/metodologia.html">la metodología de las páginas de provincia</a>. '
+            'Sin IA.</p></section>')
 
 
 def entradas_buscador(entrada) -> list:
