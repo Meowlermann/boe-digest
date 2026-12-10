@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-10T06:40:28.792934+00:00",
+  "inicio": "2026-12-10T12:40:32.077762+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261210",
@@ -10,86 +10,6 @@
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261210",
       "status": 200,
       "bytes": 279421
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25948",
-      "status": 200,
-      "bytes": 77153
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25950",
-      "status": 200,
-      "bytes": 164536
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25951",
-      "status": 200,
-      "bytes": 14678
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25952",
-      "status": 200,
-      "bytes": 14779
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25953",
-      "status": 200,
-      "bytes": 15056
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25954",
-      "status": 200,
-      "bytes": 14953
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25955",
-      "status": 200,
-      "bytes": 14546
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25956",
-      "status": 200,
-      "bytes": 14615
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25957",
-      "status": 200,
-      "bytes": 14842
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25958",
-      "status": 200,
-      "bytes": 14860
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25959",
-      "status": 200,
-      "bytes": 14805
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25960",
-      "status": 200,
-      "bytes": 14802
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25961",
-      "status": 200,
-      "bytes": 14750
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25962",
-      "status": 200,
-      "bytes": 14557
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25963",
-      "status": 200,
-      "bytes": 14754
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25965",
-      "status": 200,
-      "bytes": 100828
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
@@ -103,7 +23,7 @@
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25968",
       "status": 200,
-      "bytes": 16829
+      "bytes": 25823
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25969",
@@ -113,22 +33,22 @@
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25970",
       "status": 200,
-      "bytes": 15496
+      "bytes": 23980
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25971",
       "status": 200,
-      "bytes": 16720
+      "bytes": 25208
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25972",
       "status": 200,
-      "bytes": 140536
+      "bytes": 152062
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25973",
       "status": 200,
-      "bytes": 29544
+      "bytes": 38983
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25974",
@@ -158,7 +78,7 @@
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25979",
       "status": 200,
-      "bytes": 30440
+      "bytes": 40884
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25980",
@@ -202,7 +122,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;5b66cd17&#46;1796884848&#46;aa46e77 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;5b66cd17&#46;1796884848&#46;aa46e77</P> </BODY> </HTML>"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;f1c83017&#46;1796906434&#46;3cc890ba <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;f1c83017&#46;1796906434&#46;3cc890ba</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 79,
@@ -219,5 +139,5 @@
     "PUBLICA EL CONVENIO CON EL CONSORCIO CENTENARIO DE LA EXPOSICIÓN INTERNACIONAL DE 1929. BCN 2029 — acaba en el número «2029» sin decir de qué"
   ],
   "semanas": [],
-  "fin": "2026-12-10T06:41:07.253871+00:00"
+  "fin": "2026-12-10T12:40:53.168465+00:00"
 }
