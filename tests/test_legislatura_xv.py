@@ -46,7 +46,7 @@ class Constante(unittest.TestCase):
     def test_mismo_texto_que_antes(self):
         self.assertEqual(build.LEGISLATURA_DISUELTA, "XV Legislatura")
         self.assertIn("disolvió las Cortes de la XV Legislatura y convocó", build.AVISO_LEGISLATURA)
-        self.assertIn("las nuevas Cortes se constituirán el 23 de diciembre. <a ", build.AVISO_LEGISLATURA)
+        self.assertIn("Las Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026. <a ", build.AVISO_LEGISLATURA)
         self.assertIn("&_iniciativas_legislatura=XV&_iniciativas_id={exp}", __import__("preguntas").DETALLE)
 
 
