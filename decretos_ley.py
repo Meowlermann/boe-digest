@@ -28,13 +28,15 @@ import json
 import pathlib
 import re
 
+from congreso_datos import LEG_ROMANO
+
 RAIZ = pathlib.Path(__file__).resolve().parent
 DATOS = RAIZ / "curated" / "decretos_ley.json"
 VISIBLES = 6
 RE_NUM = re.compile(r"^Real Decreto-ley (\d+)/(\d{4})")
 EXPTE_URL = ("https://www.congreso.es/es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0"
              "&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle"
-             "&_iniciativas_legislatura=XV&_iniciativas_id={expte}")
+             f"&_iniciativas_legislatura={LEG_ROMANO}&_iniciativas_id={{expte}}")
 BOE_URL = "https://www.boe.es/diario_boe/txt.php?id={id}"
 
 # Resolución del BOE: título y frase de la parte dispositiva.

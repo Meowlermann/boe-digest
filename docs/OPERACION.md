@@ -331,6 +331,20 @@ La observabilidad de producción (`observabilidad.yml`) mira lo que sirve
 https://terceracamara.es/, no lo construido en el runner, y puede abrir
 «Edición ausente en producción».
 
+## congreso.es devuelve 403 a las ejecuciones de Actions (desde el 27-11-2026)
+
+Desde el pase del 27-11-2026 (06:40 UTC), la primera petición a
+congreso.es de cada ejecución (`/es/opendata/intervenciones`) recibe 403
+«Access Denied» (Akamai); el último 200 fue el 26-11-2026 a las 05:40 UTC.
+Se ve en `debug/last-run.json` de la rama `datos` (`peticiones` y la
+clave `"403"`). Tras el primer 403, `build.get` no vuelve a pedir a ese
+host en la ejecución (`_BLOQUEADOS`), así que tampoco se piden el censo ni
+las votaciones: `state/congreso.json` se queda como estaba (censo de la XV
+igual a `curated/censo_xv.json`, `diputacion_permanente.fecha` =
+2026-11-26) y la web sigue pintando la XV. No se esquiva el bloqueo (ver
+DECISIONES). Para comprobar si sigue: mirar `debug/last-run.json` tras un
+pase.
+
 ## Rama `datos`
 
 Rama huérfana, solo datos, escrita únicamente por `publicar.yml` de `main`
@@ -347,7 +361,9 @@ Contiene:
   `tramitacion.json`, `nombramientos.json`, `provincias.json`,
   `empleo.json`, `redaccion.json`, `ediciones.json`,
   `ediciones_huellas.json`, `sitemap_lastmod.json` y `senado.json` (este
-  último sin uso mientras `SENADO_ACTIVO = False`).
+  último sin uso mientras `SENADO_ACTIVO = False`). Desde la PR-1 «Legislatura:
+  la XV, archivada», `congreso_xvi.json` si llega algo del Congreso que no
+  es de la XV (no se publica).
 - `debug/`: diagnóstico de la última ejecución y, en el pase diario,
   `salud.json`.
 

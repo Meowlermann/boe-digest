@@ -50,6 +50,8 @@ import pathlib
 import re
 import unicodedata
 
+from congreso_datos import LEG_NOMBRE, LEG_ROMANO
+
 RAIZ = pathlib.Path(__file__).resolve().parent
 DATOS = RAIZ / "curated" / "elecciones_2026.json"
 
@@ -627,7 +629,7 @@ def bloque_ficha(datos: dict, circ_rd: str, salientes: list, nombre: str, slug: 
     rep = "".join(
         f'<li><a href="{_esc(s["ficha"]["slug"])}.html">{_esc(s["ficha"]["natural"])}</a> · '
         f'{_esc(_corto(s["candidatura"]))}, {_puesto(s)}'
-        + (f' (en la XV, por {_esc(s["ficha"]["circunscripcion"])})'
+        + (f' (en la {LEG_ROMANO}, por {_esc(s["ficha"]["circunscripcion"])})'
            if s["ficha"].get("circunscripcion") != circ_congreso(circ_rd) else "")
         + "</li>" for s in salientes)
     fuera = "".join(
@@ -687,12 +689,23 @@ def evento(datos: dict, url: str, nombre: str | None = None) -> dict:
     }
 
 
+# Anclas de las secciones de /diputados/provincia-*.html, en el orden de la
+# página (build.renderizar_diputados). Hoy no se pintan: la línea de anclas iba
+# con la lista «quiénes son» de #126, que se cerró sin fusionar. Quedan aquí,
+# con su test, para quien las pinte. prov-preguntas y prov-boe son de #127
+# (provincias.ANCLA_PREGUNTAS_FICHA y ANCLA_BOE_FICHA).
+ANCLAS_FICHA = (("elec-29n", "Elecciones 29-N"), ("prov-reparto", "Reparto"),
+                ("prov-preguntas", "Qué se pregunta"), ("prov-boe", "Qué publica el BOE"),
+                ("prov-faq", "Preguntas frecuentes"), ("prov-votos", "Quién votó qué"),
+                ("tus-senadores", "Tus senadores"))
+
+
 def lista_diputados(prov: str, gente: list, site: str) -> dict:
     """Tanda E4: ItemList con los diputados de una ficha de provincia, en el
     mismo orden en que aparecen en la página."""
     return {
         "@type": "ItemList",
-        "name": f"Diputados por {prov} en la XV Legislatura",
+        "name": f"Diputados por {prov} en la {LEG_NOMBRE}",
         "numberOfItems": len(gente),
         "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": f["natural"],
@@ -730,10 +743,10 @@ def reparto_html(gente: list, nombre: str, nombre_grupo) -> str:
     total = sum(n for _p, n, _g in filas)
     return (f'<section class="prov-reparto" aria-labelledby="prov-reparto">'
             f'<h2 id="prov-reparto">Reparto de escaños en la legislatura disuelta</h2>'
-            + (f'<p class="elec-intro">El escaño de {_esc(nombre)} en la XV Legislatura, por la formación '
+            + (f'<p class="elec-intro">El escaño de {_esc(nombre)} en la {LEG_NOMBRE}, por la formación '
                f'con la que salió elegido su diputado y el grupo en el que estaba al disolverse las Cortes.</p>'
                if total == 1 else
-               f'<p class="elec-intro">Los {total} escaños de {_esc(nombre)} en la XV Legislatura, por la '
+               f'<p class="elec-intro">Los {total} escaños de {_esc(nombre)} en la {LEG_NOMBRE}, por la '
                f'formación con la que salió elegido cada diputado y por el grupo en el que estaba al '
                f'disolverse las Cortes. Más escaños primero; a igualdad, por orden alfabético.</p>')
             + f'<div class="tabla-ancha"><table class="rk prov-reparto-t"><thead><tr><th scope="col">Formación</th>'
