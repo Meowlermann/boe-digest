@@ -6336,7 +6336,7 @@ LEGISLATURA_DISUELTA = LEG_NOMBRE
 # Frase de la constitución de las nuevas Cortes, aparte para poder cambiarla sola.
 # Presente: la reunión constitutiva es el 23-12-2026 (RD 806/2026, art. 5,
 # BOE-A-2026-20742, enlazado justo después con RD_DISOLUCION_URL).
-FRASE_CONSTITUCION = "Las Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026. "
+FRASE_CONSTITUCION = "las Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026. "
 AVISO_LEGISLATURA = (
     '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> El Real Decreto 806/2026 '
     f'disolvió las Cortes de la {LEG_NOMBRE} y convocó elecciones generales para el 29 de '

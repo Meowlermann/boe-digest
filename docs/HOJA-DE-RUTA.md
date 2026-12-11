@@ -106,7 +106,7 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   sin fusionar (prevista para el 17-12, solo con un OK nuevo). En el aviso
   de legislatura disuelta de las fichas de diputado, de grupo, de provincia
   y del índice `/diputados/`, `build.FRASE_CONSTITUCION` pasa de «las nuevas
-  Cortes se constituirán el 23 de diciembre» a «Las Cortes de la XVI
+  Cortes se constituirán el 23 de diciembre» a «las Cortes de la XVI
   Legislatura se constituyen el 23 de diciembre de 2026». El enlace que va
   justo después, «Real Decreto 806/2026 en el BOE», ya apunta a
   BOE-A-2026-20742 (art. 5: reunión constitutiva el 23 de diciembre) y se
