@@ -77,7 +77,7 @@ class AvisoSinRecuadro(unittest.TestCase):
         self.assertTrue(a.startswith('<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> El Real Decreto 806/2026 '
                                      'disolvió las Cortes de la XV Legislatura y convocó elecciones generales para el 29 de '
                                      'noviembre de 2026. Estos datos son de los diputados de la legislatura disuelta; las '
-                                     'nuevas Cortes se constituirán el 23 de diciembre. '))
+                                     'Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026. '))
         self.assertEqual(build.plantilla_con_aviso('<dl class="ficha">').count("aviso-leg"), 1)
 
 
