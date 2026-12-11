@@ -27,18 +27,20 @@ import pathlib
 import re
 import unicodedata
 
+from congreso_datos import LEG_NOMBRE, LEG_ROMANO, LEG_RUTA
+
 RAIZ = pathlib.Path(__file__).resolve().parent
 DATOS = RAIZ / "curated" / "votos_rdl.json"
 
 N_VOTACIONES = 10
 TITULO = "Convalidación o derogación de Reales Decretos-leyes."
 EXCLUIR = "Tramitación como Proyecto de Ley"
-LEGISLATURA = "/Leg15/"
-CRITERIO = ("Las 10 votaciones más recientes del Pleno de la XV Legislatura con el título "
+LEGISLATURA = LEG_RUTA
+CRITERIO = (f"Las 10 votaciones más recientes del Pleno de la {LEG_NOMBRE} con el título "
             "oficial «Convalidación o derogación de Reales Decretos-leyes», sin las de "
             "tramitación como proyecto de ley.")
 NOTA = ("Las 10 últimas votaciones del Pleno sobre la convalidación o derogación de un real "
-        "decreto-ley (XV Legislatura), con el voto de cada diputado tal como lo publica el Congreso.")
+        f"decreto-ley ({LEG_NOMBRE}), con el voto de cada diputado tal como lo publica el Congreso.")
 POR_QUE = ("Se eligen los decretos-leyes porque en esas votaciones el Pleno decide directamente "
            "si una norma aprobada por el Gobierno sigue en vigor.")
 NEUTRO_AUN_NO = "Aún no había tomado posesión"
@@ -49,10 +51,10 @@ VOTO_TXT = {"S": "Sí", "N": "No", "A": "Abstención", "X": "No vota"}
 ORDEN = "SNAX"
 RE_RDL = re.compile(r"^(Real Decreto-ley \d+/\d{4})")
 DIA_URL = ("https://www.congreso.es/es/opendata/votaciones?p_p_id=votaciones&p_p_lifecycle=0"
-           "&p_p_state=normal&p_p_mode=view&targetLegislatura=XV&targetDate={fecha}")
+           f"&p_p_state=normal&p_p_mode=view&targetLegislatura={LEG_ROMANO}&targetDate={{fecha}}")
 EXPTE_URL = ("https://www.congreso.es/es/busqueda-de-iniciativas?p_p_id=iniciativas&p_p_lifecycle=0"
              "&p_p_state=normal&p_p_mode=view&_iniciativas_mode=mostrarDetalle"
-             "&_iniciativas_legislatura=XV&_iniciativas_id={expte}")
+             f"&_iniciativas_legislatura={LEG_ROMANO}&_iniciativas_id={{expte}}")
 
 
 def fecha_fuente(iso: str) -> str:

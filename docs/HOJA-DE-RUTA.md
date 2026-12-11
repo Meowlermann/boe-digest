@@ -84,9 +84,33 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   prioritario y de noticias (E8) y revisión de 4xx y canonicales (E9). El
   Senado sigue fuera.
 
-- **PR B «Fichas de provincia: qué se pregunta y qué publica el BOE»** (B2
-  del plan de fichas de provincia), abierta el 8 de diciembre de 2026, sin
-  fusionar y sin apilar sobre la PR A (#126). En las 52
+- **PR-1 «Legislatura: la XV, archivada»** (TC-015), abierta el 11 de
+  diciembre de 2026, sin fusionar. Sin cambios visibles: `_site` idéntico
+  byte a byte con `main`. Una sola constante de legislatura
+  (`congreso_datos.LEG_NUMERO`, `LEG_ROMANO`, `LEG_NOMBRE`, `LEG_RUTA`,
+  `INICIO_LEG`, `FIN_LEG`) en lugar de los literales «XV», «15» y
+  «/Leg15/» de `build.py`, `elecciones.py`, `votos_rdl.py`,
+  `decretos_ley.py` y `preguntas.py`. La XV queda congelada en
+  `state/congreso.json`: lo que llegue de otra legislatura (votaciones fuera
+  de `/Leg15/`, un censo con altas posteriores al 6-10-2026, un volcado de
+  intervenciones que empieza después) va a `state/congreso_xvi.json` y no se
+  publica; el detalle nominal de la XV ya no se poda a 400. El histórico ya no
+  da por mirado un día que no respondió (403). `elecciones.ANCLAS_FICHA`
+  con `prov-preguntas` y `prov-boe`, sin pintar: la línea de anclas iba con
+  la lista de #126. Pendiente, en otra PR: la frase del aviso de legislatura
+  «las nuevas Cortes se constituirán el 23 de diciembre»
+  (`build.FRASE_CONSTITUCION`) sigue en futuro, porque cambiarla cambia el
+  HTML de todas las fichas; hay que cambiarla antes del 23-12. La PR-2 (la
+  XVI en las mismas URLs) no está aprobada.
+
+- **#126 «Fichas de provincia: quiénes son, arriba»** (PR A, B1), cerrada sin
+  fusionar el 10 de diciembre de 2026: la nueva cámara deja sin sentido el
+  cruce con las listas del 29-N. La rama `fichas/quienes-son-arriba` se
+  conserva.
+
+- **#127 «Fichas de provincia: qué se pregunta y qué publica el BOE»**,
+  fusionada el 10 de diciembre de 2026 (squash `4d373233`). Era la PR B (B2
+  del plan de fichas de provincia), sin apilar sobre la PR A (#126). En las 52
   `/diputados/provincia-*.html`, tras «Reparto de escaños» y antes de
   «Preguntas frecuentes», dos secciones con las cifras de `/provincias/X.html`
   (`provincias.resumen_fichas`, mismas reglas): cuántas preguntas al Gobierno
@@ -97,9 +121,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   cambia, salvo la entidad «&#039;» mal escapada, que se corrige en las dos.
   Títulos de preguntas cortados a 220 caracteres por `preguntas.py` (se
   muestran cortados por palabra con «…»; pendiente decidir si se amplía el
-  límite al guardar, lo que exige releer fichas). Al fusionar con #126: añadir las anclas `prov-preguntas` y
-  `prov-boe` a `elecciones.ANCLAS_FICHA` y la llamada a
-  `_resumen_provincia(prov)` tras `_reparto_provincia` en `resto_p`.
+  límite al guardar, lo que exige releer fichas). Las anclas `prov-preguntas` y
+  `prov-boe` están en `elecciones.ANCLAS_FICHA` desde la PR-1.
 
 - **#124 «Sitio: página 404 propia»** (E6), fusionada el 8 de diciembre de 2026:
   `/404.html` generada por `paginas_fijas.generar_404`, con la cabecera, el
@@ -206,8 +229,10 @@ Aprobada por Dirección el 22 de noviembre de 2026.
 - **Plan B de Cloudflare Pages.** Documentado el 10 de noviembre de
   2026, no activado: no hay proyecto, ni secretos, ni cambio de DNS.
 - **Transición a la XVI legislatura** (TC-015) y el seguimiento
-  parlamentario que depende de ella (TC-016): a la espera de que se
-  constituyan las Cortes.
+  parlamentario que depende de ella (TC-016): la PR-1 deja la XV
+  archivada; la PR-2 (la XVI en las mismas URLs) espera aprobación y una
+  fuente (ver DECISIONES, 2026-12-11). Sesión constitutiva: 23-12-2026 a
+  las 10:00 (Real Decreto 806/2026, art. 5).
 - Del debate de UX del 7 de noviembre de 2026, aparcados de forma
   expresa: Pagefind (pesa y ya existe `/buscar/`), speculation rules,
   view transitions, gráficos SVG salvo que respondan a una pregunta

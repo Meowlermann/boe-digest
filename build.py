@@ -44,6 +44,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import robots_boe
+from congreso_datos import INICIO_LEG, LEG_NOMBRE, LEG_NUMERO, LEG_ROMANO
 
 ROOT = pathlib.Path(__file__).parent
 DATA_DIR = ROOT / "data"
@@ -478,7 +479,7 @@ NOTA_SENADO_INACTIVO = ("El Senado no ofrece por ahora acceso automatizado a sus
 
 SENADO_IDX = ("https://www.senado.es/web/actividadparlamentaria/publicacionesoficiales/"
               "senado/boletinesoficiales/index.html")
-SENADO_PDF = "https://www.senado.es/legis15/publicaciones/pdf/senado/bocg/BOCG_T_15_{n}.PDF"
+SENADO_PDF = f"https://www.senado.es/legis{LEG_NUMERO}/publicaciones/pdf/senado/bocg/BOCG_T_{LEG_NUMERO}_{{n}}.PDF"
 ESTADO = ROOT / "state"
 
 
@@ -2098,11 +2099,11 @@ def redactar_cortes(congreso: dict, senado: list[dict], anterior: dict | None) -
     base = {
         "congreso": (anterior or {}).get("congreso", {
             "presidenta": "Francina Armengol Socias",
-            "legislatura": "XV Legislatura (2023– )",
+            "legislatura": f"{LEG_NOMBRE} ({INICIO_LEG.year}– )",
             "sede": "Plaza de las Cortes, 1, Madrid"}),
         "senado": (anterior or {}).get("senado", {
             "presidente": "Pedro Rollán",
-            "legislatura": "XV Legislatura (2023– )",
+            "legislatura": f"{LEG_NOMBRE} ({INICIO_LEG.year}– )",
             "sede": "Bailén, 3, Madrid"}),
         "scoreboard": congreso.get("scoreboard"),
         "feed": list(congreso.get("feed") or []),
@@ -3721,10 +3722,10 @@ def cortes_de_archivo() -> dict:
     edición normal: así todas las funciones render_* sirven sin cambios."""
     return {
         "congreso": {"presidenta": "Francina Armengol Socias",
-                     "legislatura": "XV Legislatura (2023– )",
+                     "legislatura": f"{LEG_NOMBRE} ({INICIO_LEG.year}– )",
                      "sede": "Plaza de las Cortes, 1, Madrid"},
         "senado": {"presidente": "Pedro Rollán",
-                   "legislatura": "XV Legislatura (2023– )",
+                   "legislatura": f"{LEG_NOMBRE} ({INICIO_LEG.year}– )",
                    "sede": "Bailén, 3, Madrid"},
         "scoreboard": None,
         "feed": [],
@@ -5190,6 +5191,9 @@ def renderizar_temas(dias: list) -> list:
 
 
 ESTADO_CONGRESO = ESTADO / "congreso.json"
+# Lo que llega del Congreso y no es de la legislatura publicada (congreso_datos.LEG_*):
+# se guarda aquí y no se publica (PR-1 «Legislatura: la XV, archivada»).
+ESTADO_CONGRESO_XVI = ESTADO / "congreso_xvi.json"
 
 
 def _pct(n, total):
@@ -5244,7 +5248,20 @@ def cosechar_congreso(sin_red: bool = False) -> list:
         return cd.fusionar(censo, estado, estado.get("intervenciones") or {}) if censo else []
 
     log("Congreso: datos abiertos de diputados, intervenciones y votaciones")
+    # Lo que no es de la legislatura publicada va a ESTADO_CONGRESO_XVI y no se pinta.
+    siguiente: dict = {}
+    if ESTADO_CONGRESO_XVI.exists():
+        try:
+            siguiente = json.loads(ESTADO_CONGRESO_XVI.read_text(encoding="utf-8"))
+        except Exception as exc:                              # noqa: BLE001
+            log(f"  {ESTADO_CONGRESO_XVI.name} ilegible, se empieza de cero: {exc}")
     descargado = cd.censo(get, log)
+    if descargado and cd.es_censo_posterior(descargado):
+        log(f"  censo con altas posteriores a la disolución de la {cd.LEG_NOMBRE} "
+            f"({len(descargado)}): se guarda en {ESTADO_CONGRESO_XVI.name} y no se publica")
+        siguiente["censo"] = descargado
+        siguiente["censo_fecha"] = dt.date.today().isoformat()
+        descargado = {}
     if descargado and len(descargado) < cd.CENSO_MINIMO:
         # Cortes disueltas: lo que queda «en activo» es la Diputación Permanente.
         estado["diputacion_permanente"] = {"fecha": dt.date.today().isoformat(),
@@ -5255,12 +5272,16 @@ def cosechar_congreso(sin_red: bool = False) -> list:
     if censo:
         estado["censo"] = censo
     try:
-        estado = cd.acumular(estado, cd.votaciones_publicadas(get, log), log)
+        propias, otras = cd.separar_votaciones(cd.votaciones_publicadas(get, log))
+        estado = cd.acumular(estado, propias, log)
+        if otras:
+            log(f"  {len(otras)} votaciones fuera de {cd.LEG_RUTA}: a {ESTADO_CONGRESO_XVI.name}")
+            siguiente = cd.acumular(siguiente, otras, log)
     except Exception as exc:                                  # noqa: BLE001
         log(f"  no se pudieron acumular votaciones: {exc}")
     # Y un trozo del histórico en cada ejecución, hasta completar la legislatura.
     try:
-        estado = cd.acumular(estado, cd.cosechar_historico(get, log, estado), log)
+        estado = cd.acumular(estado, cd.separar_votaciones(cd.cosechar_historico(get, log, estado))[0], log)
     except Exception as exc:                                  # noqa: BLE001
         log(f"  no se pudo cosechar el histórico: {exc}")
 
@@ -5278,6 +5299,10 @@ def cosechar_congreso(sin_red: bool = False) -> list:
     intervs = {}
     try:
         intervs = cd.intervenciones(get, log)
+        if intervs and cd.intervenciones_posteriores(cd.descargar_intervenciones(get, log)):
+            log(f"  intervenciones posteriores a la disolución: a {ESTADO_CONGRESO_XVI.name}")
+            siguiente["intervenciones"] = intervs
+            intervs = {}
         if intervs:
             estado["intervenciones"] = intervs
     except Exception as exc:                                  # noqa: BLE001
@@ -5287,6 +5312,8 @@ def cosechar_congreso(sin_red: bool = False) -> list:
 
     ESTADO.mkdir(exist_ok=True)
     ESTADO_CONGRESO.write_text(json.dumps(estado, ensure_ascii=False), encoding="utf-8")
+    if siguiente:
+        ESTADO_CONGRESO_XVI.write_text(json.dumps(siguiente, ensure_ascii=False), encoding="utf-8")
     return cd.fusionar(censo, estado, intervs)
 
 
@@ -6270,7 +6297,7 @@ def nota_diputacion_permanente(fichas: list, dp: set | None, prefijo: str = "") 
     return (f'<p class="destacado nota-dp"><b>Cortes disueltas.</b> Desde el 6 de octubre de 2026 '
             f'(Real Decreto 806/2026) no hay Pleno: hasta que se constituya la nueva Cámara, la '
             f'<b>Diputación Permanente</b> ejerce sus funciones. En color, sus {n} miembros '
-            f'({esc_html(reparto)}); atenuados, el resto de los 350 diputados de la XV Legislatura, '
+            f'({esc_html(reparto)}); atenuados, el resto de los 350 diputados de la {LEG_NOMBRE}, '
             f'cuyas fichas y votaciones se conservan.</p>')
 
 
@@ -6305,12 +6332,16 @@ def textos_prueba_dip(prov: str, reparto: list) -> tuple:
 # elecciones el 29-11-2026. Plan de paso a electos en la descripción de la PR.
 # Al constituirse la XVI Legislatura (23-12-2026) se quita o se cambia aquí.
 RD_DISOLUCION_URL = "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742"
-LEGISLATURA_DISUELTA = "XV Legislatura"
+LEGISLATURA_DISUELTA = LEG_NOMBRE
+# Frase de la constitución de las nuevas Cortes, aparte para poder cambiarla sola.
+# Sigue en futuro a propósito: cambiarla cambia el HTML de todas las fichas y
+# esta PR (la XV, archivada) no cambia nada visible. Ver docs/HOJA-DE-RUTA.md.
+FRASE_CONSTITUCION = "las nuevas Cortes se constituirán el 23 de diciembre. "
 AVISO_LEGISLATURA = (
     '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> El Real Decreto 806/2026 '
-    'disolvió las Cortes de la XV Legislatura y convocó elecciones generales para el 29 de '
-    'noviembre de 2026. Estos datos son de los diputados de la legislatura disuelta; las '
-    'nuevas Cortes se constituirán el 23 de diciembre. '
+    f'disolvió las Cortes de la {LEG_NOMBRE} y convocó elecciones generales para el 29 de '
+    'noviembre de 2026. Estos datos son de los diputados de la legislatura disuelta; '
+    + FRASE_CONSTITUCION +
     f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>')
 
 
@@ -7703,7 +7734,7 @@ def votaciones_dia_congreso(d: dict) -> str:
     import congreso_datos as cd
     f = d.get("f") or ""
     fecha = f"{f[8:10]}/{f[5:7]}/{f[:4]}" if len(f) == 10 else ""
-    return cd.VOT_DIA.format(leg="XV", fecha=fecha)
+    return cd.VOT_DIA.format(leg=LEG_ROMANO, fecha=fecha)
 
 
 def arreglar_fuentes(dia: dict) -> dict:

@@ -30,6 +30,21 @@ import re
 import unicodedata
 import pathlib
 
+# --- Legislatura (PR-1 «Legislatura: la XV, archivada») ---------------------
+# Única fuente de la legislatura cuyos datos se publican. Todos los literales
+# («XV», «15», «/Leg15/», «XV Legislatura») salen de aquí. Lo que llega del
+# Congreso y no es de esta legislatura (votaciones fuera de LEG_RUTA, un censo
+# con altas posteriores a FIN_LEG, un volcado de intervenciones que empieza
+# después de FIN_LEG) se guarda aparte en state/congreso_xvi.json y no se
+# publica (build.cosechar_congreso). Ver docs/DECISIONES.md.
+LEG_NUMERO = 15
+LEG_ROMANO = "XV"
+LEG_NOMBRE = f"{LEG_ROMANO} Legislatura"
+LEG_RUTA = f"/Leg{LEG_NUMERO}/"
+INICIO_LEG = dt.date(2023, 8, 17)
+# Disolución: Real Decreto 806/2026, de 5 de octubre (BOE-A-2026-20742, BOE del 6-10-2026).
+FIN_LEG = dt.date(2026, 10, 6)
+
 CONGRESO = "https://www.congreso.es"
 PAG_DIPUTADOS = f"{CONGRESO}/es/opendata/diputados"
 PAG_VOTACIONES = f"{CONGRESO}/es/opendata/votaciones"
@@ -149,7 +164,7 @@ FICHA_INICIATIVA = (BUSCADOR_INICIATIVAS + "?p_p_id=iniciativas&p_p_lifecycle=0&
 PAUSA_BUSCADOR = 1.0
 
 
-def ficha_iniciativa_url(exp: str, leg: str = "XV") -> str:
+def ficha_iniciativa_url(exp: str, leg: str = LEG_ROMANO) -> str:
     """«122/000231» -> URL de su ficha oficial."""
     m = re.match(r"(\d{3}/\d{6})", exp or "")
     return FICHA_INICIATIVA.format(leg=leg, exp=(m.group(1) if m else exp or "").replace("/", "%2F"))
@@ -410,11 +425,17 @@ def preguntas_orales(filas: list, censo: dict | None = None, fecha: str | None =
 VOT_DIA = (CONGRESO + "/es/opendata/votaciones?p_p_id=votaciones&p_p_lifecycle=0"
            "&p_p_state=normal&p_p_mode=view&targetLegislatura={leg}&targetDate={fecha}")
 
-def votaciones_de_dia(get, log, fecha: str, leg: str = "XV", tope: int = 80) -> list:
+def votaciones_de_dia(get, log, fecha: str, leg: str = LEG_ROMANO, tope: int = 80) -> list:
     """Las votaciones nominales de un día concreto."""
+    return _votaciones_de_dia(get, log, fecha, leg, tope) or []
+
+
+def _votaciones_de_dia(get, log, fecha: str, leg: str = LEG_ROMANO, tope: int = 80) -> list | None:
+    """Como votaciones_de_dia, pero None si la página del día no respondió
+    (403, error de red): así cosechar_historico no da el día por mirado."""
     r = get(VOT_DIA.format(leg=leg, fecha=fecha), tries=2)
     if not r:
-        return []
+        return None
     urls = [u for u in _urls_json(r.text) if "/votaciones/" in u][:tope]
     salida = []
     for u in urls:
@@ -548,12 +569,57 @@ def guardar_detalle(estado: dict, url: str, d: dict) -> bool:
 
 
 def _podar_detalle(estado: dict) -> None:
+    """Tope de DETALLE_MAX para el detalle nominal, salvo las votaciones de
+    LEG_RUTA: el detalle de la legislatura publicada (la XV) no se poda, para
+    que sus páginas /votaciones/ no desaparezcan cuando entren las de otra."""
     det = estado.get("detalle") or {}
-    if len(det) <= DETALLE_MAX:
+    fijas = {u: d for u, d in det.items() if es_de_la_legislatura(u)}
+    resto = {u: d for u, d in det.items() if u not in fijas}
+    if len(resto) <= DETALLE_MAX:
         return
-    orden = sorted(det.items(), key=lambda kv: (kv[1]["f"], kv[1].get("s") or 0,
-                                                kv[1].get("n") or 0), reverse=True)
-    estado["detalle"] = dict(orden[:DETALLE_MAX])
+    orden = sorted(resto.items(), key=lambda kv: (kv[1]["f"], kv[1].get("s") or 0,
+                                                  kv[1].get("n") or 0), reverse=True)
+    podado = dict(orden[:DETALLE_MAX])
+    estado["detalle"] = {u: d for u, d in det.items() if u in fijas or u in podado}
+
+
+def es_de_la_legislatura(url: str) -> bool:
+    """¿La URL de una votación es de la legislatura publicada (LEG_RUTA)?"""
+    return LEG_RUTA in (url or "")
+
+
+def separar_votaciones(votaciones: list) -> tuple:
+    """(las de LEG_RUTA, las demás). Las demás no se suman a la XV."""
+    propias = [v for v in votaciones or [] if es_de_la_legislatura(v.get("url"))]
+    otras = [v for v in votaciones or [] if not es_de_la_legislatura(v.get("url"))]
+    return propias, otras
+
+
+def _fecha_dmy(texto: str):
+    m = re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})", texto or "")
+    if not m:
+        return None
+    try:
+        return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    except ValueError:
+        return None
+
+
+def es_censo_posterior(censo: dict) -> bool:
+    """¿El censo descargado es de otra legislatura? Sí si más de la mitad de
+    sus diputados tienen la fecha de alta posterior a FIN_LEG (la disolución).
+    La Diputación Permanente de la XV conserva sus altas de 2023-2026: no cuenta."""
+    if not censo:
+        return False
+    altas = [_fecha_dmy(f.get("alta") or "") for f in censo.values()]
+    return sum(1 for a in altas if a and a > FIN_LEG) * 2 > len(censo)
+
+
+def intervenciones_posteriores(filas: list) -> bool:
+    """¿El volcado de intervenciones «de la legislatura actual» es de otra?
+    Sí si tiene fechas y ninguna es anterior o igual a FIN_LEG."""
+    fechas = [x for x in (_fecha_dmy(f.get("SESION") or "") for f in filas or []) if x]
+    return bool(fechas) and min(fechas) > FIN_LEG
 
 
 def completar_detalle(get, log, estado: dict, presupuesto: int = 160) -> int:
@@ -739,7 +805,7 @@ def fusionar(censo_actual: dict, estado: dict, intervs: dict) -> list:
 # a razón de un trozo por ejecución. El estado recuerda qué días ya se miraron
 # —incluidos los vacíos— para no repetir ni una petición.
 
-INICIO_LEG15 = dt.date(2023, 8, 17)
+INICIO_LEG15 = INICIO_LEG
 
 
 def _dias_laborables(desde: dt.date, hasta: dt.date) -> list:
@@ -768,12 +834,16 @@ def cosechar_historico(get, log, estado: dict, presupuesto: int = 400) -> list:
         estado["dias_pendientes"] = 0
         return []
 
-    nuevas, gastado, dias = [], 0, 0
+    nuevas, gastado, dias, fallidos = [], 0, 0, 0
     for fecha in pendientes:
         if gastado >= presupuesto:
             break
-        v = votaciones_de_dia(get, log, fecha)
-        gastado += 1 + len(v)
+        v = _votaciones_de_dia(get, log, fecha)
+        gastado += 1 + len(v or [])
+        if v is None:
+            # La página no respondió (403, error): el día no se da por mirado.
+            fallidos += 1
+            continue
         dias += 1
         mirados.add(fecha)
         if v:
@@ -783,7 +853,8 @@ def cosechar_historico(get, log, estado: dict, presupuesto: int = 400) -> list:
     estado["dias_mirados"] = sorted(mirados)
     estado["dias_pendientes"] = len(pendientes) - dias
     log(f"  histórico: {len(nuevas)} votaciones de {dias} días revisados "
-        f"({gastado} peticiones); quedan {estado['dias_pendientes']} días")
+        f"({gastado} peticiones); quedan {estado['dias_pendientes']} días"
+        + (f"; {fallidos} días sin respuesta, se reintentan" if fallidos else ""))
     return nuevas
 
 

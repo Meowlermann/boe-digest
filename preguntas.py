@@ -43,9 +43,9 @@ ESTADO_ORALES = ROOT / "state" / "preguntas_orales.json"
 BUSCADOR = "https://www.congreso.es/es/busqueda-de-iniciativas"
 LISTADO = (BUSCADOR + "?p_p_id=iniciativas&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view"
            "&p_p_resource_id=filtrarListado&p_p_cacheability=cacheLevelPage"
-           "&_iniciativas_mode=verListadoIndice&_iniciativas_tipo=184&_iniciativas_legislatura=15")
+           f"&_iniciativas_mode=verListadoIndice&_iniciativas_tipo=184&_iniciativas_legislatura={cd.LEG_NUMERO}")
 DETALLE = (BUSCADOR + "?p_p_id=iniciativas&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view"
-           "&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura=XV&_iniciativas_id={exp}")
+           f"&_iniciativas_mode=mostrarDetalle&_iniciativas_legislatura={cd.LEG_ROMANO}&_iniciativas_id={{exp}}")
 
 # Plazo de contestación. Artículo 190.1 del Reglamento del Congreso: «La
 # contestación por escrito a las preguntas deberá realizarse dentro de los
@@ -182,7 +182,7 @@ def _guardar(ruta: pathlib.Path, e: dict) -> None:
 # ----------------------------------------------------------- descarga (B)
 
 def _pagina_listado(post, n: int) -> list:
-    r = post(LISTADO, {"_iniciativas_legislatura": "15", "_iniciativas_tipo": "184",
+    r = post(LISTADO, {"_iniciativas_legislatura": str(cd.LEG_NUMERO), "_iniciativas_tipo": "184",
                        "_iniciativas_paginaActual": str(n)})
     if not r:
         return []
