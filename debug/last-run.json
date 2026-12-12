@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-12T06:41:12.848864+00:00",
+  "inicio": "2026-12-12T12:41:08.250308+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261212",
@@ -10,91 +10,6 @@
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261212",
       "status": 200,
       "bytes": 221957
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26122",
-      "status": 200,
-      "bytes": 149697
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26123",
-      "status": 200,
-      "bytes": 142682
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26124",
-      "status": 200,
-      "bytes": 244970
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26126",
-      "status": 200,
-      "bytes": 158178
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26128",
-      "status": 200,
-      "bytes": 20307
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26129",
-      "status": 200,
-      "bytes": 30249
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26130",
-      "status": 200,
-      "bytes": 14906
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26131",
-      "status": 200,
-      "bytes": 15464
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26132",
-      "status": 200,
-      "bytes": 14531
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26133",
-      "status": 200,
-      "bytes": 14942
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26134",
-      "status": 200,
-      "bytes": 14740
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26135",
-      "status": 200,
-      "bytes": 15831
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26136",
-      "status": 200,
-      "bytes": 14784
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26137",
-      "status": 200,
-      "bytes": 14736
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26138",
-      "status": 200,
-      "bytes": 14947
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26139",
-      "status": 200,
-      "bytes": 15126
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26140",
-      "status": 200,
-      "bytes": 77288
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
@@ -204,7 +119,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;6f6c3817&#46;1797057693&#46;6a115de <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;6f6c3817&#46;1797057693&#46;6a115de</P> </BODY> </HTML>"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;4918d017&#46;1797079271&#46;11c9a9d4 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;4918d017&#46;1797079271&#46;11c9a9d4</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 59,
@@ -215,5 +130,5 @@
     "SE ALARGA: PRORROGA — menos de cinco palabras"
   ],
   "semanas": [],
-  "fin": "2026-12-12T06:41:51.958059+00:00"
+  "fin": "2026-12-12T12:41:30.312690+00:00"
 }
