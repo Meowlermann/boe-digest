@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-13T00:12:49.010636+00:00",
+  "inicio": "2026-12-13T05:10:14.467135+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261213",
@@ -43,7 +43,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;ca37cb17&#46;1797120773&#46;67c8a6b3 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;ca37cb17&#46;1797120773&#46;67c8a6b3</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;4ec83017&#46;1797138618&#46;c43d835 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;4ec83017&#46;1797138618&#46;c43d835</P> </BODY> </HTML>"
   },
   "resumen": {
     "boe_entradas": 59,
@@ -51,5 +51,5 @@
     "senado_docs": 0
   },
   "semanas": [],
-  "fin": "2026-12-13T00:12:57.094603+00:00"
+  "fin": "2026-12-13T05:10:21.373164+00:00"
 }
