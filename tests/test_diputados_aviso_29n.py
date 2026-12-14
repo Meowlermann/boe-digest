@@ -13,7 +13,7 @@ class Aviso(unittest.TestCase):
         a = build.AVISO_LEGISLATURA
         self.assertIn("https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742", a)
         self.assertIn("Real Decreto 806/2026", a)
-        self.assertIn("29 de noviembre de 2026", a)
+        self.assertIn("23 de diciembre de 2026", a)
         self.assertIn("XV Legislatura", a)
         self.assertIn('role="note"', a)
 

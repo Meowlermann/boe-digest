@@ -6333,14 +6333,16 @@ def textos_prueba_dip(prov: str, reparto: list) -> tuple:
 # Al constituirse la XVI Legislatura (23-12-2026) se quita o se cambia aquí.
 RD_DISOLUCION_URL = "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742"
 LEGISLATURA_DISUELTA = LEG_NOMBRE
-# Frase de la constitución de las nuevas Cortes, aparte para poder cambiarla sola.
-# Presente: la reunión constitutiva es el 23-12-2026 (RD 806/2026, art. 5,
-# BOE-A-2026-20742, enlazado justo después con RD_DISOLUCION_URL).
-FRASE_CONSTITUCION = "las Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026. "
+# Texto del aviso tras la etiqueta «Legislatura disuelta.», aparte para poder
+# cambiarlo solo. Vale antes y después del 23-12-2026: la sesión constitutiva
+# «está fijada» para ese día (RD 806/2026, art. 5, BOE-A-2026-20742, enlazado
+# justo después con RD_DISOLUCION_URL). Sin cálculo de fechas.
+FRASE_CONSTITUCION = (
+    f"Estos datos son de los diputados de la {LEG_NOMBRE}, ya disuelta. "
+    "La sesión constitutiva de las Cortes de la XVI Legislatura está fijada "
+    "para el 23 de diciembre de 2026. ")
 AVISO_LEGISLATURA = (
-    '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> El Real Decreto 806/2026 '
-    f'disolvió las Cortes de la {LEG_NOMBRE} y convocó elecciones generales para el 29 de '
-    'noviembre de 2026. Estos datos son de los diputados de la legislatura disuelta; '
+    '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> '
     + FRASE_CONSTITUCION +
     f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>')
 
