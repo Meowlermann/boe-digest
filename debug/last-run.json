@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-15T10:44:35.003969+00:00",
+  "inicio": "2026-12-15T12:40:33.884157+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261215",
@@ -18,22 +18,22 @@
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26253",
       "status": 200,
-      "bytes": 78110
+      "bytes": 86741
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26254",
       "status": 200,
-      "bytes": 22613
+      "bytes": 30934
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26255",
       "status": 200,
-      "bytes": 55691
+      "bytes": 65738
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26256",
       "status": 200,
-      "bytes": 230258
+      "bytes": 242987
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26310",
@@ -119,7 +119,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;a451c317&#46;1797331478&#46;7d8ba522 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;a451c317&#46;1797331478&#46;7d8ba522</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;ead11102&#46;1797338437&#46;a3ec5fe <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;ead11102&#46;1797338437&#46;a3ec5fe</P> </BODY> </HTML>"
   },
   "resumen": {
     "boe_entradas": 110,
@@ -127,5 +127,5 @@
     "senado_docs": 0
   },
   "semanas": [],
-  "fin": "2026-12-15T10:44:57.490642+00:00"
+  "fin": "2026-12-15T12:40:55.818421+00:00"
 }
