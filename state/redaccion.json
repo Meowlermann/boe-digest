@@ -17818,9 +17818,201 @@
    ],
    "modelo": "gemini-3.5-flash",
    "fecha": "2026-12-15"
+  },
+  "BOE-A-2026-26373": {
+   "huella": "028542acd666dcfb",
+   "descartado": "acaba en el número «2027» sin decir de qué",
+   "intentos": 2
+  },
+  "BOE-A-2026-26404": {
+   "huella": "da5ccadd5bb40fb2",
+   "fuente": "456def0c91029117",
+   "titular": "La Abogacía del Estado prestará asistencia jurídica y defensa procesal a RTVE",
+   "entradilla": "La Abogacía General del Estado asumirá el asesoramiento jurídico y la representación judicial de la corporación RTVE, que mantendrá no obstante la facultad de recurrir a letrados externos.",
+   "claves": [
+    "La asistencia jurídica engloba el asesoramiento y la representación o defensa ante cualquier orden jurisdiccional en los mismos términos que a la Administración General del Estado.",
+    "El Abogado General del Estado designará a uno o varios Abogados del Estado en activo para actuar como coordinadores directos del servicio con RTVE.",
+    "RTVE podrá ser asesorada o defendida por abogados y procuradores privados si lo considera conveniente, lo que implicará la renuncia al Abogado del Estado para dicho proceso."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26405": {
+   "huella": "1c4c29b965e6b50f",
+   "fuente": "77fa44b54ffc3202",
+   "titular": "La Fundación Portamérica asume la financiación del 15.º aniversario del festival",
+   "entradilla": "El Ministerio de Cultura, el Ministerio de Hacienda y la Fundación Portamérica han constituido un órgano interadministrativo para certificar los gastos de esta iniciativa de excepcional interés público.",
+   "claves": [
+    "La Administración General del Estado no asumirá ninguna obligación económica en las actuaciones que realice la Comisión Interadministrativa.",
+    "La Fundación Portamérica sufragará el programa oficial con sus presupuestos, donaciones, subvenciones u otros ingresos privados, y asumirá eventuales pérdidas.",
+    "Para emitir certificaciones de adecuación de gastos a los objetivos del programa se requerirá el voto favorable del representante del Ministerio de Hacienda."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26406": {
+   "huella": "7f36683e766dc918",
+   "fuente": "e02b40c55e556764",
+   "titular": "La AECID y Acción Cultural organizan una exposición de Antoni Tàpies en Nueva Delhi",
+   "entradilla": "La muestra sobre Antoni Tàpies se instalará en la National Gallery de Nueva Delhi entre enero y abril de 2027 como acto de clausura del Año Dual España-India 2026.",
+   "claves": [
+    "La exposición «Antoni Tàpies. La pintura y el vacío» se inaugurará el 30 de enero de 2027 y permanecerá abierta hasta el 10 de abril de 2027 en la National Gallery of Modern Art de Nueva Delhi.",
+    "La AECID coordinará el proyecto junto al Museu Tàpies y la sede india, que gestionará los préstamos e importación de las obras de arte.",
+    "Acción Cultural Española participa como entidad coorganizadora y asumirá aspectos como el transporte especializado internacional de las obras."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26407": {
+   "huella": "663c8317ba876b49",
+   "fuente": "b775f0ecc3c53c67",
+   "titular": "El Ministerio de Inclusión se adhiere a la aplicación GEISER para gestionar sus registros",
+   "entradilla": "La Agencia Estatal de Administración Digital prestará los servicios de la plataforma común de registro al Ministerio de Inclusión, Seguridad Social y Migraciones.",
+   "claves": [
+    "La Agencia Estatal de Administración Digital facilitará el uso de la herramienta informática GEISER para la gestión compartida del registro ministerial.",
+    "GEISER es un servicio común y transversal de sistemas de información que permite la tramitación de registros de entrada y salida de documentación."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26408": {
+   "huella": "d40c2827992ba63d",
+   "fuente": "f30b7f25a117cd13",
+   "titular": "El SEPE utilizará la aplicación GEISER para tramitar sus registros de entrada y salida",
+   "entradilla": "El Servicio Público de Empleo Estatal suscribe un convenio con la Agencia Estatal de Administración Digital para integrar la plataforma informática común en su gestión documental.",
+   "claves": [
+    "La Agencia Estatal de Administración Digital proporcionará al SEPE el acceso al sistema GEISER para administrar sus registros oficiales.",
+    "La herramienta facilita el intercambio de documentación en formato electrónico tanto internamente como con otros organismos públicos."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26409": {
+   "huella": "8a45bc979723eda8",
+   "fuente": "25c8bf2f36e933e7",
+   "titular": "El CSIC adopta la aplicación informática GEISER para la gestión de sus registros",
+   "entradilla": "El Consejo Superior de Investigaciones Científicas utilizará los servicios de la plataforma desarrollada por la Agencia Estatal de Administración Digital para sus comunicaciones y registros.",
+   "claves": [
+    "El convenio habilita al CSIC para emplear la herramienta GEISER en la gestión de sus entradas y salidas oficiales de documentos.",
+    "El sistema permite el intercambio electrónico de documentación interna y externa con otras entidades y organismos de la Administración."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26410": {
+   "huella": "0a15bd968b6a4d86",
+   "fuente": "95c36424dd10cc60",
+   "titular": "La Biblioteca Nacional empleará la plataforma GEISER para sus registros de documentos",
+   "entradilla": "La Agencia Estatal de Administración Digital facilita a la Biblioteca Nacional de España el uso del sistema unificado para la gestión electrónica de registros de entrada y salida.",
+   "claves": [
+    "La Biblioteca Nacional de España integrará la herramienta GEISER para administrar el flujo de sus registros documentales oficiales.",
+    "La aplicación dará soporte al intercambio de documentos electrónicos dentro de la propia institución y con otros organismos del sector público."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26411": {
+   "huella": "12e51a26b087cb1b",
+   "fuente": "fb2c3b38a76a9895",
+   "titular": "La Mancomunidad de los Canales del Taibilla adopta la aplicación de registro GEISER",
+   "entradilla": "La Agencia Estatal de Administración Digital y la Mancomunidad de los Canales del Taibilla han suscrito un convenio para la prestación de servicios vinculados a la herramienta informática GEISER.",
+   "claves": [
+    "La Mancomunidad de los Canales del Taibilla empleará GEISER para gestionar sus registros oficiales de entrada y salida de documentos.",
+    "El sistema permitirá el intercambio electrónico de documentación asociada a los registros tanto internamente como con otros organismos.",
+    "La Agencia Estatal de Administración Digital asumirá el soporte, mantenimiento y desarrollo de las herramientas necesarias para la prestación del servicio."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26412": {
+   "huella": "041cdbc5a88f9882",
+   "fuente": "249ac675af93d6a4",
+   "titular": "El Ministerio del Interior prorroga cuatro años la atención óptica y odontológica en Teixeiro",
+   "entradilla": "La Secretaría General de Instituciones Penitenciarias y la Pastoral Penitenciaria del Centro Penitenciario de Teixeiro prorrogan su programa conjunto para atender la salud visual y bucodental de los internos.",
+   "claves": [
+    "El acuerdo suscrito el 5 de diciembre de 2022 para la atención óptica y odontológica de los reclusos se prolonga durante cuatro años adicionales.",
+    "La ejecución del programa de intervención penitenciaria no genera ninguna obligación económica para el Ministerio del Interior ni para la Pastoral."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26413": {
+   "huella": "190d12cace8fbfa0",
+   "fuente": "30a26bf6bd72d2f2",
+   "titular": "El CSD asumirá la formación común de entrenadores de gimnasia durante el año 2027",
+   "entradilla": "El Centro Superior de Enseñanzas Deportivas impartirá a distancia el bloque común para técnicos de disciplinas gimnásticas sin título de régimen especial.",
+   "claves": [
+    "El Centro Superior de Enseñanzas Deportivas impartirá el bloque común a distancia mediante su plataforma digital dentro del periodo transitorio.",
+    "La formación abarcará aquellas modalidades representadas por la Real Federación Española de Gimnasia que carecen de título de régimen especial.",
+    "El programa detallará las pruebas de acceso, las fechas de los exámenes ordinarios y extraordinarios y la emisión de los certificados académicos."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26414": {
+   "huella": "c2499a98a2c718d5",
+   "fuente": "75e09ce5fa8bb13b",
+   "titular": "Se prorroga el Plan de Sostenibilidad Turística en la montaña de Riaño",
+   "entradilla": "La Secretaría de Estado de Turismo, la Junta de Castilla y León y la Diputación de León acuerdan una segunda prórroga para el Plan de Sostenibilidad Turística en la montaña de Riaño.",
+   "claves": [
+    "La Secretaría de Estado de Turismo, la Junta de Castilla y León y la Diputación de León aprueban la segunda adenda de prórroga y modificación de su convenio conjunto.",
+    "El acuerdo modificado da continuidad al Plan de Sostenibilidad Turística en la montaña de Riaño, cuyo convenio original se firmó el 9 de diciembre de 2020."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26415": {
+   "huella": "59decbccba84d2a1",
+   "fuente": "f4cd405b134a5065",
+   "titular": "El Ministerio de Cultura publica la modificación estatutaria del Centro García Lorca",
+   "entradilla": "La revisión de los estatutos del consorcio integrado por el Ministerio, la Junta de Andalucía, el Ayuntamiento y la Diputación de Granada establece su adscripción a la administración municipal.",
+   "claves": [
+    "El Consorcio Centro Federico García Lorca estará adscrito formalmente al Ayuntamiento de Granada como entidad pública de derecho propio.",
+    "El organismo tiene como fin principal la ejecución del proyecto y la posterior gestión del Centro Federico García Lorca en la ciudad de Granada.",
+    "La incorporación o baja de instituciones públicas consorciadas no requerirá la modificación general de los estatutos del centro."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26416": {
+   "huella": "c2a5585f0afa547d",
+   "fuente": "072b3e8aa0913f19",
+   "titular": "El Ministerio de Cultura destina 30.000 euros al Certamen de Coreografía de Danza",
+   "entradilla": "El departamento financiará las actividades de apoyo a la creación durante la 35.ª edición del certamen, que se celebrará en Madrid en diciembre de 2026.",
+   "claves": [
+    "El Ministerio de Cultura aportará un máximo de 30.000 euros con IVA incluido para la ejecución de las actividades del convenio.",
+    "La Asociación Certamen de Coreografía de Danza Española y Flamenco cofinanciará el evento con un importe mínimo de 30.000 euros.",
+    "El acuerdo incluye ensayos, semifinales, la gala final, talleres de creación abiertos al público y encuentros con los miembros del jurado."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26417": {
+   "huella": "83ad41fb14327260",
+   "fuente": "e7dda98b116072ff",
+   "titular": "El CIBER y la Fundación de Investigación de Cádiz colaborarán en diabetes",
+   "entradilla": "El consorcio público y la entidad gaditana firman un convenio de vinculación para desarrollar proyectos conjuntos de investigación y formación biomédica.",
+   "claves": [
+    "El acuerdo facilitará la colaboración investigadora en la red de la especialidad de Diabetes y Enfermedades Metabólicas Asociadas.",
+    "La vinculación permitirá emprender actividades docentes y de investigación biomédica de forma coordinada entre ambas entidades."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
+  },
+  "BOE-A-2026-26418": {
+   "huella": "07d33a8c101eb4cd",
+   "fuente": "054808f5a8b7f591",
+   "titular": "El Banco de España publica los tipos oficiales de cambio del euro del 15 de diciembre",
+   "entradilla": "La institución difunde la cotización oficial del euro fijada por el Banco Central Europeo correspondiente a la jornada del 15 de diciembre de 2026.",
+   "claves": [
+    "Las cotizaciones publicadas por el Banco Central Europeo tienen la consideración de cambios oficiales conforme a la legislación sobre el euro.",
+    "La publicación recoge las equivalencias oficiales de la divisa europea para la fecha de 15 de diciembre de 2026."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-16"
   }
  },
  "uso": {
-  "2026-12-15": 2
+  "2026-12-16": 2
  }
 }
