@@ -18013,8 +18013,16 @@
   },
   "BOE-A-2026-26419": {
    "huella": "e6d17af91d0eab99",
-   "descartado": "acaba en el número «2027» sin decir de qué",
-   "intentos": 1
+   "fuente": "93116d0b2668a944",
+   "titular": "Aviación Civil publica las tarifas de navegación aérea de Eurocontrol",
+   "entradilla": "El Ministerio de Transportes da publicidad a las decisiones de Eurocontrol que fijan las tarifas por el uso de la red de ayudas a la navegación aérea y modifican el interés por mora.",
+   "claves": [
+    "La Dirección General de Aviación Civil publica en el BOE las decisiones n.º 26/188 y n.º 26/189 adoptadas por la Comisión Ampliada de Eurocontrol el 26 de noviembre de 2026.",
+    "Las decisiones establecen las tarifas unitarias por el uso de la red de ayudas a la navegación aérea y modifican el tipo de interés por mora en el pago de dichas tasas.",
+    "Las nuevas tarifas unitarias y las condiciones relativas al tipo de interés por demora comenzarán a aplicarse a partir del 1 de enero de 2027."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-17"
   },
   "BOE-A-2026-26420": {
    "huella": "9cac492c22c55948",
@@ -18031,8 +18039,16 @@
   },
   "BOE-A-2026-26421": {
    "huella": "8a7053dedf2ec93d",
-   "descartado": "cifra «25» que no está en el texto oficial",
-   "intentos": 1
+   "fuente": "4489f763ed91fe88",
+   "titular": "El Instituto Social de la Marina fija el mapa de sus direcciones provinciales",
+   "entradilla": "El Instituto Social de la Marina establece la adscripción territorial de sus direcciones provinciales y concreta la extensión geográfica exacta de su gestión.",
+   "claves": [
+    "La norma fija la estructura de las direcciones provinciales del Instituto Social de la Marina para desarrollar su gestión en el ámbito territorial del Estado español.",
+    "Las direcciones provinciales tienen su sede en las ciudades de su propio nombre, salvo Bizkaia en Bilbao, Cantabria en Santander, Gipuzkoa en Donostia/San Sebastián e Illes Balears en Palma.",
+    "Determinadas sedes asumen la actuación en provincias limítrofes o de interior; por ejemplo, la Dirección Provincial de Madrid extiende su cobertura a un amplio grupo de provincias del interior y norte peninsular."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-17"
   },
   "BOE-A-2026-26457": {
    "huella": "63701ae644f4b077",
@@ -18195,6 +18211,6 @@
   }
  },
  "uso": {
-  "2026-12-17": 2
+  "2026-12-17": 4
  }
 }
