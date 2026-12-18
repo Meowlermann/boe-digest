@@ -6338,7 +6338,7 @@ LEGISLATURA_DISUELTA = LEG_NOMBRE
 # «está fijada» para ese día (RD 806/2026, art. 5, BOE-A-2026-20742, enlazado
 # justo después con RD_DISOLUCION_URL). Sin cálculo de fechas.
 FRASE_CONSTITUCION = (
-    f"Estos datos son de los diputados de la {LEG_NOMBRE}, ya disuelta. "
+    f"Estos datos son de los diputados de la {LEG_NOMBRE}. "
     "La sesión constitutiva de las Cortes de la XVI Legislatura está fijada "
     "para el 23 de diciembre de 2026. ")
 AVISO_LEGISLATURA = (

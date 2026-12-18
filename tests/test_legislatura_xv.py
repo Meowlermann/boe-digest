@@ -48,7 +48,7 @@ class Constante(unittest.TestCase):
         self.assertEqual(
             build.AVISO_LEGISLATURA,
             '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> '
-            'Estos datos son de los diputados de la XV Legislatura, ya disuelta. '
+            'Estos datos son de los diputados de la XV Legislatura. '
             'La sesión constitutiva de las Cortes de la XVI Legislatura está fijada '
             'para el 23 de diciembre de 2026. '
             '<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742" '

@@ -107,7 +107,7 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   de legislatura disuelta de las fichas de diputado, de grupo, de provincia
   y del índice `/diputados/`, el texto tras la etiqueta «Legislatura
   disuelta.» pasa a ser «Estos datos son de los diputados de la XV
-  Legislatura, ya disuelta. La sesión constitutiva de las Cortes de la XVI
+  Legislatura. La sesión constitutiva de las Cortes de la XVI
   Legislatura está fijada para el 23 de diciembre de 2026.»
   (`build.FRASE_CONSTITUCION`, que ahora recoge todo ese texto). Sustituye
   la redacción anterior, «El Real Decreto 806/2026 disolvió las Cortes de la
@@ -115,7 +115,9 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   2026. Estos datos son de los diputados de la legislatura disuelta; las
   Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026.».
   Motivo: «está fijada» vale antes y después del 23-12, a diferencia del
-  presente «se constituyen». El enlace que va justo después, «Real Decreto
+  presente «se constituyen». Ajuste del 18-12-2026: se quita «, ya
+  disuelta», que repetía la etiqueta «Legislatura disuelta.», y la frase
+  del 29-N sigue fuera. El enlace que va justo después, «Real Decreto
   806/2026 en el BOE», ya apunta a BOE-A-2026-20742 (art. 5: reunión
   constitutiva el 23 de diciembre) y se mantiene tal cual, sin añadir otro
   enlace al mismo documento. No cambian title, description, canonical,
