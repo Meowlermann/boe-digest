@@ -84,8 +84,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   prioritario y de noticias (E8) y revisión de 4xx y canonicales (E9). El
   Senado sigue fuera.
 
-- **PR-1 «Legislatura: la XV, archivada»** (TC-015), abierta el 11 de
-  diciembre de 2026, sin fusionar. Sin cambios visibles: `_site` idéntico
+- **#128 «Legislatura: la XV, archivada»** (PR-1, TC-015), fusionada el 11 de
+  diciembre de 2026 (squash `a0866a4e`; Publicar 48846165643). Sin cambios visibles: `_site` idéntico
   byte a byte con `main`. Una sola constante de legislatura
   (`congreso_datos.LEG_NUMERO`, `LEG_ROMANO`, `LEG_NOMBRE`, `LEG_RUTA`,
   `INICIO_LEG`, `FIN_LEG`) en lugar de los literales «XV», «15» y
@@ -97,11 +97,31 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   publica; el detalle nominal de la XV ya no se poda a 400. El histórico ya no
   da por mirado un día que no respondió (403). `elecciones.ANCLAS_FICHA`
   con `prov-preguntas` y `prov-boe`, sin pintar: la línea de anclas iba con
-  la lista de #126. Pendiente, en otra PR: la frase del aviso de legislatura
+  la lista de #126. La frase del aviso de legislatura
   «las nuevas Cortes se constituirán el 23 de diciembre»
-  (`build.FRASE_CONSTITUCION`) sigue en futuro, porque cambiarla cambia el
-  HTML de todas las fichas; hay que cambiarla antes del 23-12. La PR-2 (la
-  XVI en las mismas URLs) no está aprobada.
+  (`build.FRASE_CONSTITUCION`) se cambia en «Fichas: frase de constitución»
+  (ver más abajo). La PR-2 (la XVI en las mismas URLs) no está aprobada.
+
+- **#129 «Fichas: frase de constitución»**, abierta el 11 de diciembre de 2026,
+  sin fusionar (prevista para el 17-12, solo con un OK nuevo). En el aviso
+  de legislatura disuelta de las fichas de diputado, de grupo, de provincia
+  y del índice `/diputados/`, el texto tras la etiqueta «Legislatura
+  disuelta.» pasa a ser «Estos datos son de los diputados de la XV
+  Legislatura. La sesión constitutiva de las Cortes de la XVI
+  Legislatura está fijada para el 23 de diciembre de 2026.»
+  (`build.FRASE_CONSTITUCION`, que ahora recoge todo ese texto). Sustituye
+  la redacción anterior, «El Real Decreto 806/2026 disolvió las Cortes de la
+  XV Legislatura y convocó elecciones generales para el 29 de noviembre de
+  2026. Estos datos son de los diputados de la legislatura disuelta; las
+  Cortes de la XVI Legislatura se constituyen el 23 de diciembre de 2026.».
+  Motivo: «está fijada» vale antes y después del 23-12, a diferencia del
+  presente «se constituyen». Ajuste del 18-12-2026: se quita «, ya
+  disuelta», que repetía la etiqueta «Legislatura disuelta.», y la frase
+  del 29-N sigue fuera. El enlace que va justo después, «Real Decreto
+  806/2026 en el BOE», ya apunta a BOE-A-2026-20742 (art. 5: reunión
+  constitutiva el 23 de diciembre) y se mantiene tal cual, sin añadir otro
+  enlace al mismo documento. No cambian title, description, canonical,
+  robots, H1 ni `ItemList` de ninguna página (prueba #75 incluida).
 
 - **#126 «Fichas de provincia: quiénes son, arriba»** (PR A, B1), cerrada sin
   fusionar el 10 de diciembre de 2026: la nueva cámara deja sin sentido el
