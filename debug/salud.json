@@ -1,21 +1,15 @@
 {
   "esquema": 1,
   "modo": "diario",
-  "fecha": "2026-12-19",
+  "fecha": "2026-12-20",
   "graves": 0,
-  "avisos": 2,
+  "avisos": 1,
   "hallazgos": [
     {
       "nivel": "aviso",
-      "comprobacion": "duplicados",
-      "detalle": "[boe] titular repetido del 2026-12-15: «CAMBIAN LOS PRECIOS DEL TABACO EN LOS ESTANCOS».",
-      "fichero": "data/2026-12-19.json"
-    },
-    {
-      "nivel": "aviso",
-      "comprobacion": "duplicados",
-      "detalle": "[boe] titular repetido del 2026-12-18: «DENIEGA LA PRÁCTICA DE UN ASIENTO DE PRESENTACIÓN».",
-      "fichero": "data/2026-12-19.json"
+      "comprobacion": "titulares",
+      "detalle": "No hay edición del 2026-12-20.",
+      "fichero": "data/2026-12-20.json"
     }
   ]
 }
