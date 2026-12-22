@@ -596,7 +596,7 @@ def avisos(enlaces_prov: list, enlaces_dept: list) -> str:
                 f'</summary><ul class="em-sel-l">{"".join(enlaces)}</ul></details>')
     return ('<section id="avisos" class="em-avisos" aria-labelledby="avisos-t">'
             '<h2 id="avisos-t">Recibe avisos</h2>'
-            '<p>Suscríbete a un canal RSS (Atom) en tu lector de noticias y te avisará de cada disposición '
+            '<p>Suscríbete a un canal RSS en tu lector de noticias y te avisará de cada disposición '
             'nueva.<br>Sin correo ni registro: elige el canal general o el de una provincia u organismo. '
             '<a href="/seguir/">Cómo usar un lector RSS</a>.</p>'
             f'<p><a class="em-btn" href="{RSS_EMPLEO}">Canal de todo el empleo público</a></p>'
@@ -958,6 +958,13 @@ def texto_fecha_provincia(filas: list, fecha_es=lambda f: f) -> str:
     return f"Última convocatoria publicada el {fecha_es(max(fechas))}"
 
 
+def anulada(r: dict, que: str) -> str:
+    """PR-E1: el titular de una anulación lo dice de entrada («Anulada: …»)."""
+    if que and empleo_campos.etiqueta_no_oferta(r) == empleo_campos.ETIQUETA_NO_OFERTA["anulacion"]:
+        return "Anulada: " + que[:1].lower() + que[1:]
+    return que
+
+
 def es_estatal(r: dict) -> bool:
     """Convocatoria de la Administración del Estado: ni local ni universidad."""
     return (r.get("dept") or "") not in (DEPT_LOCAL, DEPT_UNIV)
@@ -968,7 +975,7 @@ def portada_ultimas(regs: list[dict], total: int = PORTADA_ULTIMAS,
     """PR-E1: las oposiciones que enseña /empleo/. Primero las estatales
     recientes (como mucho «estatales»); el resto, las más recientes de
     cualquier origen. Salen ordenadas por fecha descendente. Determinista."""
-    conv = sorted((r for r in regs if r["tipo"] == "convocatoria"),
+    conv = sorted((r for r in regs if r["tipo"] == "convocatoria" and not empleo_campos.fuera_de_abiertos(r)),
                   key=lambda r: (r["fecha"], r.get("id", ""), r["titulo"]), reverse=True)
     elegidas = [r for r in conv if es_estatal(r)][:estatales]
     vistas = {id(r) for r in elegidas}
@@ -1024,7 +1031,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         «sin plazo», ni fechas de cierre ni estados calculados."""
         enlace = r.get("url") or url_boe(r["id"])
         ps = empleo_campos.puestos_activos(r)
-        que = que_es(r, ps)
+        que = anulada(r, que_es(r, ps))
         quien = [nombre_organismo(r)] if (con_dept or r.get("dept", "").upper() in (DEPT_LOCAL, DEPT_UNIV)) else []
         if len(ps) == 1 and ps[0].get("localidad"):
             quien.append(ps[0]["localidad"])
@@ -1100,7 +1107,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         chips = "".join(f'<span class="em-chip">{esc(c)}</span>' for c in empleo_campos.chips(r))
         chips = f'<span class="em-chips">{chips}</span>' if chips else ""
         ps = empleo_campos.puestos_activos(r)
-        que = que_es(r, ps)
+        que = anulada(r, que_es(r, ps))
         lista = bloque_puestos(ps) if len(ps) > 1 else ""
         quien = [nombre_organismo(r)] if (con_dept or r.get("dept", "").upper() in (DEPT_LOCAL, DEPT_UNIV)) else []
         if r.get("epi") in PERSONAL_LLANO:
@@ -1237,15 +1244,15 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                                            "mainEntity": item_list(filas)}]),
             "EDITION_DATE": esc(edicion or f"Datos al {fecha_es(lastmod)}"),
             "MIGA": miga,
-            "KICKER": esc(kicker) if kicker else "Empleo público · BOE II.B",
+            "KICKER": esc(kicker) if kicker else "Empleo público · Oposiciones y concursos del BOE",
             "HEADLINE": esc(h1),
             "STANDFIRST": esc(entradilla),
             "FICHA": ficha if ficha is not None else (f'<dt>Disposiciones</dt><dd><a href="#t-{primero(filas)}">{len(filas)}</a></dd>'
                       if filas else "<dt>Disposiciones</dt><dd>0</dd>") + recuento(filas),
             "CUERPO": cuerpo,
-            "FUENTE": fuente or ('Fuente: sumario del Boletín Oficial del Estado, sección II.B «Oposiciones y '
-                       'concursos» (API de datos abiertos). Cada disposición enlaza a su texto en el BOE, '
-                       'que es el único que da fe: plazos y requisitos, allí.'),
+            "FUENTE": fuente or ('Fuente: el índice diario del BOE, apartado «Oposiciones y concursos» (datos '
+                       'abiertos). Cada anuncio enlaza a su texto en el BOE, que es el único que da fe: '
+                       'plazos y requisitos, allí.'),
             "RELACIONADAS": "", "RELACIONADAS_HIDDEN": "hidden",
         })
         salidas.append({"url": url, "lastmod": lastmod, "indexable": indexable})
@@ -1256,7 +1263,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         pagina(f"{s}.html", f"Empleo público: {nombre}",
                f"Oposiciones, concursos y listas de {nombre} publicadas en el BOE en los últimos "
                f"{VENTANA_PAGINAS} días, con enlace a cada disposición.",
-               nombre, f"Lo que {nombre} ha publicado en la sección II.B del BOE (oposiciones y "
+               nombre, f"Lo que {nombre} ha publicado en el BOE (oposiciones y "
                f"concursos) en los últimos {VENTANA_PAGINAS} días.",
                filas, por_tipo(filas, con_dept=False), nombre)
         enlaces_dept.append(f'<li><a href="{attr(s)}.html">{esc(nombre)}</a>'
@@ -1331,7 +1338,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             f'<p class="tr-ix-gr"><b>{sum(1 for r in regs if r["fecha"] == ref)}</b><span>anuncios '
             f'en el BOE del {esc(fecha_es(ref))}</span></p>'
             f'<p class="tr-ix-gr"><b>{len(por_dept)}</b><span>organismos convocantes</span></p>'
-            f'<p class="tr-ix-gr"><b>{len(por_prov)}</b><span>provincias nombradas en los títulos</span></p>'
+            f'<p class="tr-ix-gr"><b>{len(por_prov)}</b><span><a href="{ENLACE_PROVINCIAS}">oposiciones por provincia →</a></span></p>'
             '<h3 class="tr-ix-em-rep">Canales</h3>'
             f'<p class="tr-ix-em-rep"><a href="{RSS_EMPLEO}">Todo el empleo público (RSS) →</a></p>'
             '<p class="tr-ix-em-rep"><a href="#avisos">Canales por provincia y organismo →</a></p></aside>')
@@ -1359,15 +1366,19 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         modo["lista"] = False
     top = sorted(((p, sum(1 for r in fs if r["tipo"] == "convocatoria")) for p, fs in por_prov.items()),
                  key=lambda x: (-x[1], nombres_prov[x[0]]))
+    resto = sorted((nombres_prov[p] for p in por_prov if p not in {q for q, _ in top[:PROVINCIAS_TOP]}))
     top = [(p, n) for p, n in top if n][:PROVINCIAS_TOP]
+    otras = resto[:2]  # ejemplos de las que no salen arriba, por orden alfabético
     bloque_prov = ("" if not top else
                    '<section aria-labelledby="provincias"><h2 id="provincias">Oposiciones por provincia</h2>'
                    f'<p>Las {len(top)} provincias con más convocatorias en los últimos {DIAS_PORTADA} días:</p>'
                    '<ul class="ix-lista tr-ix-em-lista em-prov-top">'
-                   + "".join(f'<li><a href="provincia-{attr(p)}.html">{esc(nombres_prov[p])}</a>'
+                   + "".join(f'<li><a href="provincia-{attr(p)}.html">{esc(nombres_prov[p])} →</a>'
                              f'<span class="ref">{n}</span></li>' for p, n in top)
-                   + '</ul><p class="tr-ix-em-prov">'
-                   f'<a href="{ENLACE_PROVINCIAS}">Las {len(por_prov)} provincias →</a> · '
+                   + '</ul><p class="em-prov-todas">'
+                   f'<a href="{ENLACE_PROVINCIAS}">¿No ves la tuya'
+                   + (f' ({esc(", ".join(otras))}…)' if otras else "")
+                   + f'? Ver las {len(por_prov)} provincias →</a></p><p class="tr-ix-em-prov">'
                    f'<a href="{ENLACE_ORGANISMOS}">Por organismo convocante →</a> · '
                    f'<a href="{RSS_EMPLEO}">Canal RSS →</a></p></section>')
     lista_ultimas = ("" if not ultimas else
@@ -1376,6 +1387,8 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                      f'<p>Las {len(ultimas)} más recientes, con prioridad para las de la Administración del Estado. '
                      'El plazo de cada una es el que dice el BOE; consúltalo siempre en el texto oficial.</p>'
                      f'<div class="tr-ix-em-filas"><ul class="ix-lista">{filas_html}</ul></div>'
+                     '<p class="aside-note">Oposición: examen. Concurso: valoración de méritos. '
+                     'Concurso-oposición: las dos cosas.</p>'
                      f'<p class="aside-note">¿Buscas más? Todas, en las páginas '
                      f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
                      f'<a href="{ENLACE_ORGANISMOS}">por organismo</a> y en el '
@@ -1386,20 +1399,23 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                   + (f'<p class="ref tr-ix-em-local"><b>Administración Local</b>, por tipo de entidad: '
                      + ", ".join(f"{n} {esc(t)}" for t, n in local) + '.</p>' if local else '')
                   + '</section>') if por_dept else ""
-    cuerpo = ('<div class="tr-ix tr-ix-em"><div class="tr-ix-main">' + (resumen if recientes else "")
+    # PR-E1 (informe 67): las provincias, lo primero tras la entradilla; las
+    # cifras, después (en móvil, las del lado van al final: CSS).
+    cuerpo = ('<div class="tr-ix tr-ix-em"><div class="tr-ix-main">'
+              + bloque_prov
               + f'<p>Lo que el BOE publica cada día sobre empleo público, en lenguaje llano. '
               f'Datos hasta el BOE del {esc(fecha_es(ref))}, el último recogido.</p>'
-              + bloque_prov
+              + (resumen if recientes else "")
               + (lista_ultimas or
                  '<p>Aún no hay disposiciones recogidas: la sección se llena con cada BOE nuevo.</p>')
               + organismos
               + (avisos(feeds_prov, feeds_dept) if regs else "")
               + '<p class="aside-note">Cómo se clasifica: el tipo sale de palabras del título y del '
-              'epígrafe del sumario («admitidos», «tribunal», «aprobados», «libre designación», '
+              'apartado del BOE en que se publica («admitidos», «tribunal», «aprobados», «libre designación», '
               '«convoca»…), en ese orden de prioridad; la provincia, de que el título la nombre. '
               'Es una ayuda para encontrar, no un dato oficial.</p></div>' + lado + '</div>')
     pagina("index.html", "Empleo público: oposiciones y concursos del BOE",
-           "Oposiciones, concursos, listas de admitidos y tribunales publicados en el BOE (sección II.B), "
+           "Oposiciones, concursos, listas de admitidos y tribunales publicados en el BOE, "
            "por organismo y provincia, con enlace a cada disposición y canal RSS.",
            "Empleo público en el BOE",
            "Oposiciones, traslados, listas de admitidos, tribunales y resultados que publica el BOE, "

@@ -130,5 +130,52 @@ class SitemapEmpleo(unittest.TestCase):
             self.assertNotIn("/empleo/", f.get(otro, ""))
 
 
+class Anulaciones(unittest.TestCase):
+    """Informe 67 (A1): lo que deja sin efecto una convocatoria no es una oferta abierta."""
+    REGS = {
+        "BOE-A-2026-26848": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Casas de los Pinos (Cuenca), "
+                            "que deja sin efecto la de 27 de noviembre de 2026, referente a la convocatoria para "
+                            "proveer varias plazas.",
+        "BOE-A-2026-26847": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Gines (Sevilla), que deja "
+                            "sin efecto la de 10 de diciembre de 2026, referente a la convocatoria para proveer una plaza.",
+    }
+
+    def estado(self):
+        e = estado_grande(60)
+        for k, t in self.REGS.items():
+            e["registros"][k] = {"dept": "ADMINISTRACIÓN LOCAL", "epi": "Personal funcionario y laboral",
+                                 "fecha": "2026-12-22", "prov": ["sevilla"], "tipo": "convocatoria", "titulo": t}
+        return e
+
+    def test_fuera_de_las_abiertas_y_marcadas(self):
+        regs = em._regs(self.estado(), "2026-12-22", 90)
+        for k in self.REGS:
+            r = next(x for x in regs if x["id"] == k)
+            self.assertNotEqual(r["tipo"], "convocatoria", k)
+            self.assertNotIn(k, [x["id"] for x in em.portada_ultimas(regs)])
+            self.assertTrue(em.anulada(r, "Convocatoria para proveer una plaza.").startswith("Anulada: "))
+        with tempfile.TemporaryDirectory() as d:
+            carpeta = pathlib.Path(d) / "empleo"
+            h, _ = h_prueba(carpeta, hoy="2026-12-22")
+            em.generar_paginas(h, self.estado())
+            idx = (carpeta / "index.html").read_text(encoding="utf-8")
+            i = idx.index('id="p-convocatoria"')
+            abiertas = idx[i:idx.index("</section>", i)]
+            for k in self.REGS:
+                self.assertNotIn(k, abiertas)
+            prov = (carpeta / "provincia-sevilla.html").read_text(encoding="utf-8")
+            self.assertIn("Anulada: ", prov)
+
+
+class SinJerga(Hub):
+    def test_sin_jerga_residual(self):
+        for jerga in ("II.B", "epígrafe", "Atom", "sumario", "nombradas en los títulos", "boletín"):
+            self.assertNotIn(jerga, self.idx, jerga)
+
+    def test_provincias_lo_primero_y_acceso_a_todas(self):
+        self.assertLess(self.cuerpo.index('id="provincias"'), self.cuerpo.index("tr-ix-em-resumen"))
+        self.assertRegex(self.cuerpo, r'class="em-prov-todas"><a href="/empleo/provincias\.html">[^<]*Ver las \d+ provincias →</a>')
+
+
 if __name__ == "__main__":
     unittest.main()
