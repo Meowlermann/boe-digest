@@ -1338,7 +1338,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             f'<p class="tr-ix-gr"><b>{sum(1 for r in regs if r["fecha"] == ref)}</b><span>anuncios '
             f'en el BOE del {esc(fecha_es(ref))}</span></p>'
             f'<p class="tr-ix-gr"><b>{len(por_dept)}</b><span>organismos convocantes</span></p>'
-            f'<p class="tr-ix-gr"><b>{len(por_prov)}</b><span><a href="{ENLACE_PROVINCIAS}">oposiciones por provincia →</a></span></p>'
+            f'<p class="tr-ix-gr"><b>{len(por_prov)}</b><span><a href="{ENLACE_PROVINCIAS}">provincias →</a></span></p>'
             '<h3 class="tr-ix-em-rep">Canales</h3>'
             f'<p class="tr-ix-em-rep"><a href="{RSS_EMPLEO}">Todo el empleo público (RSS) →</a></p>'
             '<p class="tr-ix-em-rep"><a href="#avisos">Canales por provincia y organismo →</a></p></aside>')
@@ -1384,11 +1384,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
     lista_ultimas = ("" if not ultimas else
                      '<section class="em-sec" id="p-convocatoria"><h2 id="t-convocatoria">'
                      f'{esc(ETIQUETA_PROVINCIA["convocatoria"])}: las últimas</h2>'
+                     '<p class="aside-note">Oposición: examen. Concurso: valoración de méritos. '
+                     'Concurso-oposición: las dos cosas.</p>'
                      f'<p>Las {len(ultimas)} más recientes, con prioridad para las de la Administración del Estado. '
                      'El plazo de cada una es el que dice el BOE; consúltalo siempre en el texto oficial.</p>'
                      f'<div class="tr-ix-em-filas"><ul class="ix-lista">{filas_html}</ul></div>'
-                     '<p class="aside-note">Oposición: examen. Concurso: valoración de méritos. '
-                     'Concurso-oposición: las dos cosas.</p>'
                      f'<p class="aside-note">¿Buscas más? Todas, en las páginas '
                      f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
                      f'<a href="{ENLACE_ORGANISMOS}">por organismo</a> y en el '
