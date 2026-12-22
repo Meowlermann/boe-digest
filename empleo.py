@@ -1374,7 +1374,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                      '<section class="em-sec" id="p-convocatoria"><h2 id="t-convocatoria">'
                      f'{esc(ETIQUETA_PROVINCIA["convocatoria"])}: las últimas</h2>'
                      f'<p>Las {len(ultimas)} más recientes, con prioridad para las de la Administración del Estado. '
-                     'El plazo de cada una es el que dice el boletín; consúltalo siempre en el texto oficial.</p>'
+                     'El plazo de cada una es el que dice el BOE; consúltalo siempre en el texto oficial.</p>'
                      f'<div class="tr-ix-em-filas"><ul class="ix-lista">{filas_html}</ul></div>'
                      f'<p class="aside-note">¿Buscas más? Todas, en las páginas '
                      f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
