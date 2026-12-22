@@ -372,11 +372,12 @@ fecha clara, para el sitemap por secciones. Un render no escribe en
 `datos`; esa huella se actualiza en una pasada diaria.
 
 Desde la tanda E8, el índice `/sitemap.xml` (el único que declara
-`robots.txt`) enlaza también `sitemap-prioritario.xml` (portada, `/empleo/`,
+`robots.txt`) enlaza también `sitemap-prioritario.xml` (portada,
 `/diputados/`, el hub `/elecciones/2026/` con sus 52 páginas y las 52 fichas
 `/diputados/provincia-*`) y `sitemap-noticias.xml` (formato Google News:
 ediciones y normas cuyo `datePublished` cae en las 48 horas anteriores al
-pase). La ventana se calcula en cada pase, así que entre dos pases una
+pase). Desde PR-E1, `/empleo/` y sus fichas `/empleo/provincia-*.html`
+indexables van en su propio `sitemap-empleo.xml`. La ventana se calcula en cada pase, así que entre dos pases una
 noticia puede seguir listada unas horas más allá de las 48. Sin noticias, el
 fichero sale vacío y sin `lastmod` en el índice. Cada URL va en un solo
 sitemap: las noticias y las páginas clave salen del de su sección.

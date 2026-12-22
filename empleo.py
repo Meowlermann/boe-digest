@@ -49,6 +49,9 @@ DIAS_PORTADA = VENTANA_PAGINAS   # días que enseña /empleo/ (UX-3: los mismos 
 DIAS_FILTRO = 30                 # chip «Últimos N días» de /empleo/ (UX-3)
 JS_FILTRO = "/assets/empleo.js"  # filtrado en cliente de /empleo/ (UX-3), <3 KB
 MAX_FILAS = 300                  # tope de filas por página
+PORTADA_ULTIMAS = 40             # PR-E1: últimas oposiciones que enseña /empleo/ (40–50)
+PORTADA_ESTATALES = 28           # de ellas, como mucho estas estatales primero
+PROVINCIAS_TOP = 12              # accesos visibles a las provincias con más convocatorias
 # Se enseña la cita del plazo solo tras validarla a mano (TC-013, iteración 1).
 # Las fichas por organismo de /empleo/ van en noindex (y fuera del sitemap):
 # son listados del sumario sin valor propio.
@@ -65,18 +68,20 @@ ROBOTS_INDEXABLE = ROBOTS_PROVINCIA
 TIPOS = [
     ("admitidos", "Listas de admitidos y excluidos",
      r"admitid[oa]s|excluid[oa]s"),
-    ("tribunal", "Tribunales y órganos de selección",
+    ("tribunal", "Tribunales y comisiones de selección",
      r"\btribunal(?:es)? (?:calificador|de selecci|que ha de)|comision de seleccion|"
-     r"organo de seleccion|(?:nombra|designa|modifica)\w* (?:el|los|la) (?:tribunal|comision)"),
-    ("resultados", "Resultados, aprobados y adjudicaciones",
+     r"organo de seleccion|(?:nombra|designa|modifica)\w* (?:el|los|la) (?:tribunal|comision)|"
+     # PR-E1: «se modifica la composición de Comisión evaluadora» (BOE-A-2026-26853).
+     r"composicion (?:de(?:l| la| las| los)? )?(?:tribunal|comision)|comision(?:es)? evaluadora"),
+    ("resultados", "Aprobados, resultados y adjudicaciones",
      r"aprobad[oa]s|han superado|superad[oa] el proceso|se resuelve|resuelve (?:el|la|parcialmente)|"
      r"adjudica|relacion definitiva de|nombra\w* funcionari"),
-    ("provision", "Provisión de puestos (concursos y libre designación)",
+    ("provision", "Traslados y puestos para personal fijo",
      r"libre designacion|provision de puestos?|concurso (?:general|especifico|de traslados|de meritos)"),
-    ("convocatoria", "Convocatorias de procesos selectivos",
+    ("convocatoria", "Oposiciones y otras convocatorias de plazas",
      r"convoca|proceso selectivo|oposicion|concurso-oposicion|bolsa de (?:empleo|trabajo)|"
      r"plazas?\b"),
-    ("otras", "Otras disposiciones", r""),
+    ("otras", "Otros anuncios de empleo público", r""),
 ]
 ETIQUETA_TIPO = {t: e for t, e, _r in TIPOS}
 # Orden en que se enseñan los bloques en /empleo/ y sus fichas (UX-1).
@@ -526,6 +531,11 @@ def _regs(estado: dict, hoy: str, dias: int) -> list[dict]:
     corte = (dt.date.fromisoformat(hoy) - dt.timedelta(days=dias)).isoformat()
     regs = [{"id": k, **v} for k, v in estado["registros"].items() if v.get("fecha", "") >= corte]
     for r in regs:
+        # PR-E1: el estado guarda el tipo del día de captura; las
+        # modificaciones de «Comisión evaluadora» que entonces cayeron en
+        # convocatorias pasan a tribunales al pintar (sin reescribir el estado).
+        if r.get("tipo") == "convocatoria" and tipo(r.get("titulo", ""), r.get("epi", "")) == "tribunal":
+            r["tipo"] = "tribunal"
         if r.get("tipo") in ORDEN_ABIERTOS and empleo_campos.fuera_de_abiertos(r):
             r["tipo"] = "otras"
     return sorted(regs, key=lambda r: (r["fecha"], r["id"]), reverse=True)
@@ -948,6 +958,24 @@ def texto_fecha_provincia(filas: list, fecha_es=lambda f: f) -> str:
     return f"Última convocatoria publicada el {fecha_es(max(fechas))}"
 
 
+def es_estatal(r: dict) -> bool:
+    """Convocatoria de la Administración del Estado: ni local ni universidad."""
+    return (r.get("dept") or "") not in (DEPT_LOCAL, DEPT_UNIV)
+
+
+def portada_ultimas(regs: list[dict], total: int = PORTADA_ULTIMAS,
+                    estatales: int = PORTADA_ESTATALES) -> list[dict]:
+    """PR-E1: las oposiciones que enseña /empleo/. Primero las estatales
+    recientes (como mucho «estatales»); el resto, las más recientes de
+    cualquier origen. Salen ordenadas por fecha descendente. Determinista."""
+    conv = sorted((r for r in regs if r["tipo"] == "convocatoria"),
+                  key=lambda r: (r["fecha"], r.get("id", ""), r["titulo"]), reverse=True)
+    elegidas = [r for r in conv if es_estatal(r)][:estatales]
+    vistas = {id(r) for r in elegidas}
+    elegidas += [r for r in conv if id(r) not in vistas][:total - len(elegidas)]
+    return sorted(elegidas, key=lambda r: (r["fecha"], r.get("id", ""), r["titulo"]), reverse=True)
+
+
 def generar_paginas(h: dict, estado: dict | None = None) -> list:
     """/empleo/index.html, una ficha por departamento y una por provincia."""
     estado = estado or cargar()
@@ -1164,6 +1192,12 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                      + seg + '</section>')
         return html + "".join(bloque(t, filas, con_dept, en_rejilla=en_rejilla, et=et) for t in ORDEN_RESTO)
 
+    def recuento_llano(filas: list) -> str:
+        # PR-E1: resumen de /empleo/ sin anclas a bloques que ya no se pintan.
+        return "".join(f'<dt>{esc(ETIQUETA_PROVINCIA[t])}</dt><dd>{n}</dd>'
+                       for t in ORDEN_ABIERTOS + ORDEN_SEGUIMIENTO + ORDEN_RESTO
+                       if (n := sum(1 for r in filas if r["tipo"] == t)))
+
     def recuento(filas: list, et: dict = ETIQUETA_TIPO) -> str:
         # Cada contador enlaza a su sección (UX-1).
         return "".join(f'<dt>{esc(et[t])}</dt><dd><a href="#t-{t}">{n}</a></dd>' for t, _e, _ in TIPOS
@@ -1287,14 +1321,14 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
     # recuento por tipo pasa de la ficha a una caja de resumen y al lado van
     # las cifras reales de la ventana. La rejilla por clase (04-11-2026) no cambia.
     resumen = "" if not recientes else (f'<div class="tr-ix-resumen tr-ix-em-resumen"><dl class="tr-ix-cifras">'
-               f'{recuento(recientes)}</dl>'
+               f'{recuento_llano(recientes)}</dl>'
                f'<p class="tr-ix-leyes"><span>Últimos {DIAS_PORTADA} días</span><b>{len(recientes)}</b>'
-               f'<span>disposiciones de empleo público</span></p></div>')
+               f'<span>anuncios de empleo público</span></p></div>')
     convoc = sum(1 for r in recientes if r["tipo"] == "convocatoria")
     lado = ('<aside class="tr-ix-lado" aria-labelledby="em-cifras"><h2 id="em-cifras">En cifras</h2>'
-            f'<p class="tr-ix-gr tr-ix-em-rep"><b>{convoc}</b><span>convocatorias de procesos selectivos en '
+            f'<p class="tr-ix-gr tr-ix-em-rep"><b>{convoc}</b><span>oposiciones y otras convocatorias de plazas en '
             f'{DIAS_PORTADA} días</span></p>'
-            f'<p class="tr-ix-gr"><b>{sum(1 for r in regs if r["fecha"] == ref)}</b><span>disposiciones '
+            f'<p class="tr-ix-gr"><b>{sum(1 for r in regs if r["fecha"] == ref)}</b><span>anuncios '
             f'en el BOE del {esc(fecha_es(ref))}</span></p>'
             f'<p class="tr-ix-gr"><b>{len(por_dept)}</b><span>organismos convocantes</span></p>'
             f'<p class="tr-ix-gr"><b>{len(por_prov)}</b><span>provincias nombradas en los títulos</span></p>'
@@ -1311,44 +1345,54 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
               + (f'<section aria-labelledby="provincias"><h2 id="provincias">Por provincia</h2>'
                  f'<ul class="ix-lista tr-ix-em-lista">{"".join(enlaces_prov)}</ul></section>'
                  if enlaces_prov else "") + '</div>')
-    # Qué cuenta cada cifra (E-2 ítem 2): total del periodo, convocatorias y
-    # disposiciones cargadas (tope de MAX_FILAS por tipo), con los números reales.
-    pint = {t: min(MAX_FILAS, sum(1 for r in recientes if r["tipo"] == t)) for t in {r["tipo"] for r in recientes}}
-    total_pint = sum(pint.values())
-    fuera = len(recientes) - total_pint
-    # Filas realmente cargadas (E-2b): mismos topes que bloque(); los
-    # desplegables cuentan sobre ellas, no sobre el total del periodo.
-    pintadas: list = []
-    for t in ORDEN_ABIERTOS + ORDEN_SEGUIMIENTO + ORDEN_RESTO:
-        # Mismo orden que clasificar()/bloque(): fecha, id descendente.
-        pintadas.extend([r for r in recientes if r["tipo"] == t][:MAX_FILAS])
-    prov_pint: dict = {}
-    org_pint: dict = {}
-    nomb_dept = {s: n for s, (n, _) in por_dept.items()}
-    for r in pintadas:
-        for p in r.get("prov") or []:
-            if p in nombres_prov:
-                prov_pint[p] = prov_pint.get(p, 0) + 1
-        s = slug(r["dept"])
-        if s in nomb_dept:
-            org_pint[s] = org_pint.get(s, 0) + 1
-    cifras = ("" if not fuera else
-              f'<p class="aside-note em-cifras-nota">Cómo leer las cifras: en {DIAS_PORTADA} días hay '
-              f'<b>{len(recientes)}</b> disposiciones, de ellas <b>{convoc}</b> convocatorias. Esta página carga '
-              f'<b>{total_pint}</b>: como mucho las {MAX_FILAS} más recientes de cada tipo, así que «Todas» '
-              f'y los filtros cuentan sobre esas {total_pint}; las {fuera} restantes, más antiguas, están '
-              f'en las páginas por provincia y por organismo y en el canal RSS.</p>')
+    # PR-E1 (hub ligero): en lugar del volcado de cientos de filas, las
+    # últimas PORTADA_ULTIMAS oposiciones (primero las estatales recientes) y
+    # accesos visibles a las provincias con más convocatorias. El resto vive
+    # en las páginas por provincia y organismo y en el RSS. No se calcula
+    # ningún plazo: cada fila lleva el literal del boletín.
+    ultimas = portada_ultimas(recientes)
+    modo["lista"] = True
+    notas_vistas.clear()
+    try:
+        filas_html = "".join(fila(r, True) for r in ultimas)
+    finally:
+        modo["lista"] = False
+    top = sorted(((p, sum(1 for r in fs if r["tipo"] == "convocatoria")) for p, fs in por_prov.items()),
+                 key=lambda x: (-x[1], nombres_prov[x[0]]))
+    top = [(p, n) for p, n in top if n][:PROVINCIAS_TOP]
+    bloque_prov = ("" if not top else
+                   '<section aria-labelledby="provincias"><h2 id="provincias">Oposiciones por provincia</h2>'
+                   f'<p>Las {len(top)} provincias con más convocatorias en los últimos {DIAS_PORTADA} días:</p>'
+                   '<ul class="ix-lista tr-ix-em-lista em-prov-top">'
+                   + "".join(f'<li><a href="provincia-{attr(p)}.html">{esc(nombres_prov[p])}</a>'
+                             f'<span class="ref">{n}</span></li>' for p, n in top)
+                   + '</ul><p class="tr-ix-em-prov">'
+                   f'<a href="{ENLACE_PROVINCIAS}">Las {len(por_prov)} provincias →</a> · '
+                   f'<a href="{ENLACE_ORGANISMOS}">Por organismo convocante →</a> · '
+                   f'<a href="{RSS_EMPLEO}">Canal RSS →</a></p></section>')
+    lista_ultimas = ("" if not ultimas else
+                     '<section class="em-sec" id="p-convocatoria"><h2 id="t-convocatoria">'
+                     f'{esc(ETIQUETA_PROVINCIA["convocatoria"])}: las últimas</h2>'
+                     f'<p>Las {len(ultimas)} más recientes, con prioridad para las de la Administración del Estado. '
+                     'El plazo de cada una es el que dice el boletín; consúltalo siempre en el texto oficial.</p>'
+                     f'<div class="tr-ix-em-filas"><ul class="ix-lista">{filas_html}</ul></div>'
+                     f'<p class="aside-note">¿Buscas más? Todas, en las páginas '
+                     f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
+                     f'<a href="{ENLACE_ORGANISMOS}">por organismo</a> y en el '
+                     f'<a href="{RSS_EMPLEO}">canal RSS</a>.</p></section>')
+    organismos = (f'<section aria-labelledby="organismos"><h2 id="organismos">Por organismo convocante</h2>'
+                  f'<p><a href="{ENLACE_ORGANISMOS}">Los {len(por_dept)} organismos que han publicado en '
+                  f'{DIAS_PORTADA} días →</a></p>'
+                  + (f'<p class="ref tr-ix-em-local"><b>Administración Local</b>, por tipo de entidad: '
+                     + ", ".join(f"{n} {esc(t)}" for t, n in local) + '.</p>' if local else '')
+                  + '</section>') if por_dept else ""
     cuerpo = ('<div class="tr-ix tr-ix-em"><div class="tr-ix-main">' + (resumen if recientes else "")
-              + f'<p>Disposiciones de los últimos {DIAS_PORTADA} días, también por organismo y por '
-              f'provincia. Los días desde la publicación se cuentan hasta el BOE '
-              f'del {esc(fecha_es(ref))}, el último recogido.</p>' + cifras + selectores(enlaces_prov, enlaces_dept)
-              + chips_filtro(pintadas, ref,
-                             [(p, nombres_prov[p], n) for p, n in sorted(prov_pint.items(), key=lambda x: nombres_prov[x[0]])],
-                             [(s, nomb_dept[s], n) for s, n in sorted(org_pint.items(), key=lambda x: nomb_dept[x[0]])],
-                             (pint.get("convocatoria", 0), convoc))
-              + (cuerpo_indice(recientes) or
-              '<p>Aún no hay disposiciones recogidas: la sección se llena con cada BOE nuevo.</p>')
-              + listas
+              + f'<p>Lo que el BOE publica cada día sobre empleo público, en lenguaje llano. '
+              f'Datos hasta el BOE del {esc(fecha_es(ref))}, el último recogido.</p>'
+              + bloque_prov
+              + (lista_ultimas or
+                 '<p>Aún no hay disposiciones recogidas: la sección se llena con cada BOE nuevo.</p>')
+              + organismos
               + (avisos(feeds_prov, feeds_dept) if regs else "")
               + '<p class="aside-note">Cómo se clasifica: el tipo sale de palabras del título y del '
               'epígrafe del sumario («admitidos», «tribunal», «aprobados», «libre designación», '
@@ -1358,8 +1402,8 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
            "Oposiciones, concursos, listas de admitidos y tribunales publicados en el BOE (sección II.B), "
            "por organismo y provincia, con enlace a cada disposición y canal RSS.",
            "Empleo público en el BOE",
-           "Todas las disposiciones de la sección II.B del BOE, «Oposiciones y concursos»: "
-           "convocatorias, listas, tribunales y resultados.", recientes, cuerpo, "", ficha="",
+           "Oposiciones, traslados, listas de admitidos, tribunales y resultados que publica el BOE, "
+           "por provincia y por organismo.", ultimas or recientes, cuerpo, "", ficha="",
            indexable=True)  # Tanda E1: /empleo/ sin noindex y en el sitemap
     # Índices ligeros (E-2b): el aviso del buscador enlaza aquí, no a un ancla
     # de la misma página (con la búsqueda activa el salto no limpiaba el filtro).

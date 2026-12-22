@@ -31,6 +31,14 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **PR-E1 «Empleo: hub en lenguaje llano, ligero e indexable»** (Tanda 1 de
+  Empleo Público, aprobada el 22 de diciembre de 2026), en revisión: `/empleo/`
+  en lenguaje llano y por debajo de 75 KB (las 40 últimas oposiciones, primero
+  las estatales, y accesos visibles a las 12 provincias con más convocatorias),
+  tribunales con «Comisión evaluadora» bien clasificados y `sitemap-empleo.xml`
+  propio. Tras publicar: pedir la indexación de `/empleo/` y
+  `/empleo/provincia-madrid.html` en Search Console. Siguiente: PR-E2, fichas
+  propias para convocatorias estatales.
 - **#108 «Empleo: quitar el noindex de /empleo/»** (tanda E1), fusionada
   el 13 de noviembre de 2026. La página general `/empleo/` pasa a
   `index, follow` y entra en el sitemap; las fichas por organismo siguen en
