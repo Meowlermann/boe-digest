@@ -50,9 +50,14 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   primero en las fichas de norma (solo puntos verificados, sin LLM) y,
   después, explicar la jerga junto al dato con `<details>` nativo, más un
   resumen visible de los filtros de empleo.
-- La prueba de títulos, description y canonical de #75 quedó cerrada el
-  22 de diciembre de 2026 (inconcluyente: 0 clics en prueba y control del
-  25-11 al 20-12), levantándose la congelación de esas etiquetas.
+- La prueba de títulos, description y canonical de #75 se cerró el 22 de
+  diciembre de 2026 como inconcluyente (0 clics en prueba y control del
+  25-11 al 20-12). Queda levantada la congelación de esas etiquetas.
+- **#131 «Sitio: descripción de portada y del feed»** (PR E), fusionada el
+  22 de diciembre de 2026 (`403b49d3`): en ediciones y `/feed.xml`, la
+  disposición principal entera o un resumen determinista de la edición
+  (nunca un recorte parcial con punto o «…»); en portada y `WebSite`, qué
+  es el sitio más las cifras de la edición. Corregida tras el informe 63.
 - **#112 «SEO: datos estructurados de provincias y elecciones»** (tanda
   E4), fusionada el 16 de noviembre de 2026: `ItemList` en las fichas de provincia y `Event` en el
   hub y en las páginas por circunscripción.
