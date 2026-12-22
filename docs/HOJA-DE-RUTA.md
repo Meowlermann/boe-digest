@@ -50,8 +50,9 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   primero en las fichas de norma (solo puntos verificados, sin LLM) y,
   después, explicar la jerga junto al dato con `<details>` nativo, más un
   resumen visible de los filtros de empleo.
-- La prueba de títulos, description y canonical de #75 sigue en marcha
-  hasta mediados de diciembre: esas etiquetas no se tocan.
+- La prueba de títulos, description y canonical de #75 quedó cerrada el
+  22 de diciembre de 2026 (inconcluyente: 0 clics en prueba y control del
+  25-11 al 20-12), levantándose la congelación de esas etiquetas.
 - **#112 «SEO: datos estructurados de provincias y elecciones»** (tanda
   E4), fusionada el 16 de noviembre de 2026: `ItemList` en las fichas de provincia y `Event` en el
   hub y en las páginas por circunscripción.
@@ -102,8 +103,15 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   (`build.FRASE_CONSTITUCION`) se cambia en «Fichas: frase de constitución»
   (ver más abajo). La PR-2 (la XVI en las mismas URLs) no está aprobada.
 
-- **#129 «Fichas: frase de constitución»**, abierta el 11 de diciembre de 2026,
-  sin fusionar (prevista para el 17-12, solo con un OK nuevo). En el aviso
+- **PR C «Votaciones: títulos únicos»** (rama `votaciones/titulos-unicos`,
+  abierta el 22 de diciembre de 2026, sin fusionar): títulos únicos y
+  deterministas (sin LLM) en `/votaciones/` con tope de 65 caracteres
+  (`build.titulos_votaciones`), poniendo primero tipo + materia y después
+  fecha corta y resultado (`_resultado_votacion`), con desempate `v.<n>`
+  cuando dos coinciden, manteniendo intactas las URL actuales.
+
+- **#129 «Fichas: frase de constitución»**, fusionada el 19 de diciembre de 2026
+  (`fbeabe36`). En el aviso
   de legislatura disuelta de las fichas de diputado, de grupo, de provincia
   y del índice `/diputados/`, el texto tras la etiqueta «Legislatura
   disuelta.» pasa a ser «Estos datos son de los diputados de la XV

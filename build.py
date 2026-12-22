@@ -5496,6 +5496,342 @@ def pagina_votacion(d: dict, cd=None) -> str:
     return f"{d['f']}-v{d.get('s') or 0}-{d.get('n') or 0}.html"
 
 
+TITULO_VOTACION_TOPE = 65
+_SUFIJO_MARCA_VOT = " | La Tercera Cámara"
+
+_GRUPOS_VOTACION_CORTOS = (
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Popular(?: en el Congreso)?", "PP"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Socialista", "PSOE"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?VOX", "Vox"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?SUMAR", "Sumar"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Republicano", "ERC"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Junts per Catalunya", "Junts"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Euskal Herria Bildu", "Bildu"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Vasco \(EAJ-PNV\)", "PNV"),
+    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Mixto(?:\s*\([^)]*\))?", "Mixto"),
+)
+
+_CONECTORES_CORTE_VOT = (
+    CONECTORES_FINALES
+    | {"y", "o", "e", "u", "de", "del", "la", "el", "los", "las", "un", "una",
+       "en", "a", "al", "por", "para", "con", "sin", "sobre", "entre", "que",
+       "su", "sus", "ante", "frente", "hacia", "como", "se", "va", "van",
+       "algunas", "algunos"}
+)
+
+
+def _fecha_corta_votacion(f: str) -> str:
+    """«2026-09-30» -> «30-09-2026»."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", f or "")
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else (f or "")
+
+
+def _grupo_corto_votacion(txt: str) -> str:
+    if re.search(r"de los Grupos Parlamentarios\b", txt, re.I):
+        return ""
+    for pat, corto in _GRUPOS_VOTACION_CORTOS:
+        if re.search(pat, txt, re.I):
+            return corto
+    return ""
+
+
+def _cortar_palabras_votacion(txt: str, limite: int) -> str:
+    """Corta limpio por palabras <= limite, sin palabras partidas ni conectores sueltos."""
+    t = " ".join((txt or "").split()).strip(" .,;:—-–«»()")
+    if limite <= 0:
+        return ""
+    if len(t) <= limite:
+        return t
+    palabras = t.split()
+    out = []
+    acc = 0
+    for w in palabras:
+        add = len(w) + (1 if out else 0)
+        if acc + add > limite:
+            break
+        out.append(w)
+        acc += add
+    while len(out) > 1 and out[-1].lower().strip(",;:.()»«:-–") in _CONECTORES_CORTE_VOT:
+        out.pop()
+    res = " ".join(out).rstrip(" .,;:—-–«»(")
+    if res.count("(") > res.count(")"):
+        res = res.rsplit("(", 1)[0].rstrip(" .,;:—-–")
+    return res
+
+
+def _limpiar_relleno_votacion(txt: str) -> str:
+    """Quita preámbulos burocráticos al inicio de una materia para priorizar lo distintivo."""
+    patrones = (
+        r"^(?:la |el |los |las )?(?:adopción de medidas (?:urgentes |extraordinarias )?(?:para |en materia de |relativas al? |sobre )?)",
+        r"^(?:las )?medidas (?:urgentes |extraordinarias |tributarias urgentes |excepcionales )?(?:que va a (?:adoptar|tomar) el Gobierno |adoptadas )?(?:en relación con |para el |para la |para |en materia de |relativas al? |de apoyo (?:a |en )?|de promoción del uso del |de carácter social y económico de apoyo a |sobre |de )?",
+        r"^que va a (?:adoptar|tomar) el Gobierno (?:para |sobre |en )?",
+        r"^(?:la )?política del Gobierno en materia (?:de )?",
+        r"^(?:la )?gestión (?:del Gobierno )?(?:en relación con |en materia de |en |de )?",
+        r"^garantizar (?:la correcta (?:implementación|educación) (?:del |de los alumnos en el )?|el acceso a (?:una )?|la |el )?",
+        r"^(?:la )?puesta en marcha de (?:un |una )?",
+        r"^el Gobierno explique los motivos por los que (?:el |la )?",
+        r"^cuál va a ser la prioridad del Gobierno en materia de ",
+        r"^cuándo se van a licitar y adjudicar las obras de ",
+        r"^(?:la )?reversión de las decisiones sobre (?:el |la )?",
+        r"^evitar (?:el |la |los |las )?",
+        r"^frenar (?:la |el )?",
+        r"^(?:la )?aprobación de (?:la |el )?",
+        r"^(?:la )?defensa del derecho (?:a la |al |a )?",
+        r"^(?:la )?modificación de (?:algunas disposiciones normativas procesales con relación al derecho de |normas sobre el |la |el |los |las )?",
+        r"^(?:la )?creación de (?:una |un )?",
+        r"^(?:la )?reforma de (?:la |el |los |las )?",
+        r"^(?:la )?regulación del uso de ",
+        r"^(?:la )?promoción del consumo de ",
+        r"^(?:la )?protección (?:laboral y social frente a |de la |del )?",
+        r"^(?:la )?concesión de ",
+        r"^(?:la )?transferencia de la titularidad y competencias de (?:la )?",
+        r"^penalizar (?:las |los |la |el )?",
+    )
+    t = txt.strip(" .,;:")
+    for _ in range(3):
+        prev = t
+        for p in patrones:
+            t2 = re.sub(p, "", t, count=1, flags=re.I).strip(" .,;:")
+            if t2 and len(t2) >= 4:
+                t = t2
+        if t == prev:
+            break
+    t = re.sub(r"^(?:el |la |los |las |un |una )(?=[A-ZÁÉÍÓÚÑa-záéíóúñ]{3,})", "", t, count=1, flags=re.I)
+    return t
+
+
+def _tema_ley_votacion(resto: str) -> str:
+    if re.search(r"derechos de las personas con discapacidad", resto, re.I):
+        return "discapacidad"
+    if re.search(r"Ley General de la Seguridad Social|Real Decreto Legislativo 8/2015", resto, re.I):
+        return "Seguridad Social"
+    if re.search(r"Código Penal|Ley Orgánica 10/1995", resto, re.I):
+        m_para = re.search(r"(?:para|en materia de)\s+(.*)", resto, re.I)
+        if m_para:
+            sub = _limpiar_relleno_votacion(m_para.group(1))
+            return f"Código Penal ({sub})"
+        return "Código Penal"
+    if re.search(r"Poder Judicial|Ley Orgánica 6/1985", resto, re.I):
+        return "Poder Judicial"
+    if re.search(r"General Penitenciaria", resto, re.I):
+        return "Penitenciaria"
+    if re.search(r"autopista del Atlántico|AP-9", resto, re.I):
+        return "autopista AP-9"
+    if re.search(r"economía social", resto, re.I):
+        return "economía social"
+    if re.search(r"derecho a la vivienda|Ley 12/2023", resto, re.I):
+        return "vivienda"
+    if re.search(r"cribado neonatal", resto, re.I):
+        return "cribado neonatal"
+    if re.search(r"Régimen Electoral General|Ley Orgánica 5/1985", resto, re.I):
+        return "LOREG"
+    if re.search(r"Ley Orgánica 2/2006.*Educación", resto, re.I):
+        return "Educación"
+    if re.search(r"violencia vicaria", resto, re.I):
+        return "violencia vicaria"
+    if re.search(r"sostenibilidad financiera", resto, re.I):
+        return "sostenibilidad CCAA"
+    if re.search(r"Cine y de la Cultura Audiovisual", resto, re.I):
+        return "Cine"
+    if re.search(r"multirreincidencia", resto, re.I):
+        return "multirreincidencia"
+    if re.search(r"artículo 43 de la Constitución", resto, re.I):
+        return "art. 43 CE"
+    if re.search(r"artículo 69\.3 de la Constitución|Formentera", resto, re.I):
+        return "senador Formentera"
+    if re.search(r"morir dignamente", resto, re.I):
+        return "morir dignamente"
+    resto = re.sub(
+        r"^(?:por la que se (?:modifican?|regula[n]?|establece[n]?)\s+|"
+        r"de modificación (?:de normas sobre el |del |de la |de )?|"
+        r"para la (?:modificación de la |promoción del |protección de la )?|"
+        r"sobre |integral de impulso de la |contra la |del |de la |de )",
+        "", resto, flags=re.I)
+    return _limpiar_relleno_votacion(resto)
+
+
+def _etiqueta_votacion(d: dict) -> tuple[str, str]:
+    """Devuelve (etiqueta_completa, etiqueta_compacta) con tipo + materia (sin LLM)."""
+    a = " ".join((d.get("a") or d.get("t") or "Votación").split())
+    a = re.sub(r"\.\s*Se vota\b.*$", "", a, flags=re.I)
+
+    m = re.match(
+        r"Tramitación como Proyecto de Ley.*?Real Decreto-ley\s+(\d+/\d+)(?:,\s*de\s+\d+\s+de\s+\w+,)?\s*(.*)",
+        a, re.I)
+    if m:
+        num, resto = m.group(1), m.group(2)
+        resto = _limpiar_relleno_votacion(
+            re.sub(r"^(?:por el que se (?:adoptan|aprueban|establecen|modifican?|declaran|prorrogan)\s+|de )", "", resto, flags=re.I))
+        return (f"Trámite RDL {num}: {resto}" if resto else f"Trámite RDL {num}"), f"Trámite RDL {num}"
+
+    m = re.match(r"Real Decreto-ley\s+(\d+/\d+)(?:,\s*de\s+\d+\s+de\s+\w+,)?\s*(.*)", a, re.I)
+    if m:
+        num, resto = m.group(1), m.group(2)
+        resto = _limpiar_relleno_votacion(
+            re.sub(r"^(?:por el que se (?:adoptan|aprueban|establecen|modifican?|declaran|prorrogan|autoriza[n]?)\s+|de )", "", resto, flags=re.I))
+        return (f"RDL {num}: {resto}" if resto else f"RDL {num}"), f"RDL {num}"
+
+    m = re.match(r"Moción consecuencia de interpelación urgente\b(.*)", a, re.I)
+    if m:
+        resto = m.group(1)
+        g = _grupo_corto_votacion(resto)
+        m2 = re.search(r",\s*(?:sobre|relativa al?|referida al?|para que|para|contra|de)\s+(.*)", resto, re.I)
+        mat = _limpiar_relleno_votacion(m2.group(1) if m2 else resto.lstrip(" ,"))
+        pref = f"Moción {g}" if g else "Moción"
+        return (f"{pref}: {mat}" if mat else pref), pref
+
+    m = re.match(r"Proposición no de Ley\b(.*)", a, re.I)
+    if m:
+        resto = m.group(1)
+        g = _grupo_corto_votacion(resto)
+        m2 = re.search(r",\s*(?:relativa al?|para|sobre|contra|de defensa del|de apoyo a|por la que|de)\s+(.*)", resto, re.I)
+        mat = _limpiar_relleno_votacion(m2.group(1) if m2 else resto.lstrip(" ,"))
+        pref = f"PNL {g}" if g else "PNL"
+        return (f"{pref}: {mat}" if mat else pref), pref
+
+    m = re.match(r"Votación (?:conjunta de las enmiendas|de la enmienda) a la totalidad de devolución al (.*)", a, re.I)
+    if m:
+        resto = re.sub(r",\s*presentad[ao]s? por.*$", "", m.group(1), flags=re.I)
+        tema = _tema_ley_votacion(resto)
+        comp = "Totalidad CCAA" if tema == "sostenibilidad CCAA" else tema
+        return f"Totalidad {tema}", comp
+
+    m = re.match(r"Votación de conjunto de la (.*)", a, re.I)
+    if m:
+        tema = _tema_ley_votacion(m.group(1))
+        return f"Conjunto {tema}", tema
+
+    m = re.match(r"Votación del dictamen de(?:l| la) (.*)", a, re.I)
+    if m:
+        tema = _tema_ley_votacion(m.group(1))
+        return f"Dictamen {tema}", tema
+
+    if re.match(r"Votación de las solicitudes de avocación", a, re.I):
+        tema = _tema_ley_votacion(a)
+        return f"Avocación {tema}", f"Avocación {tema}"
+
+    m = re.match(r"Acuerdo de tramitación directa y en lectura única de la (.*)", a, re.I)
+    if m:
+        tema = _tema_ley_votacion(m.group(1))
+        return f"Lectura única {tema}", f"Lectura {tema}"
+
+    m = re.match(r"(Proyecto|Proposición) de (Ley Orgánica|Ley)\b(.*)", a, re.I)
+    if m:
+        es_lo = "orgánica" in m.group(2).lower()
+        resto = m.group(3).strip()
+        resto = re.sub(r"^(?:del Grupo Parlamentario [^,]+,\s*|del Parlamento de [^,]+,\s*)", "", resto, flags=re.I)
+        if resto.lower().startswith("orgánica"):
+            es_lo = True
+            resto = resto[len("orgánica"):].strip()
+        tema = _tema_ley_votacion(resto)
+        pref = "LO" if es_lo else "PL"
+        return (f"{pref} {tema}" if tema else pref), (f"{pref} {tema}" if tema else pref)
+
+    if re.search(r"Reglamento del Congreso", a, re.I):
+        return "Reforma Reglamento", "Reglamento"
+
+    m = re.search(
+        r"entre el Reino de España y (?:el Gobierno de |el Reino de |la República (?:Árabe |Federativa )?de |"
+        r"el Secretariado de |la Organización de las Naciones Unidas[^,]*\(UNESCO\)|el )?([^,]+?)(?:\s+(?:sobre|para|relativo|hecho)\b.*|$)",
+        a, re.I)
+    if m:
+        pais = "UNESCO" if "UNESCO" in a else m.group(1).strip()
+        if "Unión por el Mediterráneo" in pais:
+            pais = "UpM"
+        elif "Banco Asiático" in pais:
+            pais = "BAD"
+        return f"Convenio {pais}", f"Convenio {pais}"
+
+    if re.match(r"Acuerdo entre el Gobierno de la República Francesa", a, re.I):
+        return "Acuerdo multilateral UE", "Acuerdo UE"
+    if re.match(r"Convenio por el que se establece una Comisión Internacional.*Ucrania", a, re.I):
+        return "Convenio Ucrania", "Convenio Ucrania"
+    if re.match(r"Protocolo Adicional a la Convención Iberoamericana", a, re.I):
+        return "Protocolo Jóvenes", "Protocolo Jóvenes"
+    if re.match(r"Acuerdo sobre Transporte Aéreo", a, re.I):
+        m_p = re.search(r"República Federativa de (\w+)", a)
+        return (f"Acuerdo aéreo {m_p.group(1)}", f"Aéreo {m_p.group(1)}") if m_p else ("Acuerdo aéreo", "Acuerdo aéreo")
+
+    if re.match(r"Solicitud.*prórroga.*Subcomisión", a, re.I):
+        m_c = re.search(r"Comisión de ([^,]+)", a)
+        return (f"Prórroga {m_c.group(1)}", f"Prórroga {m_c.group(1)}") if m_c else ("Prórroga Subcomisión", "Prórroga")
+    if re.match(r"Solicitud de prórroga.*Investigación", a, re.I):
+        return ("Prórroga apagón 28-A", "Prórroga 28-A") if "suministro eléctrico" in a.lower() else ("Prórroga investigación", "Prórroga")
+    if re.match(r"Propuesta.*creación de una Subcomisión", a, re.I):
+        m_c = re.search(r"Comisión (?:de )?([^,]+)", a)
+        if m_c:
+            com = m_c.group(1).strip()
+            return f"Subcomisión {com}", f"Subcom. {com}"
+        return "Nueva Subcomisión", "Subcomisión"
+    if a.lower().startswith("dictamen de la comisión del estatuto"):
+        return "Estatuto diputados", "Estatuto"
+    if "estabilidad presupuestaria" in a.lower():
+        return "Estabilidad fiscal", "Estabilidad"
+    if "cuenta general del estado" in a.lower():
+        return "Cuenta General", "Cuenta General"
+
+    limpio = _limpiar_relleno_votacion(a)
+    return limpio, limpio
+
+
+def _encajar_base_votacion(mat: str, compacta: str, disp: int) -> str:
+    base = _cortar_palabras_votacion(mat, disp)
+    if base in {"PL", "LO", "Ley", "Trámite", "Reforma", "Acuerdo", "Convenio", "Totalidad", "Subcomisión", "Dictamen"}:
+        cand = _cortar_palabras_votacion(compacta, disp)
+        if len(cand) > len(base):
+            base = cand
+        elif " " in mat:
+            cand2 = _cortar_palabras_votacion(mat.split(" ", 1)[1], disp)
+            if len(cand2) > len(base):
+                base = cand2
+    if not base:
+        base = _cortar_palabras_votacion(compacta, disp) or compacta[:disp].rstrip(" .,;:-–")
+    return base
+
+
+def titulos_votaciones(detalle: list, tope: int = TITULO_VOTACION_TOPE) -> dict:
+    """Construye títulos únicos y deterministas (<= tope caracteres) para cada
+    votación individual: primero tipo + materia, después fecha corta y resultado
+    (_resultado_votacion). Si dos coinciden, añade el número de votación (v.<n>)."""
+    prelim = []
+    for d in detalle:
+        clave = pagina_votacion(d)
+        clase, _ = _resultado_votacion(d)
+        fc = _fecha_corta_votacion(d.get("f", ""))
+        cola = f" ({fc}, {clase}){_SUFIJO_MARCA_VOT}"
+        mat, comp = _etiqueta_votacion(d)
+        base = _encajar_base_votacion(mat, comp, tope - len(cola))
+        prelim.append((clave, d, mat, comp, fc, clase, base + cola))
+
+    conteo = {}
+    for *_, t in prelim:
+        conteo[t] = conteo.get(t, 0) + 1
+
+    paso2 = []
+    for clave, d, mat, comp, fc, clase, t in prelim:
+        if conteo[t] > 1:
+            n = d.get("n") or 0
+            cola = f" (v.{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
+            base = _encajar_base_votacion(mat, comp, tope - len(cola))
+            t = base + cola
+        paso2.append((clave, d, mat, comp, fc, clase, t))
+
+    conteo2 = {}
+    for *_, t in paso2:
+        conteo2[t] = conteo2.get(t, 0) + 1
+
+    salida = {}
+    for clave, d, mat, comp, fc, clase, t in paso2:
+        if conteo2[t] > 1:
+            s = d.get("s") or 0
+            n = d.get("n") or 0
+            cola = f" (v.{s}-{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
+            base = _encajar_base_votacion(mat, comp, tope - len(cola))
+            t = base + cola
+        salida[clave] = t
+    return salida
+
+
 def _barra_votos(c: list, total: int | None = None) -> str:
     """Barra apilada Sí / No / Abstención / No vota, en proporción."""
     c = [x or 0 for x in (c or [0, 0, 0, 0])[:4]]
@@ -5614,6 +5950,7 @@ def renderizar_votaciones(fichas: list) -> list:
     hoy = dt.date.today().isoformat()
     detalle = cd.detalle_ordenado(CONGRESO_ESTADO)
     nombres = CONGRESO_ESTADO.get("det_nombres") or []
+    titulos_por_votacion = titulos_votaciones(detalle)
     por_clave = {f.get("clave"): f for f in fichas if f.get("clave")}
 
     # Asientos del hemiciclo, en el orden de la página de diputados, para que
@@ -5674,8 +6011,8 @@ def renderizar_votaciones(fichas: list) -> list:
             f'</script><script src="/assets/votaciones.js" defer></script>')
         url = f"{SITE_URL}votaciones/{fecha}.html"
         _pagina_suelta(plantilla, VOTACIONES_DIR, f"{fecha}.html", {
-            "TITLE": esc_html(f"Votaciones del Congreso del {fmt_date_es(fecha)}: quién votó qué"
-                              " | La Tercera Cámara"),
+            "TITLE": esc_html(f"Votaciones del {_fecha_corta_votacion(fecha)}: quién votó qué"
+                              f"{_SUFIJO_MARCA_VOT}"),
             "META_DESC": esc_attr(
                 f"Las {len(lista)} votaciones del Pleno del Congreso del {fmt_date_es(fecha)}: "
                 f"resultado, qué votó cada grupo y cada diputado, y quién se apartó de su grupo."),
@@ -5716,9 +6053,7 @@ def renderizar_votaciones(fichas: list) -> list:
                                   separators=(",", ":")).replace("</", "<\\/")
             url_v = f"{SITE_URL}votaciones/{nombre}"
             _pagina_suelta(plantilla, VOTACIONES_DIR, nombre, {
-                "TITLE": esc_html(f"{cerrar(asunto, 64)}"
-                                  + (f" ({cerrar(d['sub'], 34)})" if d.get("sub") else "")
-                                  + ": qué votó cada diputado | La Tercera Cámara"),
+                "TITLE": esc_html(titulos_por_votacion.get(nombre) or asunto),
                 "META_DESC": esc_attr(
                     f"{veredicto} con {tot[0]} síes, {tot[1]} noes y {tot[2]} abstenciones "
                     f"({fmt_date_es(fecha)}). Qué votó cada grupo y cada diputado, y quién "
@@ -5761,7 +6096,7 @@ def renderizar_votaciones(fichas: list) -> list:
     url = f"{SITE_URL}votaciones/"
     ultima = fechas[0] if fechas else hoy
     _pagina_suelta(plantilla, VOTACIONES_DIR, "index.html", {
-        "TITLE": "Votaciones del Congreso: qué se vota y quién vota qué | La Tercera Cámara",
+        "TITLE": f"Votaciones del Congreso: quién votó qué{_SUFIJO_MARCA_VOT}",
         "META_DESC": esc_attr("Cada votación del Pleno del Congreso: resultado, voto de cada "
                               "grupo y de cada diputado, y quién se aparta de su grupo."),
         "CANONICAL": url,
