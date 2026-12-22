@@ -54,8 +54,10 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   diciembre de 2026 como inconcluyente (0 clics en prueba y control del
   25-11 al 20-12). Queda levantada la congelación de esas etiquetas.
 - **PR E «Sitio: descripción de portada y del feed»**, abierta el 22 de
-  diciembre de 2026, sin fusionar: descripción de portada, ediciones y
-  `/feed.xml` cerrada en frase o palabra completa, sin «…».
+  diciembre de 2026, sin fusionar: en ediciones y `/feed.xml`, la
+  disposición principal entera o un resumen determinista de la edición
+  (nunca un recorte parcial con punto o «…»); en portada y `WebSite`, qué
+  es el sitio más las cifras de la edición. Corregida tras el informe 63.
 - **#112 «SEO: datos estructurados de provincias y elecciones»** (tanda
   E4), fusionada el 16 de noviembre de 2026: `ItemList` en las fichas de provincia y `Event` en el
   hub y en las páginas por circunscripción.

@@ -3314,52 +3314,85 @@ def build_title(day: dict, edicion: bool = False) -> str:
     return f"La Tercera Cámara — {fecha}"
 
 
-def build_meta_description(day: dict) -> str:
-    """Máximo ~155 caracteres: es lo que muestra Google. Lo concreto va primero.
+SITE_DESC = "Fiscalización ciudadana del BOE y el Congreso, con la fuente oficial."
 
-    El gancho sale del título oficial (que viene en mayúscula/minúscula correcta),
-    no del titular de la casa (que va en mayúsculas y es editorial)."""
+_CAT_PLURAL = {"fiscal": ("fiscal", "fiscales"), "laboral": ("laboral", "laborales"),
+               "mercantil": ("mercantil", "mercantiles")}
+
+
+def _cifras_dia(day: dict):
     boe = day.get("boe", {}) or {}
-    n = len(boe.get("stories") or [])
+    stories = boe.get("stories") or []
     m = len((day.get("cortes", {}) or {}).get("feed") or [])
     d = dt.date.fromisoformat(day["id"])
-    fecha_corta = f"{d.day} de {MESES[d.month-1]}"
+    return stories, len(stories), m, d, f"{d.day} de {MESES[d.month-1]}"
+
+
+def build_portada_description(day: dict) -> str:
+    """Portada y JSON-LD WebSite: qué es el sitio y qué trae la edición. Solo
+    cifras contadas en los datos; nunca una disposición suelta."""
+    _, n, m, _, fecha_corta = _cifras_dia(day)
+    if n:
+        ed = f" Edición del {fecha_corta}: {n} disposiciones del BOE"
+        ed += f" y {m} piezas de las Cortes." if m else "."
+    else:
+        ed = f" Edición del {fecha_corta}."
+    return f"{SITE_DESC}{ed}"
+
+
+def _resumen_edicion(day: dict) -> str:
+    """Resumen determinista de la edición, completo, con las materias contadas
+    en los datos (sin «otros»). Se usa cuando el objeto de la disposición
+    principal no cabe entero: nunca se parte una frase."""
+    stories, n, m, _, fecha_corta = _cifras_dia(day)
+    if not n:
+        return f"Edición del {fecha_corta}" + (f": {m} piezas de las Cortes." if m else ".")
+    cuenta: dict = {}
+    for st in stories:
+        c = st.get("cat")
+        if c in _CAT_PLURAL:
+            cuenta[c] = cuenta.get(c, 0) + 1
+    partes = [f"{k} {_CAT_PLURAL[c][0 if k == 1 else 1]}"
+              for c, k in sorted(cuenta.items(), key=lambda x: (-x[1], x[0]))]
+    cola = f" Además, {m} piezas de las Cortes." if m else ""
+    for usar in range(len(partes), -1, -1):
+        mat = f" ({', '.join(partes[:usar])})" if usar else ""
+        t = (f"El BOE del {fecha_corta}: {n} disposiciones{mat}, cada una con su dato "
+             f"clave y enlace al texto oficial.{cola}")
+        if len(t) <= 155:
+            return t
+    return f"El BOE del {fecha_corta}: {n} disposiciones.{cola}"
+
+
+def build_meta_description(day: dict) -> str:
+    """Máximo 155 caracteres: es lo que muestra Google. Lo concreto va primero.
+
+    El gancho sale del título oficial y va ENTERO o no va: un recorte parcial
+    con punto o con «…» puede partir un nombre propio o una cifra
+    («346.333.»). Si no cabe entero, se usa el resumen determinista de la
+    edición."""
+    _, n, m, d, fecha_corta = _cifras_dia(day)
+    lead = lead_story(day)
+    gancho = _gancho_entero(lead) if lead else ""
     if day.get("archivo"):
-        lead = lead_story(day)
         base = (f"El BOE del {fecha_corta} de {d.year} explicado: {n} disposiciones con su "
                 f"dato clave y enlace al texto oficial.")
-        hueco = 155 - len(base) - 2
-        gancho = _gancho_cerrado(lead, min(70, hueco)) if lead and hueco > 20 else ""
-        return f"{base} {gancho}.".strip() if gancho else base
-
+        if gancho and len(base) + 2 + len(gancho) <= 155:
+            return f"{base} {gancho}."
+        return base
     cola = f" {n} disposiciones del BOE del {fecha_corta}" if n else f" Edición del {fecha_corta}"
     cola += f" y {m} piezas de las Cortes." if m else "."
-    # El gancho se cierra por palabra (cerrar(), nunca «…») y cabe entero junto
-    # a la cola: la descripción no se recorta después, así que nunca queda una
-    # frase partida a media oración en la portada, el JSON-LD ni el feed.
-    lead = lead_story(day)
-    gancho = _gancho_cerrado(lead, min(72, 155 - len(cola) - 1)) if lead else ""
-    if not gancho:
-        gancho = f"El BOE del {fecha_corta}, explicado en lenguaje llano"
-    return f"{gancho}.{cola}"
+    if gancho and len(gancho) + 1 + len(cola) <= 155:
+        return f"{gancho}.{cola}"
+    return _resumen_edicion(day)
 
 
-def _gancho_cerrado(lead, limite: int) -> str:
-    """Objeto del título oficial, entero si cabe; si no, cortado por palabra
-    completa sin dejar un conector colgando y sin puntos suspensivos."""
-    t = " ".join(objeto_de(titulo_oficial_de(lead)).split())
-    t = t.replace("…", " ").replace("...", " ").strip().rstrip(" .,;:")
-    if len(t) > limite:
-        # cerrar() puede pasarse del límite para no partir un sintagma; se
-        # le pide menos hasta que quepa, porque la descripción no se recorta.
-        corto, lim = "", limite
-        while lim > 15:
-            corto = cerrar(t, lim)
-            if len(corto) <= limite:
-                break
-            corto, lim = "", lim - 5
-        t = corto
-    return primera_mayuscula(t.rstrip(" .,;:")) if t else ""
+def _gancho_entero(lead) -> str:
+    """Objeto completo del título oficial, o vacío si trae puntos suspensivos."""
+    t = " ".join(objeto_de(titulo_oficial_de(lead)).split()).strip().rstrip(" .,;:")
+    if not t or "…" in t or "..." in t:
+        return ""
+    return primera_mayuscula(t)
 
 
 # Fechas JSON-LD: Google exige fecha y hora con zona en datePublished/dateModified.
@@ -3427,7 +3460,7 @@ def jsonld_portada(day: dict, permalink_abs: str) -> str:
         })
     return jsonld_script([
         {"@type": "WebSite", "name": "La Tercera Cámara", "url": SITE_URL,
-         "description": build_meta_description(day), "inLanguage": "es-ES",
+         "description": build_portada_description(day), "inLanguage": "es-ES",
          "publisher": editor, "dateModified": day["id"]},
         {"@type": "CollectionPage", "url": SITE_URL,
          "name": build_title(day), "inLanguage": "es-ES",
@@ -3450,7 +3483,7 @@ def jsonld_for_day(day: dict, page_url: str) -> str:
         "@type": "WebSite",
         "name": "La Tercera Cámara",
         "url": SITE_URL,
-        "description": build_meta_description(day),
+        "description": build_portada_description(day),
         "inLanguage": "es-ES",
         "publisher": editor,
         "dateModified": day["id"],
@@ -4228,7 +4261,7 @@ def renderizar_index(dias: list[dict]) -> None:
 
     frag = {
         "TITLE": esc_html(build_title(day0)),
-        "META_DESC": esc_attr(build_meta_description(day0)),
+        "META_DESC": esc_attr(build_portada_description(day0)),
         "JSONLD": jsonld_portada(day0, f"{SITE_URL}{permalink}"),
         "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
         "TICKER": render_ticker_ssr(day0),
