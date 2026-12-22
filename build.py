@@ -5500,30 +5500,151 @@ TITULO_VOTACION_TOPE = 65
 _SUFIJO_MARCA_VOT = " | La Tercera Cámara"
 
 _GRUPOS_VOTACION_CORTOS = (
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Popular(?: en el Congreso)?", "PP"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Socialista", "PSOE"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?VOX", "Vox"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?SUMAR", "Sumar"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Republicano", "ERC"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Junts per Catalunya", "Junts"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Euskal Herria Bildu", "Bildu"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Vasco \(EAJ-PNV\)", "PNV"),
-    (r"Grupo(?:s)? Parlamentario(?:s)? [^,]*?Mixto(?:\s*\([^)]*\))?", "Mixto"),
+    (r"Grupo Parlamentario Popular(?: en el Congreso)?", "PP"),
+    (r"Grupo Parlamentario Socialista", "PSOE"),
+    (r"Grupo Parlamentario VOX", "Vox"),
+    (r"Grupo Parlamentario Plurinacional SUMAR", "Sumar"),
+    (r"Grupo Parlamentario Republicano", "ERC"),
+    (r"Grupo Parlamentario Junts per Catalunya", "Junts"),
+    (r"Grupo Parlamentario Euskal Herria Bildu", "EH Bildu"),
+    (r"Grupo Parlamentario Vasco \(EAJ-PNV\)", "PNV"),
+    (r"Grupo Parlamentario Mixto(?:\s*\([^)]*\))?", "Mixto"),
 )
+
+_PALABRAS_HUECAS_VOT = {
+    "moción", "consecuencia", "interpelación", "popular", "socialista", "vox",
+    "sumar", "mixto", "plurinacional", "republicano", "catalunya", "euskal",
+    "herria", "bildu", "vasco", "eaj-pnv", "junts", "sr", "sra", "excmos",
+    "sres", "reino", "españa", "españoles", "españolas",
+    "instrumento", "situación", "sistema", "sistemas", "medida", "medidas",
+    "cuestión", "cuestiones", "aspecto", "aspectos", "marco", "régimen",
+    "ámbito", "programa", "programas", "plan", "planes", "estrategia",
+    "iniciativa", "iniciativas", "acción", "acciones", "política", "políticas",
+    "gestión", "necesidad", "cumplimiento", "establecimiento", "principio",
+    "refuerzo", "fortalecimiento", "consolidación", "promoción", "impulso",
+    "uso", "interés", "carácter", "valoración", "desempeño", "piensa",
+    "nefasta", "nefasto", "insostenible", "grave", "graves", "creciente",
+    "excepcional", "excepcionales", "urgente", "urgentes", "extraordinaria",
+    "extraordinarias", "extraordinarios", "determinada", "determinadas",
+    "diversa", "diversas", "actual", "actuales", "reciente", "correcta",
+    "correcto", "eventual", "directo", "directa", "subida", "subidas",
+    "desorbitadas", "operación", "operaciones", "recurso", "recursos",
+    "prestación", "servicio", "servicios", "público", "pública", "públicos",
+    "públicas", "nacional", "español", "española", "europeo", "europea",
+    "gobierno", "ministerio", "ciudad", "isla", "país", "territorio",
+    "conjunto", "parte", "materia", "relación", "adopción", "puesta", "marcha",
+    "garantizar", "evitar", "frenar", "aprobación", "defensa", "derecho",
+    "derechos", "modificación", "reforma", "creación", "regulación",
+    "protección", "concesión", "transferencia", "titularidad", "competencias",
+    "penalizar", "contribución", "respuesta", "apoyo", "daños", "causados",
+    "aportación", "usuarios", "beneficiarios", "autorización", "organismos",
+    "entidades", "integrantes", "sector", "institucional", "acontecimientos",
+    "impacto", "coste", "vida", "familias", "alumnos", "educativo",
+    "procesales", "normativas", "disposiciones", "algunas", "algunos",
+    "nivel", "global", "documentar", "reconocer", "compromiso", "combatir",
+    "colapso", "provocado", "reversión", "decisiones", "incremento", "motivos",
+    "prioridad", "licitar", "adjudicar", "obras", "construcción", "crisis",
+    "ejecución", "inversiones", "superávits", "excesos", "pendientes",
+    "aplicar", "ejercicios", "anteriores", "personal", "laboral",
+    "administraciones", "complemento", "espacios", "establecimientos",
+    "consecuencias", "analizar", "objeto", "conclusión", "trabajos", "plazo",
+    "realización", "solicitud", "propuesta", "dictamen", "acuerdo", "convenio",
+    "protocolo", "proyecto", "proposición", "ley", "orgánica", "real",
+    "decreto-ley", "tramitación", "procedimiento", "urgencia", "votación",
+    "conjunta", "separada", "enmienda", "enmiendas", "totalidad", "devolución",
+    "presentada", "presentadas", "grupo", "parlamentario", "grupos",
+    "parlamentarios", "congreso", "senado", "diputados", "cámara", "pleno",
+    "comisión", "subcomisión", "estatal", "autónomas", "comunidades",
+    "de", "del", "la", "el", "los", "las", "un", "una", "unos", "unas",
+    "y", "o", "e", "u", "en", "a", "al", "por", "para", "con", "sin", "sobre",
+    "entre", "que", "su", "sus", "se", "va", "van", "como", "ante", "frente",
+    "hacia", "así", "tendentes", "relativa", "relativo", "relativas",
+    "relativos", "referida", "referido", "contra", "durante", "tras", "bajo",
+    "según", "mediante", "respecto", "otros", "otras", "otra", "otro", "más",
+    "menos", "esta", "este", "estas", "estos", "ese", "esa", "todo", "toda",
+    "todos", "todas", "cual", "cuál", "cuándo", "qué", "quién", "donde",
+    "términos", "resultantes", "incorporación", "transaccional", "artículo",
+    "artículos", "disposición", "disposiciones", "adicional", "adicionales",
+    "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre", "adopta", "adoptan",
+    "adoptadas", "adoptar", "tomar", "aprueba", "aprueban", "establece",
+    "establecen", "modifica", "modifican", "declara", "declaran", "explique",
+    "asegurar", "mejorar", "resolver", "paliar", "abordar", "impulsar",
+    "acabar", "reducir", "eliminar", "superar", "atender", "poner", "fin",
+    "nuevo", "nueva", "nuevos", "nuevas", "principal", "principales",
+    "distintas", "distintos",
+}
 
 _CONECTORES_CORTE_VOT = (
     CONECTORES_FINALES
     | {"y", "o", "e", "u", "de", "del", "la", "el", "los", "las", "un", "una",
        "en", "a", "al", "por", "para", "con", "sin", "sobre", "entre", "que",
        "su", "sus", "ante", "frente", "hacia", "como", "se", "va", "van",
-       "algunas", "algunos"}
+       "algunas", "algunos", "contra", "durante"}
+)
+
+_TEMAS_DIRECTOS_VOT = (
+    (r"derechos de las personas con discapacidad", "discapacidad"),
+    (r"Ley General de la Seguridad Social|Real Decreto Legislativo 8/2015", "Seguridad Social"),
+    (r"violencia vicaria", "violencia vicaria"),
+    (r"empresas energéticas|beneficios extraordinarios.*energ", "energéticas"),
+    (r"productos energéticos|precios.*energ", "energía"),
+    (r"ciudad de Ceuta|\bCeuta\b", "Ceuta"),
+    (r"isla de La Palma|\bLa Palma\b", "La Palma"),
+    (r"educación afectivo-sexual", "educación sexual"),
+    (r"materia educativa|correcta educación|sistema educativo|Ley Orgánica 2/2006.*Educación", "educación"),
+    (r"Pacto Europeo sobre Migración|Migración y Asilo", "migración"),
+    (r"emigración ilegal|inmigratoria|menores no acompañados", "inmigración"),
+    (r"Código Penal|Ley Orgánica 10/1995", "Código Penal"),
+    (r"Poder Judicial|Ley Orgánica 6/1985", "Poder Judicial"),
+    (r"General Penitenciaria", "Penitenciaria"),
+    (r"autopista del Atlántico|AP-9", "AP-9"),
+    (r"economía social", "economía social"),
+    (r"parque público de vivienda|derecho a la vivienda|especulación inmobiliaria|Ley 12/2023", "vivienda"),
+    (r"ocupación ilegal de inmuebles", "okupación"),
+    (r"cribado neonatal", "cribado neonatal"),
+    (r"Régimen Electoral General|Ley Orgánica 5/1985", "electoral"),
+    (r"sostenibilidad financiera", "sostenibilidad CCAA"),
+    (r"Cine y de la Cultura Audiovisual", "Cine"),
+    (r"multirreincidencia", "multirreincidencia"),
+    (r"artículo 43 de la Constitución", "art. 43 CE"),
+    (r"artículo 69\.3 de la Constitución|Formentera", "senador Formentera"),
+    (r"morir dignamente", "morir dignamente"),
+    (r"incendios forestales", "incendios"),
+    (r"transporte público colectivo.*juventud|viajes.*juventud", "transporte joven"),
+    (r"Autonomía y Atención a la Dependencia", "dependencia"),
+    (r"jubilación parcial anticipada|jubilación sin penalización", "jubilación"),
+    (r"Radio Televisión Española|RTVE", "RTVE"),
+    (r"Oriente Medio", "Oriente Medio"),
+    (r"financiación territorial", "financiación CCAA"),
+    (r"prestación farmacéutica", "copago farmacia"),
+    (r"suministro eléctrico|apagón", "apagón 28-A"),
+    (r"polígono de tiro de Bardenas|\bBardenas\b", "Bardenas"),
+    (r"Variante sur Ferroviaria|Y vasca", "Y vasca"),
+    (r"discursos de odio en el deporte", "odio en deporte"),
+    (r"Sistema Nacional de Salud", "sanidad"),
+    (r"prioridad nacional en las prestaciones", "prestaciones"),
+    (r"matrimonio forzado", "matrimonio forzado"),
+    (r"bibliocausto", "bibliocausto"),
+    (r"40 Aniversario de España en la Unión Europea", "40 años UE"),
+    (r"necesidad de transparencia", "transparencia"),
+    (r"Estados Unidos contra Cuba|\bCuba\b", "Cuba"),
+    (r"Ley de Familias", "Familias"),
+    (r"alimentos y bebidas saludables", "alimentación"),
+    (r"velos integrales|velo integral", "velo integral"),
+    (r"personas desaparecidas", "desaparecidos"),
+    (r"saharauis", "saharauis"),
+    (r"estabilidad presupuestaria", "estabilidad fiscal"),
+    (r"Cuenta General del Estado", "Cuenta General"),
+    (r"declaración de actividades.*Diputados", "Estatuto diputados"),
+    (r"Reglamento del Congreso", "Reglamento"),
 )
 
 
 def _fecha_corta_votacion(f: str) -> str:
-    """«2026-09-30» -> «30-09-2026»."""
+    """«2026-09-30» -> «30/09/26»."""
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", f or "")
-    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else (f or "")
+    return f"{m.group(3)}/{m.group(2)}/{m.group(1)[2:]}" if m else (f or "")
 
 
 def _grupo_corto_votacion(txt: str) -> str:
@@ -5559,177 +5680,91 @@ def _cortar_palabras_votacion(txt: str, limite: int) -> str:
     return res
 
 
-def _limpiar_relleno_votacion(txt: str) -> str:
-    """Quita preámbulos burocráticos al inicio de una materia para priorizar lo distintivo."""
-    patrones = (
-        r"^(?:la |el |los |las )?(?:adopción de medidas (?:urgentes |extraordinarias )?(?:para |en materia de |relativas al? |sobre )?)",
-        r"^(?:las )?medidas (?:urgentes |extraordinarias |tributarias urgentes |excepcionales )?(?:que va a (?:adoptar|tomar) el Gobierno |adoptadas )?(?:en relación con |para el |para la |para |en materia de |relativas al? |de apoyo (?:a |en )?|de promoción del uso del |de carácter social y económico de apoyo a |sobre |de )?",
-        r"^que va a (?:adoptar|tomar) el Gobierno (?:para |sobre |en )?",
-        r"^(?:la )?política del Gobierno en materia (?:de )?",
-        r"^(?:la )?gestión (?:del Gobierno )?(?:en relación con |en materia de |en |de )?",
-        r"^garantizar (?:la correcta (?:implementación|educación) (?:del |de los alumnos en el )?|el acceso a (?:una )?|la |el )?",
-        r"^(?:la )?puesta en marcha de (?:un |una )?",
-        r"^el Gobierno explique los motivos por los que (?:el |la )?",
-        r"^cuál va a ser la prioridad del Gobierno en materia de ",
-        r"^cuándo se van a licitar y adjudicar las obras de ",
-        r"^(?:la )?reversión de las decisiones sobre (?:el |la )?",
-        r"^evitar (?:el |la |los |las )?",
-        r"^frenar (?:la |el )?",
-        r"^(?:la )?aprobación de (?:la |el )?",
-        r"^(?:la )?defensa del derecho (?:a la |al |a )?",
-        r"^(?:la )?modificación de (?:algunas disposiciones normativas procesales con relación al derecho de |normas sobre el |la |el |los |las )?",
-        r"^(?:la )?creación de (?:una |un )?",
-        r"^(?:la )?reforma de (?:la |el |los |las )?",
-        r"^(?:la )?regulación del uso de ",
-        r"^(?:la )?promoción del consumo de ",
-        r"^(?:la )?protección (?:laboral y social frente a |de la |del )?",
-        r"^(?:la )?concesión de ",
-        r"^(?:la )?transferencia de la titularidad y competencias de (?:la )?",
-        r"^penalizar (?:las |los |la |el )?",
-    )
-    t = txt.strip(" .,;:")
-    for _ in range(3):
-        prev = t
-        for p in patrones:
-            t2 = re.sub(p, "", t, count=1, flags=re.I).strip(" .,;:")
-            if t2 and len(t2) >= 4:
-                t = t2
-        if t == prev:
-            break
-    t = re.sub(r"^(?:el |la |los |las |un |una )(?=[A-ZÁÉÍÓÚÑa-záéíóúñ]{3,})", "", t, count=1, flags=re.I)
-    return t
+def _tema_concreto_votacion(txt: str) -> str:
+    """Extrae el tema real de la votación saltando sustantivos vacíos y relleno burocrático."""
+    for pat, tema in _TEMAS_DIRECTOS_VOT:
+        if re.search(pat, txt, re.I):
+            return tema
+    limpio = re.sub(r"\([^)]*\)", " ", txt)
+    tokens = re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9-]+", limpio)
+    for i, w in enumerate(tokens):
+        wl = w.lower()
+        if len(wl) < 3 or wl in _PALABRAS_HUECAS_VOT or wl.isdigit() or re.match(r"^\d+/\d+$", wl):
+            continue
+        frase = [w]
+        if i + 1 < len(tokens):
+            w2 = tokens[i + 1]
+            if w2.lower() not in _PALABRAS_HUECAS_VOT and len(w2) >= 3 and not w2.isdigit():
+                frase.append(w2)
+            elif (w2.lower() in {"de", "del", "en"} and i + 2 < len(tokens)
+                  and tokens[i + 2].lower() not in _PALABRAS_HUECAS_VOT and not tokens[i + 2].isdigit()):
+                frase.extend([w2, tokens[i + 2]])
+        return " ".join(frase)
+    return " ".join(tokens[:2]) if tokens else "votación"
 
 
-def _tema_ley_votacion(resto: str) -> str:
-    if re.search(r"derechos de las personas con discapacidad", resto, re.I):
-        return "discapacidad"
-    if re.search(r"Ley General de la Seguridad Social|Real Decreto Legislativo 8/2015", resto, re.I):
-        return "Seguridad Social"
-    if re.search(r"Código Penal|Ley Orgánica 10/1995", resto, re.I):
-        m_para = re.search(r"(?:para|en materia de)\s+(.*)", resto, re.I)
-        if m_para:
-            sub = _limpiar_relleno_votacion(m_para.group(1))
-            return f"Código Penal ({sub})"
-        return "Código Penal"
-    if re.search(r"Poder Judicial|Ley Orgánica 6/1985", resto, re.I):
-        return "Poder Judicial"
-    if re.search(r"General Penitenciaria", resto, re.I):
-        return "Penitenciaria"
-    if re.search(r"autopista del Atlántico|AP-9", resto, re.I):
-        return "autopista AP-9"
-    if re.search(r"economía social", resto, re.I):
-        return "economía social"
-    if re.search(r"derecho a la vivienda|Ley 12/2023", resto, re.I):
-        return "vivienda"
-    if re.search(r"cribado neonatal", resto, re.I):
-        return "cribado neonatal"
-    if re.search(r"Régimen Electoral General|Ley Orgánica 5/1985", resto, re.I):
-        return "LOREG"
-    if re.search(r"Ley Orgánica 2/2006.*Educación", resto, re.I):
-        return "Educación"
-    if re.search(r"violencia vicaria", resto, re.I):
-        return "violencia vicaria"
-    if re.search(r"sostenibilidad financiera", resto, re.I):
-        return "sostenibilidad CCAA"
-    if re.search(r"Cine y de la Cultura Audiovisual", resto, re.I):
-        return "Cine"
-    if re.search(r"multirreincidencia", resto, re.I):
-        return "multirreincidencia"
-    if re.search(r"artículo 43 de la Constitución", resto, re.I):
-        return "art. 43 CE"
-    if re.search(r"artículo 69\.3 de la Constitución|Formentera", resto, re.I):
-        return "senador Formentera"
-    if re.search(r"morir dignamente", resto, re.I):
-        return "morir dignamente"
-    resto = re.sub(
-        r"^(?:por la que se (?:modifican?|regula[n]?|establece[n]?)\s+|"
-        r"de modificación (?:de normas sobre el |del |de la |de )?|"
-        r"para la (?:modificación de la |promoción del |protección de la )?|"
-        r"sobre |integral de impulso de la |contra la |del |de la |de )",
-        "", resto, flags=re.I)
-    return _limpiar_relleno_votacion(resto)
+def _es_enmienda_senado(d: dict) -> bool:
+    return "enmiendas del senado" in (d.get("t") or "").lower()
+
+
+def _es_enmienda_votacion(d: dict) -> bool:
+    a = (d.get("a") or "").lower()
+    sub = (d.get("sub") or "").lower()
+    t = (d.get("t") or "").lower()
+    if _es_enmienda_senado(d):
+        return True
+    if ("enmienda" in sub or "corrección técnica" in sub
+            or "enmiendas a la totalidad" in a or "enmienda a la totalidad" in a):
+        return True
+    if ("votación separada" in sub and t in {
+        "dictámenes de comisiones sobre iniciativas legislativas.",
+        "dictámenes de comisiones sobre iniciativas de reforma del reglamento del congreso.",
+    }):
+        return True
+    return False
 
 
 def _etiqueta_votacion(d: dict) -> tuple[str, str]:
-    """Devuelve (etiqueta_completa, etiqueta_compacta) con tipo + materia (sin LLM)."""
+    """Devuelve (etiqueta_completa, etiqueta_compacta) con tipo claro + tema real (sin LLM)."""
     a = " ".join((d.get("a") or d.get("t") or "Votación").split())
     a = re.sub(r"\.\s*Se vota\b.*$", "", a, flags=re.I)
 
-    m = re.match(
-        r"Tramitación como Proyecto de Ley.*?Real Decreto-ley\s+(\d+/\d+)(?:,\s*de\s+\d+\s+de\s+\w+,)?\s*(.*)",
-        a, re.I)
-    if m:
-        num, resto = m.group(1), m.group(2)
-        resto = _limpiar_relleno_votacion(
-            re.sub(r"^(?:por el que se (?:adoptan|aprueban|establecen|modifican?|declaran|prorrogan)\s+|de )", "", resto, flags=re.I))
-        return (f"Trámite RDL {num}: {resto}" if resto else f"Trámite RDL {num}"), f"Trámite RDL {num}"
+    cuerpo_tema = a
+    if re.match(r"(?:Moción consecuencia de interpelación urgente|Proposición no de Ley)\b", a, re.I):
+        m_c = re.search(r",\s*(?:sobre|relativa al?|referida al?|para|contra|de)\s+(.*)", a, re.I)
+        if m_c:
+            cuerpo_tema = m_c.group(1)
+    tema = _tema_concreto_votacion(cuerpo_tema)
 
-    m = re.match(r"Real Decreto-ley\s+(\d+/\d+)(?:,\s*de\s+\d+\s+de\s+\w+,)?\s*(.*)", a, re.I)
-    if m:
-        num, resto = m.group(1), m.group(2)
-        resto = _limpiar_relleno_votacion(
-            re.sub(r"^(?:por el que se (?:adoptan|aprueban|establecen|modifican?|declaran|prorrogan|autoriza[n]?)\s+|de )", "", resto, flags=re.I))
-        return (f"RDL {num}: {resto}" if resto else f"RDL {num}"), f"RDL {num}"
+    # 1. Enmiendas del Senado y enmiendas del Congreso / totalidad (nunca parecen la ley entera)
+    if _es_enmienda_senado(d):
+        return f"Enm. Senado {tema}", f"Enm. {tema}"
+    if _es_enmienda_votacion(d):
+        return f"Enmienda {tema}", f"Enm. {tema}"
 
-    m = re.match(r"Moción consecuencia de interpelación urgente\b(.*)", a, re.I)
+    # 2. Tramitación como Proyecto de Ley de un RDL (prioriza el tema real)
+    if re.match(r"Tramitación como Proyecto de Ley.*?Real Decreto-ley\s+\d+/\d+", a, re.I):
+        return f"Tramitar RDL {tema}", f"Tramitar {tema}"
+
+    # 3. Convalidación o derogación de RDL (número + tema real)
+    m = re.match(r"Real Decreto-ley\s+(\d+/\d+)", a, re.I)
     if m:
-        resto = m.group(1)
-        g = _grupo_corto_votacion(resto)
-        m2 = re.search(r",\s*(?:sobre|relativa al?|referida al?|para que|para|contra|de)\s+(.*)", resto, re.I)
-        mat = _limpiar_relleno_votacion(m2.group(1) if m2 else resto.lstrip(" ,"))
+        num = m.group(1)
+        return f"RDL {num}: {tema}", f"RDL {tema}"
+
+    # 4. Moción consecuencia de interpelación urgente
+    if re.match(r"Moción consecuencia de interpelación urgente\b", a, re.I):
+        g = _grupo_corto_votacion(a)
         pref = f"Moción {g}" if g else "Moción"
-        return (f"{pref}: {mat}" if mat else pref), pref
+        return f"{pref}: {tema}", f"Moción {tema}"
 
-    m = re.match(r"Proposición no de Ley\b(.*)", a, re.I)
-    if m:
-        resto = m.group(1)
-        g = _grupo_corto_votacion(resto)
-        m2 = re.search(r",\s*(?:relativa al?|para|sobre|contra|de defensa del|de apoyo a|por la que|de)\s+(.*)", resto, re.I)
-        mat = _limpiar_relleno_votacion(m2.group(1) if m2 else resto.lstrip(" ,"))
+    # 5. Proposición no de Ley
+    if re.match(r"Proposición no de Ley\b", a, re.I):
+        g = _grupo_corto_votacion(a)
         pref = f"PNL {g}" if g else "PNL"
-        return (f"{pref}: {mat}" if mat else pref), pref
+        return f"{pref}: {tema}", f"PNL {tema}"
 
-    m = re.match(r"Votación (?:conjunta de las enmiendas|de la enmienda) a la totalidad de devolución al (.*)", a, re.I)
-    if m:
-        resto = re.sub(r",\s*presentad[ao]s? por.*$", "", m.group(1), flags=re.I)
-        tema = _tema_ley_votacion(resto)
-        comp = "Totalidad CCAA" if tema == "sostenibilidad CCAA" else tema
-        return f"Totalidad {tema}", comp
-
-    m = re.match(r"Votación de conjunto de la (.*)", a, re.I)
-    if m:
-        tema = _tema_ley_votacion(m.group(1))
-        return f"Conjunto {tema}", tema
-
-    m = re.match(r"Votación del dictamen de(?:l| la) (.*)", a, re.I)
-    if m:
-        tema = _tema_ley_votacion(m.group(1))
-        return f"Dictamen {tema}", tema
-
-    if re.match(r"Votación de las solicitudes de avocación", a, re.I):
-        tema = _tema_ley_votacion(a)
-        return f"Avocación {tema}", f"Avocación {tema}"
-
-    m = re.match(r"Acuerdo de tramitación directa y en lectura única de la (.*)", a, re.I)
-    if m:
-        tema = _tema_ley_votacion(m.group(1))
-        return f"Lectura única {tema}", f"Lectura {tema}"
-
-    m = re.match(r"(Proyecto|Proposición) de (Ley Orgánica|Ley)\b(.*)", a, re.I)
-    if m:
-        es_lo = "orgánica" in m.group(2).lower()
-        resto = m.group(3).strip()
-        resto = re.sub(r"^(?:del Grupo Parlamentario [^,]+,\s*|del Parlamento de [^,]+,\s*)", "", resto, flags=re.I)
-        if resto.lower().startswith("orgánica"):
-            es_lo = True
-            resto = resto[len("orgánica"):].strip()
-        tema = _tema_ley_votacion(resto)
-        pref = "LO" if es_lo else "PL"
-        return (f"{pref} {tema}" if tema else pref), (f"{pref} {tema}" if tema else pref)
-
-    if re.search(r"Reglamento del Congreso", a, re.I):
-        return "Reforma Reglamento", "Reglamento"
-
+    # 6. Convenios / Acuerdos / Protocolos internacionales
     m = re.search(
         r"entre el Reino de España y (?:el Gobierno de |el Reino de |la República (?:Árabe |Federativa )?de |"
         r"el Secretariado de |la Organización de las Naciones Unidas[^,]*\(UNESCO\)|el )?([^,]+?)(?:\s+(?:sobre|para|relativo|hecho)\b.*|$)",
@@ -5741,7 +5776,6 @@ def _etiqueta_votacion(d: dict) -> tuple[str, str]:
         elif "Banco Asiático" in pais:
             pais = "BAD"
         return f"Convenio {pais}", f"Convenio {pais}"
-
     if re.match(r"Acuerdo entre el Gobierno de la República Francesa", a, re.I):
         return "Acuerdo multilateral UE", "Acuerdo UE"
     if re.match(r"Convenio por el que se establece una Comisión Internacional.*Ucrania", a, re.I):
@@ -5752,17 +5786,14 @@ def _etiqueta_votacion(d: dict) -> tuple[str, str]:
         m_p = re.search(r"República Federativa de (\w+)", a)
         return (f"Acuerdo aéreo {m_p.group(1)}", f"Aéreo {m_p.group(1)}") if m_p else ("Acuerdo aéreo", "Acuerdo aéreo")
 
+    # 7. Comisiones, subcomisiones, prórrogas, Estatuto, estabilidad, Cuenta General
     if re.match(r"Solicitud.*prórroga.*Subcomisión", a, re.I):
         m_c = re.search(r"Comisión de ([^,]+)", a)
         return (f"Prórroga {m_c.group(1)}", f"Prórroga {m_c.group(1)}") if m_c else ("Prórroga Subcomisión", "Prórroga")
     if re.match(r"Solicitud de prórroga.*Investigación", a, re.I):
-        return ("Prórroga apagón 28-A", "Prórroga 28-A") if "suministro eléctrico" in a.lower() else ("Prórroga investigación", "Prórroga")
+        return f"Prórroga {tema}", f"Prórroga {tema}"
     if re.match(r"Propuesta.*creación de una Subcomisión", a, re.I):
-        m_c = re.search(r"Comisión (?:de )?([^,]+)", a)
-        if m_c:
-            com = m_c.group(1).strip()
-            return f"Subcomisión {com}", f"Subcom. {com}"
-        return "Nueva Subcomisión", "Subcomisión"
+        return f"Subcomisión {tema}", f"Subcom. {tema}"
     if a.lower().startswith("dictamen de la comisión del estatuto"):
         return "Estatuto diputados", "Estatuto"
     if "estabilidad presupuestaria" in a.lower():
@@ -5770,29 +5801,41 @@ def _etiqueta_votacion(d: dict) -> tuple[str, str]:
     if "cuenta general del estado" in a.lower():
         return "Cuenta General", "Cuenta General"
 
-    limpio = _limpiar_relleno_votacion(a)
-    return limpio, limpio
+    # 8. Leyes y Reglamento (sin «PL» ni «LO», que no distinguen Proyecto de Proposición)
+    if re.search(r"Reglamento del Congreso", a, re.I):
+        return "Reforma Reglamento", "Reglamento"
+    if re.match(r"Votación del dictamen", a, re.I):
+        return f"Dictamen {tema}", f"Ley {tema}"
+    if re.match(r"Votación de conjunto", a, re.I):
+        return f"Ley {tema}", f"Ley {tema}"
+    if re.match(r"Votación de las solicitudes de avocación", a, re.I):
+        return f"Avocación {tema}", f"Ley {tema}"
+    if re.match(r"Acuerdo de tramitación directa", a, re.I):
+        return f"Lectura única {tema}", f"Ley {tema}"
+    if re.match(r"(?:Proyecto|Proposición) de (?:Ley Orgánica|Ley)\b", a, re.I):
+        return f"Ley {tema}", f"Ley {tema}"
+
+    return tema, tema
 
 
 def _encajar_base_votacion(mat: str, compacta: str, disp: int) -> str:
-    base = _cortar_palabras_votacion(mat, disp)
-    if base in {"PL", "LO", "Ley", "Trámite", "Reforma", "Acuerdo", "Convenio", "Totalidad", "Subcomisión", "Dictamen"}:
-        cand = _cortar_palabras_votacion(compacta, disp)
+    if len(mat) <= disp:
+        return mat
+    if len(compacta) <= disp:
+        return compacta
+    base = _cortar_palabras_votacion(compacta, disp)
+    if not base or base in {"Enmienda", "Enm.", "Ley", "Moción", "PNL", "RDL", "Tramitar"}:
+        cand = _cortar_palabras_votacion(mat, disp)
         if len(cand) > len(base):
             base = cand
-        elif " " in mat:
-            cand2 = _cortar_palabras_votacion(mat.split(" ", 1)[1], disp)
-            if len(cand2) > len(base):
-                base = cand2
-    if not base:
-        base = _cortar_palabras_votacion(compacta, disp) or compacta[:disp].rstrip(" .,;:-–")
-    return base
+    return base or compacta[:disp].rstrip(" .,;:-–")
 
 
 def titulos_votaciones(detalle: list, tope: int = TITULO_VOTACION_TOPE) -> dict:
     """Construye títulos únicos y deterministas (<= tope caracteres) para cada
-    votación individual: primero tipo + materia, después fecha corta y resultado
-    (_resultado_votacion). Si dos coinciden, añade el número de votación (v.<n>)."""
+    votación individual: primero tipo claro + tema real, después fecha corta
+    (DD/MM/AA) y resultado (_resultado_votacion). Si dos coinciden, añade el
+    número de votación (v<n>, o v<s>-<n> si coincidiera sesión)."""
     prelim = []
     for d in detalle:
         clave = pagina_votacion(d)
@@ -5811,7 +5854,7 @@ def titulos_votaciones(detalle: list, tope: int = TITULO_VOTACION_TOPE) -> dict:
     for clave, d, mat, comp, fc, clase, t in prelim:
         if conteo[t] > 1:
             n = d.get("n") or 0
-            cola = f" (v.{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
+            cola = f" (v{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
             base = _encajar_base_votacion(mat, comp, tope - len(cola))
             t = base + cola
         paso2.append((clave, d, mat, comp, fc, clase, t))
@@ -5825,7 +5868,7 @@ def titulos_votaciones(detalle: list, tope: int = TITULO_VOTACION_TOPE) -> dict:
         if conteo2[t] > 1:
             s = d.get("s") or 0
             n = d.get("n") or 0
-            cola = f" (v.{s}-{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
+            cola = f" (v{s}-{n}, {fc}, {clase}){_SUFIJO_MARCA_VOT}"
             base = _encajar_base_votacion(mat, comp, tope - len(cola))
             t = base + cola
         salida[clave] = t

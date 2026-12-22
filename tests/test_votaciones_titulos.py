@@ -1,6 +1,7 @@
-"""Tests de títulos únicos y deterministas para /votaciones/ (PR C)."""
+"""Tests de títulos únicos y deterministas para /votaciones/ (PR C, informe 62)."""
 
 import html
+import json
 import pathlib
 import re
 import tempfile
@@ -29,7 +30,7 @@ def _vot(fecha="2026-09-30", s=202, n=1, tipo="Proposiciones no de Ley.",
 
 
 class TestVotacionesTitulos(unittest.TestCase):
-    def test_formato_orden_y_longitud_basico(self):
+    def test_formato_orden_y_tema_real_sin_palabras_huecas(self):
         muestra = [
             _vot(
                 n=1,
@@ -39,59 +40,121 @@ class TestVotacionesTitulos(unittest.TestCase):
             ),
             _vot(
                 n=2,
-                tipo="Convalidación o derogación de Reales Decretos-leyes.",
-                asunto="Real Decreto-ley 14/2026, de 9 de junio, de medidas de promoción del uso "
-                       "del transporte público colectivo por parte de la juventud.",
-                tot=[180, 165, 5, 0],
+                asunto="Proposición no de Ley del Grupo Parlamentario Socialista, para la puesta en marcha "
+                       "de un instrumento europeo excepcional de contribución sobre los beneficios extraordinarios "
+                       "de las empresas energéticas.",
+                tot=[166, 176, 5, 3],
             ),
             _vot(
-                n=3,
+                n=6,
+                tipo="Mociones consecuencia de interpelaciones urgentes.",
+                asunto="Moción consecuencia de interpelación urgente del Grupo Parlamentario VOX, "
+                       "sobre las medidas adoptadas en relación con la situación de interés para la "
+                       "seguridad nacional en la ciudad de Ceuta.",
+                tot=[33, 176, 138, 3],
+            ),
+            _vot(
+                fecha="2026-06-11", s=185, n=37,
+                tipo="Mociones consecuencia de interpelaciones urgentes.",
+                asunto="Moción consecuencia de interpelación urgente del Grupo Parlamentario VOX, "
+                       "sobre las medidas que va a tomar el Gobierno para garantizar la correcta educación "
+                       "de los alumnos en el sistema educativo español.",
+                tot=[33, 176, 138, 3],
+            ),
+            _vot(
+                fecha="2026-09-23", s=200, n=11,
                 tipo="Convalidación o derogación de Reales Decretos-leyes.",
                 asunto="Tramitación como Proyecto de Ley por el procedimiento de urgencia del "
-                       "Real Decreto-ley 23/2026, de 8 de septiembre, por el que se adoptan medidas fiscales.",
-                tot=[175, 175, 0, 0],
+                       "Real Decreto-ley 23/2026, de 8 de septiembre, por el que se adoptan medidas "
+                       "fiscales para la reconstrucción económica y social de la isla de La Palma.",
+                tot=[340, 0, 5, 5],
+            ),
+            _vot(
+                n=10,
+                tipo="Debates de totalidad de iniciativas legislativas.",
+                asunto="Votación de la enmienda a la totalidad de devolución al Proyecto de Ley Orgánica "
+                       "de medidas en materia de violencia vicaria, presentada por el Grupo Parlamentario VOX.",
+                tot=[34, 312, 0, 4],
+            ),
+            _vot(
+                fecha="2026-06-11", s=185, n=42,
+                tipo="Toma en consideración de Proposiciones de Ley de Comunidades y Ciudades Autónomas.",
+                asunto="Proposición de Ley del Parlamento de Cataluña, de modificación de algunas "
+                       "disposiciones normativas procesales con relación al derecho de morir dignamente.",
+                tot=[180, 165, 0, 5],
             ),
         ]
         titulos = build.titulos_votaciones(muestra)
-        self.assertEqual(len(titulos), 3)
-        self.assertEqual(len(set(titulos.values())), 3)
+        self.assertEqual(len(set(titulos.values())), len(muestra))
 
-        t1 = titulos[build.pagina_votacion(muestra[0])]
-        self.assertTrue(t1.startswith("PNL PP:"))
-        self.assertIn("(30-09-2026, rechazada)", t1)
-        self.assertTrue(t1.endswith(" | La Tercera Cámara"))
-        self.assertLessEqual(len(t1), build.TITULO_VOTACION_TOPE)
+        # A1: temas reales, nunca palabras huecas
+        t_ener = titulos[build.pagina_votacion(muestra[1])]
+        self.assertIn("energéticas", t_ener)
+        self.assertNotIn("instrumento", t_ener.lower())
 
-        t2 = titulos[build.pagina_votacion(muestra[1])]
-        self.assertTrue(t2.startswith("RDL 14/2026"))
-        self.assertIn("(30-09-2026, aprobada)", t2)
-        self.assertLessEqual(len(t2), build.TITULO_VOTACION_TOPE)
+        t_ceuta = titulos[build.pagina_votacion(muestra[2])]
+        self.assertIn("Ceuta", t_ceuta)
+        self.assertNotIn("situación", t_ceuta.lower())
 
-        t3 = titulos[build.pagina_votacion(muestra[2])]
-        self.assertTrue(t3.startswith("Trámite RDL 23/2026"))
-        self.assertIn("(30-09-2026, empate)", t3)
-        self.assertLessEqual(len(t3), build.TITULO_VOTACION_TOPE)
+        t_edu = titulos[build.pagina_votacion(muestra[3])]
+        self.assertIn("educación", t_edu)
+        self.assertNotIn("sistema", t_edu.lower())
 
-    def test_colisiones_mismo_asunto_anaden_numero_votacion(self):
-        asunto_largo = (
+        # M2: La Palma y Enmienda de totalidad violencia vicaria
+        t_palma = titulos[build.pagina_votacion(muestra[4])]
+        self.assertIn("La Palma", t_palma)
+        self.assertNotIn("Trámite", t_palma)
+
+        t_vic = titulos[build.pagina_votacion(muestra[5])]
+        self.assertIn("violencia vicaria", t_vic)
+        self.assertTrue(t_vic.startswith("Enm"))
+
+        # M1: sin «PL» ambiguo para Proyecto / Proposición
+        t_morir = titulos[build.pagina_votacion(muestra[6])]
+        self.assertTrue(t_morir.startswith("Ley "))
+        self.assertNotIn("PL ", t_morir)
+
+        for t in titulos.values():
+            self.assertLessEqual(len(t), build.TITULO_VOTACION_TOPE)
+            self.assertTrue(t.endswith(" | La Tercera Cámara"))
+
+    def test_enmiendas_explicitan_enmienda_y_no_parecen_ley_rechazada(self):
+        asunto_disc = (
             "Proyecto de Ley por la que se modifican el Texto Refundido de la Ley General "
             "de derechos de las personas con discapacidad y de su inclusión social."
         )
+        asunto_ap9 = (
+            "Proposición de Ley Orgánica de transferencia de la titularidad y competencias "
+            "de la autopista del Atlántico (AP-9) a la Comunidad Autónoma de Galicia."
+        )
         lote = [
-            _vot(fecha="2026-07-14", s=192, n=i, asunto=asunto_largo,
-                 sub="Enmiendas presentadas.", tot=[171, 178, 0, 1])
-            for i in range(1, 50)
+            _vot(fecha="2026-07-14", s=192, n=i,
+                 tipo="Dictámenes de Comisiones sobre iniciativas legislativas.",
+                 asunto=asunto_disc, sub="Enmiendas presentadas.", tot=[171, 178, 0, 1])
+            for i in range(1, 20)
+        ] + [
+            _vot(fecha="2026-09-16", s=198, n=i,
+                 tipo="Enmiendas del Senado.",
+                 asunto=asunto_disc, sub="Votación separada de las enmiendas.", tot=[171, 178, 0, 1])
+            for i in range(21, 30)
+        ] + [
+            _vot(fecha="2026-06-25", s=191, n=12,
+                 tipo="Enmiendas del Senado.",
+                 asunto=asunto_ap9, sub="", tot=[180, 165, 0, 5]),
         ]
         titulos = build.titulos_votaciones(lote)
         valores = list(titulos.values())
-        self.assertEqual(len(valores), 49)
-        self.assertEqual(len(set(valores)), 49)
+        self.assertEqual(len(valores), len(set(valores)))
         for d in lote:
             t = titulos[build.pagina_votacion(d)]
             self.assertLessEqual(len(t), build.TITULO_VOTACION_TOPE)
-            self.assertIn(f"v.{d['n']}, 14-07-2026, rechazada)", t)
+            self.assertTrue(t.startswith(("Enmienda ", "Enm. ")), f"Debe explicitar enmienda: {t!r}")
+            self.assertNotIn("PL ", t)
             self.assertNotIn("…", t)
             self.assertEqual(t.count("("), t.count(")"))
+        t_ap9 = titulos[build.pagina_votacion(lote[-1])]
+        self.assertIn("Senado", t_ap9)
+        self.assertIn("AP-9", t_ap9)
 
     def test_colision_misma_fecha_y_numero_distinta_sesion(self):
         lote = [
@@ -118,16 +181,18 @@ class TestVotacionesTitulos(unittest.TestCase):
             ),
             "2026-09-30-v202-2": _vot(
                 fecha="2026-09-30", s=202, n=2,
-                asunto="Moción consecuencia de interpelación urgente del Grupo Parlamentario VOX, "
-                       "sobre las medidas que va a tomar el Gobierno para garantizar la correcta educación.",
-                tot=[33, 176, 138, 3],
+                asunto="Proposición no de Ley del Grupo Parlamentario Socialista, para la puesta en marcha "
+                       "de un instrumento europeo excepcional sobre beneficios de las empresas energéticas.",
+                tot=[166, 176, 5, 3],
             ),
             "2026-07-14-v192-45": _vot(
                 fecha="2026-07-14", s=192, n=45,
+                tipo="Dictámenes de Comisiones sobre iniciativas legislativas.",
                 asunto=asunto_rep, sub="Enmiendas presentadas.", tot=[171, 178, 0, 1],
             ),
             "2026-07-14-v192-46": _vot(
                 fecha="2026-07-14", s=192, n=46,
+                tipo="Dictámenes de Comisiones sobre iniciativas legislativas.",
                 asunto=asunto_rep, sub="Enmiendas presentadas.", tot=[171, 178, 0, 1],
             ),
         }
@@ -146,7 +211,6 @@ class TestVotacionesTitulos(unittest.TestCase):
             urls = {s["url"] for s in salidas}
             self.assertIn(f"{build.SITE_URL}votaciones/2026-09-30-v202-1.html", urls)
             self.assertIn(f"{build.SITE_URL}votaciones/2026-07-14-v192-45.html", urls)
-            self.assertIn(f"{build.SITE_URL}votaciones/2026-07-14-v192-46.html", urls)
 
             htmls = sorted(vot_dir.glob("*.html"))
             self.assertEqual(len(htmls), 7)
@@ -156,9 +220,9 @@ class TestVotacionesTitulos(unittest.TestCase):
                 m_t = re.search(r"<title>([^<]+)</title>", txt)
                 m_og = re.search(r'<meta property="og:title" content="([^"]+)"', txt)
                 m_tw = re.search(r'<meta name="twitter:title" content="([^"]+)"', txt)
-                self.assertIsNotNone(m_t, f"Sin <title> en {f.name}")
-                self.assertIsNotNone(m_og, f"Sin og:title en {f.name}")
-                self.assertIsNotNone(m_tw, f"Sin twitter:title en {f.name}")
+                self.assertIsNotNone(m_t)
+                self.assertIsNotNone(m_og)
+                self.assertIsNotNone(m_tw)
                 t = html.unescape(m_t.group(1))
                 self.assertEqual(t, html.unescape(m_og.group(1)))
                 self.assertEqual(t, html.unescape(m_tw.group(1)))
@@ -170,7 +234,6 @@ class TestVotacionesTitulos(unittest.TestCase):
             self.assertEqual(len(titulos_vistos), len(set(titulos_vistos)))
 
     def test_snapshot_real_si_existe(self):
-        import json
         p = pathlib.Path(build.__file__).resolve().parent / "state" / "congreso.json"
         if not p.exists():
             self.skipTest("Sin snapshot de state/congreso.json en este checkout")
@@ -186,6 +249,7 @@ class TestVotacionesTitulos(unittest.TestCase):
             self.assertLessEqual(len(t), build.TITULO_VOTACION_TOPE, f"{clave}: {t!r} ({len(t)})")
             self.assertNotIn("…", t)
             self.assertEqual(t.count("("), t.count(")"))
+            self.assertNotRegex(t, r"\b(?:PL|LO)\b")
 
 
 if __name__ == "__main__":
