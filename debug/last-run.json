@@ -1,5 +1,5 @@
 {
-  "inicio": "2026-12-22T12:55:39.803183+00:00",
+  "inicio": "2026-12-22T15:56:11.722337+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261222",
@@ -18,37 +18,37 @@
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26785",
       "status": 200,
-      "bytes": 36022
+      "bytes": 44839
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26786",
       "status": 200,
-      "bytes": 38151
+      "bytes": 47392
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26787",
       "status": 200,
-      "bytes": 119903
+      "bytes": 133416
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26788",
       "status": 200,
-      "bytes": 56182
+      "bytes": 72028
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26789",
       "status": 200,
-      "bytes": 91518
+      "bytes": 100127
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26790",
       "status": 200,
-      "bytes": 16930
+      "bytes": 28608
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26791",
       "status": 200,
-      "bytes": 32000
+      "bytes": 42248
     },
     {
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26854",
@@ -120,7 +120,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;a9f50f17&#46;1797944143&#46;646adb41 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;a9f50f17&#46;1797944143&#46;646adb41</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;109c3a17&#46;1797954974&#46;23797605 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;109c3a17&#46;1797954974&#46;23797605</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 124,
@@ -133,5 +133,5 @@
     "SE MODIFICAN — menos de cinco palabras"
   ],
   "semanas": [],
-  "fin": "2026-12-22T12:56:01.846483+00:00"
+  "fin": "2026-12-22T15:56:32.658884+00:00"
 }
