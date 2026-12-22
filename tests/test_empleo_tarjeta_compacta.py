@@ -50,8 +50,9 @@ class TarjetaCompacta(unittest.TestCase):
     def test_estructura(self):
         self.assertEqual(len(self.cards), 3)
         for i, c in self.cards.items():
+            cta = '>Ver ficha</a></div></li>' if em.tiene_ficha({**self.regs[i], "id": i}) else '>Ver en el BOE</a></div></li>'
             for k in ('class="em-c-cab"', 'class="em-etq em-etq-', '<time datetime="', 'class="em-c-tit"',
-                      f'<span class="em-c-id">{i}</span>', '>Ver en el BOE</a></div></li>'):
+                      f'<span class="em-c-id">{i}</span>', cta):
                 self.assertIn(k, c, (i, k))
             self.assertEqual(c.count("<a "), 1)
 
@@ -76,7 +77,7 @@ class TarjetaCompacta(unittest.TestCase):
             et, _ = em.etiqueta_llana(r)
             txt = re.sub(r"<[^>]+>", "|", c)
             vis = [html.unescape(t).strip() for t in txt.split("|") if t.strip()]
-            permitidos = {et, "Publicada el", i, "Ver en el BOE", "Plazo:", em.SIN_PLAZO}
+            permitidos = {et, "Publicada el", i, "Ver en el BOE", "Ver ficha", "Plazo:", em.SIN_PLAZO}
             for v in vis:
                 ok = (v in permitidos or v.startswith("(") or "2026" in v or v == em.nombre_organismo(r)
                       or v in html.unescape(c) and (v in em.que_es(r, []) or v in (em.plazo_tarjeta(r) or "")))

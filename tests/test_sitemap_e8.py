@@ -32,11 +32,11 @@ def pagina(url, titular, publicada, extra=(), og=None, oficial=None):
 
 class Prioritario(unittest.TestCase):
     def test_que_entra(self):
-        for ruta in ("", "empleo/", "diputados/", "elecciones/2026/", "elecciones/2026/soria.html",
+        for ruta in ("", "diputados/", "elecciones/2026/", "elecciones/2026/soria.html",
                      "diputados/provincia-s-c-tenerife.html"):
             self.assertEqual(sm.seccion(S + ruta, "2026-11-16", S), "prioritario", ruta)
         for ruta, sec in (("diputados/ana.html", "diputados"), ("diputados/grupo-vox.html", "diputados"),
-                          ("provincias/soria.html", "otros"), ("empleo/provincia-soria.html", "otros"),
+                          ("provincias/soria.html", "otros"), ("empleo/", "empleo"), ("empleo/provincia-soria.html", "empleo"), ("empleo/BOE-A-2026-26508.html", "empleo"),
                           ("elecciones/", "otros"), ("normas/", "otros")):
             self.assertEqual(sm.seccion(S + ruta, "2026-11-16", S), sec, ruta)
 

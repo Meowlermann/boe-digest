@@ -43,14 +43,14 @@ import re
 from xml.sax.saxutils import escape
 
 MAX_URLS = 45_000
-SECCIONES = ("ediciones", "diputados", "personas", "votaciones", "tramitacion")
+SECCIONES = ("ediciones", "empleo", "diputados", "personas", "votaciones", "tramitacion")
 
 # Páginas clave (informe SEO, tanda E8): rutas relativas a la raíz del sitio.
 # Las fichas de provincia son lo único que hoy trae clics; el 29-N, el hub y
 # las páginas por circunscripción. Qué URL existen no se decide aquí: solo se
 # reparten las que ya llegan (indexables y con su lastmod real).
 RE_PRIORITARIA = re.compile(
-    r"^(?:|empleo/|diputados/|elecciones/2026/|elecciones/2026/[a-z0-9-]+\.html|"
+    r"^(?:|diputados/|elecciones/2026/|elecciones/2026/[a-z0-9-]+\.html|"
     r"diputados/provincia-[a-z0-9-]+\.html)$")
 
 # Google News: solo artículos de los dos últimos días, como mucho 1.000 por

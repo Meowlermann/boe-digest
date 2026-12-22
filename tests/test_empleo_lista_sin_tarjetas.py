@@ -122,7 +122,10 @@ class Filas(TestPaginas):
                 else:
                     self.assertNotIn("em-f-plazo", li)
                 if abierta:
-                    self.assertRegex(li, r'<a class="em-f-a" href="https://www\.boe\.es/')
+                    if em.tiene_ficha(r):
+                        self.assertIn(f'<a class="em-f-a" href="{r["id"]}.html">', li)
+                    else:
+                        self.assertRegex(li, r'<a class="em-f-a" href="(?:https://www\.boe\.es/|BOE-A-)')
         self.assertTrue(con_aviso)
 
     def test_texto_turnos(self):
@@ -152,7 +155,7 @@ class Filas(TestPaginas):
         filas = re.findall(FILA, cuerpo, re.S)
         self.assertTrue(filas)
         self.assertTrue(any("<b>Plazo:</b>" in li or "em-f-sin" in li for li in filas))
-        self.assertTrue(all("Ver en el BOE" in li for li in filas))
+        self.assertTrue(all("Ver en el BOE" in li or "Ver ficha" in li for li in filas))
         self.assertTrue(all('data-o="' in li and 'data-p="' in li for li in filas))
         self.assertTrue(all("em-c-" in li[:120] for li in filas))
 

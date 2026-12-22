@@ -249,6 +249,18 @@ Aprobada por Dirección el 22 de noviembre de 2026.
   de provincia muestra también las convocatorias de su comunidad
   autónoma, con la etiqueta «de tu comunidad» y sin cálculos.
 
+
+## Tanda 1 de Empleo Público (diciembre de 2026)
+
+Aprobada el 22 de diciembre de 2026 (reglas innegociables: lenguaje llano,
+nunca calcular fechas ni plazos, 100 % determinista sin nuevo LLM, coste cero):
+
+- **PR-E2 «Empleo: fichas propias para convocatorias estatales (AGE)»:**
+  `campos_estado()` determinista en `empleo_campos.py` (validado en 27
+  convocatorias reales con 100 % acierto y 0 erróneos), fichas propias
+  indexables `/empleo/BOE-A-YYYY-NNNNN.html`, enlazado interno desde hub,
+  provincias, organismos y RSS, y `sitemap-empleo.xml` dedicado en `sitemap.xml`.
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box

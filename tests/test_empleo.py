@@ -140,7 +140,8 @@ class TestPaginas(unittest.TestCase):
         salidas = em.generar_paginas(h, self.estado)
         indice = (self.carpeta / "index.html").read_text(encoding="utf-8")
         for r in self.todos:
-            self.assertIn(r.get("url") or em.url_boe(r["id"]), indice)
+            esperado = em.url_ficha(r) if em.tiene_ficha(r) else (r.get("url") or em.url_boe(r["id"]))
+            self.assertIn(esperado, indice)
         urls = {s["url"] for s in salidas}
         self.assertIn("https://terceracamara.es/empleo/", urls)
         self.assertIn("https://terceracamara.es/empleo/ministerio-del-interior.html", urls)
