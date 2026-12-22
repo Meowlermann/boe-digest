@@ -53,8 +53,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 - La prueba de títulos, description y canonical de #75 se cerró el 22 de
   diciembre de 2026 como inconcluyente (0 clics en prueba y control del
   25-11 al 20-12). Queda levantada la congelación de esas etiquetas.
-- **PR E «Sitio: descripción de portada y del feed»**, abierta el 22 de
-  diciembre de 2026, sin fusionar: en ediciones y `/feed.xml`, la
+- **#131 «Sitio: descripción de portada y del feed»** (PR E), fusionada el
+  22 de diciembre de 2026 (`403b49d3`): en ediciones y `/feed.xml`, la
   disposición principal entera o un resumen determinista de la edición
   (nunca un recorte parcial con punto o «…»); en portada y `WebSite`, qué
   es el sitio más las cifras de la edición. Corregida tras el informe 63.
@@ -108,8 +108,16 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   (`build.FRASE_CONSTITUCION`) se cambia en «Fichas: frase de constitución»
   (ver más abajo). La PR-2 (la XVI en las mismas URLs) no está aprobada.
 
-- **#129 «Fichas: frase de constitución»**, abierta el 11 de diciembre de 2026,
-  sin fusionar (prevista para el 17-12, solo con un OK nuevo). En el aviso
+- **#132 «Votaciones: títulos únicos»** (PR C, rama `votaciones/titulos-unicos`,
+  abierta el 22 de diciembre de 2026, sin fusionar): títulos únicos y
+  deterministas (sin LLM) en `/votaciones/` con tope de 65 caracteres
+  (`build.titulos_votaciones`), explicitando «Enm.» / «Enm. Senado» en
+  enmiendas y «Voto part.» en votos particulares, saltando palabras huecas para priorizar el tema real, sin
+  siglas ambiguas («PL»/«LO»), con fecha corta `DD/MM/AA`, resultado de
+  `_resultado_votacion` y desempate `v<n>`, manteniendo intactas las URL actuales.
+
+- **#129 «Fichas: frase de constitución»**, fusionada el 19 de diciembre de 2026
+  (`fbeabe36`). En el aviso
   de legislatura disuelta de las fichas de diputado, de grupo, de provincia
   y del índice `/diputados/`, el texto tras la etiqueta «Legislatura
   disuelta.» pasa a ser «Estos datos son de los diputados de la XV
