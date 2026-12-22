@@ -64,7 +64,7 @@ class TestTarjetaGenerada(unittest.TestCase):
         self._pagina("2026-10-27")
         org = next(p for p in self.carpeta.glob("*.html")
                    if p.name not in {"index.html", "provincias.html", "organismos.html"}
-                   and not p.name.startswith("provincia-"))
+                   and not p.name.startswith("provincia-") and not p.name.startswith("BOE-A-"))
         idx = org.read_text(encoding="utf-8")
         tarjetas = re.findall(r'<li class="em-card[ "][^>]*>(.*?)</li>', idx)
         self.assertTrue(tarjetas)
@@ -79,7 +79,7 @@ class TestTarjetaGenerada(unittest.TestCase):
             self.assertEqual(t.count("<a "), 1)
             self.assertNotIn(">PDF</a>", t)
             self.assertNotIn("Título completo", t)
-            self.assertRegex(t, r'aria-label="Ver en el BOE: [^"]+\(BOE-A-\d{4}-\d+\)"')
+            self.assertRegex(t, r'aria-label="Ver (?:en el BOE|ficha): [^"]+\(BOE-A-\d{4}-\d+\)"')
         # Las fechas «hace N días» / «último BOE» se comprueban en el índice (tiene todos los días).
         indice = (self.carpeta / "index.html").read_text(encoding="utf-8")
         self.assertIn("(en el último BOE)", indice)
