@@ -77,6 +77,42 @@ class TestCamposEstado(unittest.TestCase):
         self.assertEqual(ch, ["Turno libre"])
         self.assertNotIn("None", " ".join(ch))
 
+    def test_autonomicas_separadas_de_estado(self):
+        for dept in ("COMUNIDAD AUTÓNOMA DE CATALUÑA", "COMUNITAT VALENCIANA",
+                     "COMUNIDAD AUTÓNOMA DEL PAÍS VASCO", "COMUNIDAD DE MADRID"):
+            self.assertEqual(ec.familia({"dept": dept, "tipo": "convocatoria"}), "autonomica")
+        self.assertEqual(ec.familia({"dept": "MINISTERIO DEL INTERIOR", "tipo": "convocatoria"}), "estado")
+        self.assertEqual(ec.familia({"dept": "UNIVERSIDADES", "tipo": "convocatoria"}), "universidad")
+
+    def test_plazo_en_letra_tras_base_numerada_sin_calcular_fecha(self):
+        txt = (
+            "3.1 La solicitud se presentará adjuntando la documentación acreditativa en el formato que se indique. "
+            "3.2 Las solicitudes se presentarán en el plazo de veinte días hábiles, contados a partir del "
+            "siguiente al de la publicación de la presente convocatoria en el «Boletín Oficial del Estado» "
+            "a través de la aplicación indicada en el apartado 3.1."
+        )
+        pl = em.plazo_literal(txt)
+        self.assertIsNotNone(pl)
+        llano = ec.plazo_llano(pl)
+        self.assertEqual(llano, "20 días hábiles desde el día siguiente a su publicación en el BOE")
+        self.assertNotRegex(llano.lower(), r"cierra|hasta el \d|quedan")
+
+    def test_cupo_reserva_omite_turno_parcial(self):
+        txt = (
+            "Este Rectorado ha resuelto convocar concurso de acceso por turno libre y cupo de reserva "
+            "del 15% para investigadores de excelencia con acreditación I3/R3 para la provisión de plazas."
+        )
+        tit = "Resolución de 14 de diciembre de 2026, de la Universidad de Oviedo, por la que se convoca concurso de acceso a plazas de cuerpos docentes universitarios."
+        self.assertEqual(em.turno_literal(txt), "")
+        c = ec.campos_estado(txt, tit)
+        self.assertNotIn("turnos", c)
+
+    def test_contraccion_de_organismo(self):
+        self.assertEqual(em._de_organismo("Ministerio del Interior"), "del Ministerio del Interior")
+        self.assertEqual(em._de_organismo("Universidad de Oviedo"), "de la Universidad de Oviedo")
+        self.assertEqual(em._de_organismo("Cortes Generales"), "de las Cortes Generales")
+        self.assertEqual(em._de_organismo("Comunidad Autónoma de Cataluña"), "de la Comunidad Autónoma de Cataluña")
+
     def test_varios_subgrupos_en_una_clausula(self):
         tit = ("Resolución de 5 de noviembre de 2026, por la que se publica la convocatoria del proceso "
                "excepcional de estabilización para turno de reserva por discapacidad en los Cuerpos "
@@ -221,7 +257,9 @@ class TestFichasPropiasYEnlaces(unittest.TestCase):
         self.assertIn('MIGA=<a href="../">Portada</a> › <a href="./">Empleo público</a> › '
                       '<span aria-current="page">Convocatoria</span>', html)
         self.assertIn("<dt>Organismo</dt><dd>Ministerio del Interior</dd>", html)
-        self.assertIn("<dt>Grupo</dt><dd>A2</dd>", html)
+        self.assertIn("<dt>Subgrupo</dt><dd>A2</dd>", html)
+        self.assertIn("Convocatoria del Ministerio del Interior", html)
+        self.assertIn("KICKER=Empleo público · Convocatoria estatal", html)
         self.assertIn("<dt>Plazas</dt><dd>126</dd>", html)
         self.assertIn("<dt>Sistema</dt><dd>Oposición</dd>", html)
         self.assertIn("<dt>Plazo de solicitud</dt>", html)

@@ -224,13 +224,31 @@ def url_boe(ident: str) -> str:
 _RE_BOE_ID = re.compile(r"^BOE-A-\d{4}-\d+$")
 
 
+FAMILIAS_FICHA = ("estado", "universidad", "autonomica")
+
+
+def _de_organismo(org: str) -> str:
+    """Contracción natural: «del Ministerio…», «de la Universidad…», «de las Cortes…»."""
+    o = (org or "").strip()
+    if not o:
+        return ""
+    if o.startswith(("Ministerio ", "Consejo ", "Tribunal ", "Instituto ", "Banco ", "Defensor ", "Boletín ")):
+        return f"del {o}"
+    if o.startswith(("Universidad ", "Universitat ", "Comunidad ", "Comunitat ", "Comisión ", "Agencia ",
+                     "Junta ", "Generalitat ", "Diputación ", "Ciudad ")):
+        return f"de la {o}"
+    if o.startswith("Cortes "):
+        return f"de las {o}"
+    return f"de {o}"
+
+
 def tiene_ficha(reg: dict) -> bool:
     """True si la disposición tiene ficha propia /empleo/BOE-A-YYYY-NNNNN.html.
-    Solo convocatorias estatales y universitarias que sean oferta real."""
+    Convocatorias estatales, universitarias y autonómicas que sean oferta real."""
     return (reg.get("tipo") == "convocatoria"
             and not reg.get("no_oferta")
             and not empleo_campos.no_oferta(reg.get("titulo") or "")
-            and empleo_campos.familia(reg) in ("estado", "universidad")
+            and empleo_campos.familia(reg) in FAMILIAS_FICHA
             and bool(_RE_BOE_ID.match(reg.get("id") or "")))
 
 
@@ -267,7 +285,9 @@ def frases(texto):
             prof += 1
         elif c == "»":
             prof = max(0, prof - 1)
-        elif (c == "." and prof == 0 and i + 2 < len(texto) and texto[i + 1] == " " and texto[i + 2].isupper()
+        elif (c == "." and prof == 0 and i + 2 < len(texto) and texto[i + 1] == " "
+              and (texto[i + 2].isupper()
+                   or (texto[i + 2].isdigit() and bool(re.match(r"\d+(?:\.\d+)*\.?\s+[A-ZÁÉÍÓÚ]", texto[i + 2:i + 16]))))
               and not re.search(r"\b(?:Sr|Sra|Excmo|Excma|Ilmo|Ilma|núm|art|D|Dña|Avda|C)$", texto[max(0, i - 6):i])):
             out.append(texto[ini:i + 1].strip())
             ini = i + 1
@@ -295,7 +315,11 @@ def plazo_literal(texto):
             fin = f2.rindex(" ", 0, fin)
         if fin >= len(f2) - 1:
             fin = len(f2)
-        return ("[…] " if ini else "") + f2[ini:fin].strip().rstrip(",;:") + (" […]" if fin < len(f2) else "")
+        cola_canal = (fin == cierre + 1 and cierre >= 0
+                      and bool(re.match(r"\s+(?:a trav[eé]s|mediante|por medio|en la sede|en el registro|de acuerdo|conforme|dirigid)",
+                                        f2[fin:fin + 40], re.I))
+                      and not re.search(r"bolet[ií]n|diari|ultim[ao]\s+publicaci", _plano(f2[fin:fin + 120]).lower()))
+        return ("[…] " if ini else "") + f2[ini:fin].strip().rstrip(",;:") + (" […]" if (fin < len(f2) and not cola_canal) else "")
     return None
 
 
@@ -366,7 +390,8 @@ RE_TURNO_LIT = re.compile(r"\b(?:por|en|mediante)\s+(?:el\s+)?turno\s+(?:de\s+)?
 def turno_literal(texto: str) -> str:
     vistos = {("libre" if "libre" in m.group(1) else "promocion interna")
               for m in RE_TURNO_LIT.finditer(_plano(texto[:3000]).lower())}
-    otros = re.search(r"\bturno\s+(?:de\s+)?(?:reserva|discapacidad|movilidad)|personas con discapacidad",
+    otros = re.search(r"\bturno\s+(?:de\s+)?(?:reserva|discapacidad|movilidad)|personas con discapacidad|"
+                      r"cupo\s+de\s+reserva|reserva\s+del\s+\d",
                       _plano(texto[:3000]).lower())
     return vistos.pop() if len(vistos) == 1 and not otros else ""
 
@@ -426,7 +451,7 @@ def al_dia(anterior: dict) -> bool:
     if (anterior.get("dept")
             and anterior.get("tipo") == "convocatoria"
             and not anterior.get("no_oferta")
-            and empleo_campos.familia(anterior) in ("estado", "universidad")
+            and empleo_campos.familia(anterior) in FAMILIAS_FICHA
             and v < LECTURA_ESTADO):
         return False
     return True
@@ -478,7 +503,7 @@ def enriquecer(regs: list[dict], get=None, log=print, previo: dict | None = None
                     r["proc"] = pr
                 continue
             r.update(detalle(resp.text, r))
-            r["leido"] = (LECTURA_ESTADO if (r.get("dept") and r.get("tipo") == "convocatoria" and empleo_campos.familia(r) in ("estado", "universidad")) else LECTURA)
+            r["leido"] = (LECTURA_ESTADO if (r.get("dept") and r.get("tipo") == "convocatoria" and empleo_campos.familia(r) in FAMILIAS_FICHA) else LECTURA)
             cuenta["leidas"] += 1
         elif _copiar(anterior, r):
             cuenta["reutilizadas"] += 1
@@ -861,7 +886,7 @@ def que_es(r: dict, ps: list | None = None) -> str:
         gen = empleo_campos.titular(r)
         if gen:
             return gen.rsplit(" · ", 1)[0]
-        if r.get("dept") and empleo_campos.familia(r) in ("estado", "universidad") and not r.get("no_oferta"):
+        if r.get("dept") and empleo_campos.familia(r) in FAMILIAS_FICHA and not r.get("no_oferta"):
             c = empleo_campos.activos(r)
             if c.get("cuerpo"):
                 if c.get("plazas"):
@@ -1429,25 +1454,26 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
     def _titulo_ficha(r: dict, c: dict) -> str:
         cu = c.get("cuerpo") or empleo_campos.cuerpo_estado(r.get("titulo") or "")
         pl = c.get("plazas")
+        org_t = nombre_organismo(r)
         pref = f"{empleo_campos._plural(pl, 'plaza')}: " if pl else ""
-        if cu:
+        generico = bool(re.match(r"^concurso de acceso a plazas? (?:vinculadas? )?de cuerpos docentes", cu.lower()))
+        if cu and not generico:
             cand = f"{pref}{cu}"
             if len(cand) <= 68:
                 return cand
             prim = re.split(r"[,;(]", cu, maxsplit=1)[0].strip()
             if len(prim) >= 16 and len(f"{pref}{prim}") <= 68:
                 return f"{pref}{prim}"
-        org_t = nombre_organismo(r)
         if pl:
             return f"{empleo_campos._plural(pl, 'plaza')} · {r['id']}"
-        cand_org = f"Convocatoria {org_t} ({r['id']})"
+        cand_org = f"Convocatoria {_de_organismo(org_t)} ({r['id']})"
         if len(cand_org) <= 68:
             return cand_org
         return f"Convocatoria de empleo público ({r['id']})"
 
     def _desc_ficha(r: dict, c: dict) -> str:
         org_t = nombre_organismo(r)
-        partes = [f"Convocatoria de {org_t} ({r['id']}), publicada en el BOE el {fecha_es(r['fecha'])}."]
+        partes = [f"Convocatoria {_de_organismo(org_t)} ({r['id']}), publicada en el BOE el {fecha_es(r['fecha'])}."]
         if c.get("plazas"):
             partes.append(f"{empleo_campos._plural(c['plazas'], 'plaza')}.")
         if c.get("grupo"):
@@ -1482,7 +1508,8 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
 
         dl = [f"<dt>Organismo</dt><dd>{esc(org)}</dd>"]
         if grupo:
-            dl.append(f"<dt>Grupo</dt><dd>{esc(grupo)}</dd>")
+            etq_g = "Grupo" if grupo == "B" else "Subgrupo"
+            dl.append(f"<dt>{etq_g}</dt><dd>{esc(grupo)}</dd>")
         if plazas:
             dl.append(f"<dt>Plazas</dt><dd>{plazas}</dd>")
         if sistema:
@@ -1507,8 +1534,12 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             + diario_p
             + f'<p class="em-ficha-boe"><a class="em-boe-enlace" href="{attr(boe_href)}" target="_blank" rel="noopener">'
               f'Consultar texto oficial en boe.es ({esc(r["id"])}) →</a>{pdf_a}</p>'
-            + '<p class="aside-note">Los plazos, bases, temario y requisitos oficiales figuran exclusivamente en '
-              'el Boletín Oficial del Estado. La Tercera Cámara nunca calcula fechas límite ni días restantes.</p>'
+            + ('<p class="aside-note">Las bases, el temario y los requisitos oficiales figuran exclusivamente en '
+               'el Boletín Oficial del Estado. La Tercera Cámara nunca calcula fechas límite ni días restantes.</p>'
+               if pl_txt else
+               '<p class="aside-note">Consulta el plazo en el texto oficial del BOE. Las bases, el temario y los '
+               'requisitos oficiales figuran en el Boletín Oficial del Estado. La Tercera Cámara nunca calcula '
+               'fechas límite ni días restantes.</p>')
             + f'<p class="em-ficha-nav">Ver más en: {" · ".join(enlaces_nav)}</p>'
         )
         miga_f = '<a href="../">Portada</a> › <a href="./">Empleo público</a> › <span aria-current="page">Convocatoria</span>'
@@ -1541,9 +1572,12 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             "JSONLD": jsonld_f,
             "EDITION_DATE": esc(f"BOE del {fecha_es(r['fecha'])}"),
             "MIGA": miga_f,
-            "KICKER": "Empleo público · Convocatoria",
+            "KICKER": {"estado": "Empleo público · Convocatoria estatal",
+                       "universidad": "Empleo público · Convocatoria universitaria",
+                       "autonomica": "Empleo público · Convocatoria autonómica"}.get(
+                           empleo_campos.familia(r), "Empleo público · Convocatoria"),
             "HEADLINE": esc(h1_txt),
-            "STANDFIRST": esc(f"Convocatoria de {org}, publicada en el BOE el {fecha_es(r['fecha'])}."),
+            "STANDFIRST": esc(f"Convocatoria {_de_organismo(org)}, publicada en el BOE el {fecha_es(r['fecha'])}."),
             "FICHA": "".join(dl),
             "CUERPO": cuerpo_f,
             "FUENTE": (f'Fuente: Boletín Oficial del Estado, sección II.B «Oposiciones y concursos» ({esc(r["id"])}). '

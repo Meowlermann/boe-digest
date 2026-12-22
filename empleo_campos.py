@@ -41,6 +41,7 @@ CAMPOS_ACTIVOS: dict[str, frozenset] = {
     # del BOE (20 estatales + 7 universitarias), 100 % acierto y 0 datos erróneos.
     "universidad": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
     "estado": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
+    "autonomica": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
     # Provisión: puesto, nivel y localidad validados (85 documentos, 505 filas contra PDF,
     # 0 erróneos; validación v2). Encender solo tras reprocesar con LECTURA 4. «plazas» y «cuerpo» no están
     # validados: siguen apagados.
@@ -144,7 +145,9 @@ def no_oferta(titulo: str, texto: str = "") -> str:
 
 def familia(reg: dict) -> str:
     """local (toda la Administración Local, también sus puestos: misma
-    fórmula), universidad, provision (resto de provisión de puestos) o estado."""
+    fórmula), provision (resto de provisión de puestos), universidad,
+    autonomica (comunidades y ciudades autónomas) o estado (AGE y órganos
+    constitucionales estatales)."""
     d = (reg.get("dept") or "").upper()
     if d == "ADMINISTRACIÓN LOCAL":
         return "local"
@@ -152,6 +155,8 @@ def familia(reg: dict) -> str:
         return "provision"
     if d == "UNIVERSIDADES":
         return "universidad"
+    if d.startswith(("COMUNIDAD ", "COMUNITAT ", "CIUDAD DE ")):
+        return "autonomica"
     return "estado"
 
 
@@ -339,6 +344,8 @@ def _grupos_de_clausula(texto_clausula: str) -> list[str]:
 
 def _turnos_de_titulo(titulo: str) -> dict:
     pt = plano(titulo)
+    if re.search(r"cupo\s+de\s+reserva|reserva\s+del\s+\d", pt):
+        return {}
     has_lib = bool(re.search(r"(?:acceso|turno)\s+libre", pt))
     has_pi = "promocion interna" in pt
     has_dis = bool(re.search(r"turno\s+de\s+(?:reserva\s+(?:por|de)\s+)?discapacidad", pt))
@@ -401,10 +408,13 @@ def campos_estado(texto: str, titulo: str = "") -> dict:
             n = numero(m_one.group("n"))
             if n:
                 totales.add(n)
+                has_cupo = bool(re.search(r"cupo\s+de\s+reserva|reserva\s+del\s+\d", pl))
                 has_lib = bool(re.search(r"(?:acceso|turno)\s+libre", pl))
                 has_pi = "promocion interna" in pl
                 has_dis = bool(re.search(r"turno\s+(?:de\s+)?(?:reserva\s+(?:por|de)\s+)?discapacidad", pl))
-                if has_lib and not has_pi and not has_dis:
+                if has_cupo:
+                    turnos_det = {}
+                elif has_lib and not has_pi and not has_dis:
                     turnos_det = {"libre": n}
                 elif has_pi and not has_lib and not has_dis:
                     turnos_det = {"promocion interna": n}
@@ -824,7 +834,7 @@ def activos(reg: dict) -> dict:
     # En estado/universidad, los campos que salen del propio título (cuerpo,
     # grupo si consta en el título, turnos del título) se rellenan al pintar si
     # el registro aún no se releyó con LECTURA_ESTADO.
-    if reg.get("dept") and fam in ("estado", "universidad") and reg.get("tipo") == "convocatoria" and not no_oferta(reg.get("titulo") or ""):
+    if reg.get("dept") and fam in ("estado", "universidad", "autonomica") and reg.get("tipo") == "convocatoria" and not no_oferta(reg.get("titulo") or ""):
         tit = reg.get("titulo") or ""
         if "cuerpo" in ok and not c.get("cuerpo") and tit:
             cu = cuerpo_estado(tit)
