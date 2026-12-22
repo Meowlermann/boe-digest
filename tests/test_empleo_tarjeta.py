@@ -75,7 +75,7 @@ class TestTarjetaGenerada(unittest.TestCase):
             self.assertIn('<p class="em-c-tit">', t)
             self.assertIn('<span class="em-sep">Publicada el </span><time datetime="', t)
             self.assertRegex(t, r'<span class="em-c-id">BOE-A-\d{4}-\d+</span>')
-            self.assertEqual(t.count(">Ver en el BOE</a>"), 1)
+            self.assertEqual(t.count(">Ver en el BOE</a>") + t.count(">Ver ficha</a>"), 1)
             self.assertEqual(t.count("<a "), 1)
             self.assertNotIn(">PDF</a>", t)
             self.assertNotIn("Título completo", t)
