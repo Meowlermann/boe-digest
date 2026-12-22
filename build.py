@@ -3326,24 +3326,40 @@ def build_meta_description(day: dict) -> str:
     fecha_corta = f"{d.day} de {MESES[d.month-1]}"
     if day.get("archivo"):
         lead = lead_story(day)
-        gancho = primera_mayuscula(recortar(objeto_de(titulo_oficial_de(lead)), 70)) if lead else ""
         base = (f"El BOE del {fecha_corta} de {d.year} explicado: {n} disposiciones con su "
                 f"dato clave y enlace al texto oficial.")
-        return recortar(f"{base} {gancho}".strip(), 155)
-
-    lead = lead_story(day)
-    gancho = ""
-    if lead:
-        gancho = primera_mayuscula(recortar(objeto_de(titulo_oficial_de(lead)), 72))
-    if not gancho:
-        gancho = f"El BOE del {fecha_corta}, explicado en lenguaje llano"
-    # recortar() ya cierra con «…»; añadir un punto detrás deja «los….»
-    if not gancho.endswith("…"):
-        gancho += "."
+        hueco = 155 - len(base) - 2
+        gancho = _gancho_cerrado(lead, min(70, hueco)) if lead and hueco > 20 else ""
+        return f"{base} {gancho}.".strip() if gancho else base
 
     cola = f" {n} disposiciones del BOE del {fecha_corta}" if n else f" Edición del {fecha_corta}"
     cola += f" y {m} piezas de las Cortes." if m else "."
-    return recortar(f"{gancho}{cola}", 155)
+    # El gancho se cierra por palabra (cerrar(), nunca «…») y cabe entero junto
+    # a la cola: la descripción no se recorta después, así que nunca queda una
+    # frase partida a media oración en la portada, el JSON-LD ni el feed.
+    lead = lead_story(day)
+    gancho = _gancho_cerrado(lead, min(72, 155 - len(cola) - 1)) if lead else ""
+    if not gancho:
+        gancho = f"El BOE del {fecha_corta}, explicado en lenguaje llano"
+    return f"{gancho}.{cola}"
+
+
+def _gancho_cerrado(lead, limite: int) -> str:
+    """Objeto del título oficial, entero si cabe; si no, cortado por palabra
+    completa sin dejar un conector colgando y sin puntos suspensivos."""
+    t = " ".join(objeto_de(titulo_oficial_de(lead)).split())
+    t = t.replace("…", " ").replace("...", " ").strip().rstrip(" .,;:")
+    if len(t) > limite:
+        # cerrar() puede pasarse del límite para no partir un sintagma; se
+        # le pide menos hasta que quepa, porque la descripción no se recorta.
+        corto, lim = "", limite
+        while lim > 15:
+            corto = cerrar(t, lim)
+            if len(corto) <= limite:
+                break
+            corto, lim = "", lim - 5
+        t = corto
+    return primera_mayuscula(t.rstrip(" .,;:")) if t else ""
 
 
 # Fechas JSON-LD: Google exige fecha y hora con zona en datePublished/dateModified.
