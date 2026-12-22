@@ -148,13 +148,38 @@ class TestVotacionesTitulos(unittest.TestCase):
         for d in lote:
             t = titulos[build.pagina_votacion(d)]
             self.assertLessEqual(len(t), build.TITULO_VOTACION_TOPE)
-            self.assertTrue(t.startswith(("Enmienda ", "Enm. ")), f"Debe explicitar enmienda: {t!r}")
+            self.assertTrue(t.startswith("Enm. "), f"Debe explicitar enmienda: {t!r}")
             self.assertNotIn("PL ", t)
             self.assertNotIn("…", t)
             self.assertEqual(t.count("("), t.count(")"))
+        for d in lote:
+            if d["t"] == "Enmiendas del Senado.":
+                self.assertTrue(titulos[build.pagina_votacion(d)].startswith("Enm. Senado"))
         t_ap9 = titulos[build.pagina_votacion(lote[-1])]
         self.assertIn("Senado", t_ap9)
         self.assertIn("AP-9", t_ap9)
+
+    def test_voto_particular_y_senado_v198(self):
+        asunto_ap9 = ("Proposición de Ley Orgánica de transferencia de la titularidad y competencias "
+                      "de la autopista del Atlántico (AP-9) a la Comunidad Autónoma de Galicia.")
+        asunto_disc = ("Proyecto de Ley por la que se modifican el Texto Refundido de la Ley General "
+                       "de derechos de las personas con discapacidad y de su inclusión social.")
+        lote = [
+            _vot(fecha="2026-06-25", s=191, n=12, tipo="Dictámenes de Comisiones sobre iniciativas legislativas.",
+                 asunto=asunto_ap9, sub="Votos particulares del Grupo Parlamentario Popular en el Congreso. Voto particular a la enmienda transaccional nº 5.",
+                 tot=[170, 178, 0, 2]),
+            _vot(fecha="2026-09-16", s=198, n=21, tipo="Enmiendas del Senado.", asunto=asunto_disc,
+                 sub="Votación separada de las enmiendas. Enmienda al artículo primero dos.", tot=[171, 178, 0, 1]),
+            _vot(fecha="2026-09-16", s=198, n=22, tipo="Enmiendas del Senado.", asunto=asunto_disc,
+                 sub="Votación separada de las enmiendas. Enmiendas al artículo primero quince.", tot=[171, 178, 0, 1]),
+        ]
+        t = build.titulos_votaciones(lote)
+        self.assertTrue(t[build.pagina_votacion(lote[0])].startswith("Voto part. AP-9"))
+        for d in lote[1:]:
+            self.assertTrue(t[build.pagina_votacion(d)].startswith("Enm. Senado"))
+        self.assertEqual(len(set(t.values())), 3)
+        for v in t.values():
+            self.assertLessEqual(len(v), build.TITULO_VOTACION_TOPE)
 
     def test_colision_misma_fecha_y_numero_distinta_sesion(self):
         lote = [

@@ -106,8 +106,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 - **#132 «Votaciones: títulos únicos»** (PR C, rama `votaciones/titulos-unicos`,
   abierta el 22 de diciembre de 2026, sin fusionar): títulos únicos y
   deterministas (sin LLM) en `/votaciones/` con tope de 65 caracteres
-  (`build.titulos_votaciones`), explicitando «Enmienda» / «Enm. Senado» en
-  enmiendas, saltando palabras huecas para priorizar el tema real, sin
+  (`build.titulos_votaciones`), explicitando «Enm.» / «Enm. Senado» en
+  enmiendas y «Voto part.» en votos particulares, saltando palabras huecas para priorizar el tema real, sin
   siglas ambiguas («PL»/«LO»), con fecha corta `DD/MM/AA`, resultado de
   `_resultado_votacion` y desempate `v<n>`, manteniendo intactas las URL actuales.
 

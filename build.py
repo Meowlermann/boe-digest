@@ -5737,10 +5737,12 @@ def _etiqueta_votacion(d: dict) -> tuple[str, str]:
     tema = _tema_concreto_votacion(cuerpo_tema)
 
     # 1. Enmiendas del Senado y enmiendas del Congreso / totalidad (nunca parecen la ley entera)
+    if "voto particular" in (d.get("sub") or "").lower() or "votos particulares" in (d.get("sub") or "").lower():
+        return f"Voto part. {tema}", "Voto part."
     if _es_enmienda_senado(d):
-        return f"Enm. Senado {tema}", f"Enm. {tema}"
+        return f"Enm. Senado {tema}", "Enm. Senado"
     if _es_enmienda_votacion(d):
-        return f"Enmienda {tema}", f"Enm. {tema}"
+        return f"Enm. {tema}", f"Enm. {tema}"
 
     # 2. Tramitación como Proyecto de Ley de un RDL (prioriza el tema real)
     if re.match(r"Tramitación como Proyecto de Ley.*?Real Decreto-ley\s+\d+/\d+", a, re.I):
@@ -5824,7 +5826,7 @@ def _encajar_base_votacion(mat: str, compacta: str, disp: int) -> str:
     if len(compacta) <= disp:
         return compacta
     base = _cortar_palabras_votacion(compacta, disp)
-    if not base or base in {"Enmienda", "Enm.", "Ley", "Moción", "PNL", "RDL", "Tramitar"}:
+    if not base or base in {"Enm.", "Ley", "Moción", "PNL", "RDL", "Tramitar"}:
         cand = _cortar_palabras_votacion(mat, disp)
         if len(cand) > len(base):
             base = cand
