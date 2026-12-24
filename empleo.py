@@ -33,6 +33,7 @@ import re
 import unicodedata
 
 import empleo_campos
+import empleo_grupos
 
 ROOT = pathlib.Path(__file__).parent
 ESTADO = ROOT / "state" / "empleo.json"
@@ -1085,6 +1086,8 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         # «N puestos» ya es el «Qué es» de la tarjeta: no se repite aquí.
         return (f'<ul class="em-puestos">{"".join(linea_puesto(p) for p in ps[:3])}</ul>{resto}')
 
+    hub_llano = False
+
     def fila_lista(r: dict, con_dept: bool = True) -> str:
         """Fila tipográfica (piloto 3-B): el título llano es el enlace al BOE;
         debajo, organismo y plazo LITERAL. Lo que no consta no se pinta: ni
@@ -1092,6 +1095,12 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         enlace = r.get("url") or url_boe(r["id"])
         ps = empleo_campos.puestos_activos(r)
         que = anulada(r, que_es(r, ps))
+        # PR-E4: en los hubs, un título llano que no nombra nada («Por concurso,
+        # por el sistema general…», «Resolución de …») se cambia por el texto
+        # del título oficial sin el encabezado administrativo.
+        if hub_llano and r.get("tipo") == "convocatoria" and re.match(
+                r"^(?:Por (?:concurso|oposici)|Resoluci[oó]n |Acuerdo |Publica |Aprueban |Anuncia )", que):
+            que = resumen_limpio(r)
         quien = [nombre_organismo(r)] if (con_dept or r.get("dept", "").upper() in (DEPT_LOCAL, DEPT_UNIV)) else []
         if len(ps) == 1 and ps[0].get("localidad"):
             quien.append(ps[0]["localidad"])
@@ -1462,6 +1471,20 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                      f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
                      f'<a href="{ENLACE_ORGANISMOS}">por organismo</a> y en el '
                      f'<a href="{RSS_EMPLEO}">canal RSS</a>.</p></section>')
+    # PR-E4: hubs por grupo (A1–C2) y por ámbito. Se enlazan desde /empleo/
+    # después de «las últimas» para no mover las provincias del primer pantallazo.
+    modo["lista"] = True
+    hub_llano = True
+    notas_vistas.clear()
+    try:
+        hubs, accesos_hubs, rec_hubs = empleo_grupos.generar(
+            h, regs, fila_lista, tiene_ficha, es_convocatoria, ref, fecha_es,
+            sueldos_existe=(carpeta / "sueldos-funcionarios.html").exists())
+    finally:
+        modo["lista"] = False
+        hub_llano = False
+    salidas.extend(hubs)
+
     organismos = (f'<section aria-labelledby="organismos"><h2 id="organismos">Por organismo convocante</h2>'
                   f'<p><a href="{ENLACE_ORGANISMOS}">Los {len(por_dept)} organismos que han publicado en '
                   f'{DIAS_PORTADA} días →</a></p>'
@@ -1477,6 +1500,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
               + (resumen if recientes else "")
               + (lista_ultimas or
                  '<p>Aún no hay disposiciones recogidas: la sección se llena con cada BOE nuevo.</p>')
+              + accesos_hubs
               + organismos
               + (avisos(feeds_prov, feeds_dept) if regs else "")
               + '<p class="aside-note">Cómo se clasifica: el tipo sale de palabras del título y del '
@@ -1647,7 +1671,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         salidas.append({"url": url_f, "lastmod": r["fecha"], "indexable": True})
 
     generar_paginas.resumen = {"departamentos": len(por_dept), "provincias": len(por_prov),
-                               "disposiciones": len(regs), "fichas": n_fichas}
+                               "disposiciones": len(regs), "fichas": n_fichas, "hubs": rec_hubs}
     return salidas
 
 

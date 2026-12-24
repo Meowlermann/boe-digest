@@ -2167,3 +2167,17 @@ body:has(.e404-buscar) .miga a:focus-visible{outline:2px solid currentColor;outl
 .tr-ix-em .em-prov-todas{margin:10px 0 4px}
 .tr-ix-em .em-prov-todas a{color:var(--red-ink);font:700 15px/1.4 "Work Sans",system-ui,sans-serif;text-decoration:none}
 @media (max-width:979px){ .tr-ix-em > .tr-ix-lado{order:1} }
+
+/* PR-E4: hubs por grupo y ámbito, y sus accesos desde /empleo/. Listas ligeras, sin tarjetas ni subrayados. */
+.em-hub-accesos a, .em-hub-otros a, .em-hub-sueldo a{ text-decoration:none; }
+.em-hub-accesos a{ color:var(--red-ink); font-weight:600; }
+.em-hub-dos{ display:grid; gap:8px 28px; grid-template-columns:1fr; }
+@media (min-width:600px){ .em-hub-dos{ grid-template-columns:1fr 1fr; } }
+.em-hub-dos h3{ margin:8px 0 4px; font-size:15px; }
+.em-hub-dl{ margin:8px 0; }
+.em-hub section, .em-hub nav{ margin-top:22px; }
+.em-hub a:not(.em-f-a){ text-decoration:none; color:var(--red-ink); font-weight:600; }
+.em-hub-dl{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr);gap:4px 16px;margin:8px 0 12px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font:14px/1.5 "Work Sans",system-ui,sans-serif}
+.em-hub-dl dt{font-weight:700;color:var(--ink-soft)}
+.em-hub-dl dd{margin:0}
+@media (max-width:480px){ .em-hub-dl{grid-template-columns:minmax(0,1fr);gap:0} .em-hub-dl dd{margin:0 0 6px} }

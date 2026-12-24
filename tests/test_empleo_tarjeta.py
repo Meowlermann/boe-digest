@@ -64,7 +64,7 @@ class TestTarjetaGenerada(unittest.TestCase):
         self._pagina("2026-10-27")
         org = next(p for p in self.carpeta.glob("*.html")
                    if p.name not in {"index.html", "provincias.html", "organismos.html"}
-                   and not p.name.startswith("provincia-") and not p.name.startswith("BOE-A-"))
+                   and not p.name.startswith(("provincia-", "BOE-A-", "grupo-", "ambito-")))
         idx = org.read_text(encoding="utf-8")
         tarjetas = re.findall(r'<li class="em-card[ "][^>]*>(.*?)</li>', idx)
         self.assertTrue(tarjetas)

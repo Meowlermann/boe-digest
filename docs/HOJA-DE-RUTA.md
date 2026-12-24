@@ -277,6 +277,13 @@ nunca calcular fechas ni plazos, 100 % determinista sin nuevo LLM, coste cero):
   indexables `/empleo/BOE-A-YYYY-NNNNN.html`, enlazado interno desde hub,
   provincias, organismos y RSS, y `sitemap-empleo.xml` dedicado en `sitemap.xml`.
 
+## Tanda 2 de Empleo Público (diciembre de 2026)
+
+Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
+
+- **PR-E3 «Empleo: guía oficial de sueldos de funcionarios (A1–C2)»:** `/empleo/sueldos-funcionarios.html` con las tablas oficiales de Hacienda de 2026 (`empleo_sueldos.py`). Se fusiona antes que PR-E4.
+- **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** hubs `/empleo/grupo-a1.html`, `grupo-a2.html`, `grupo-c1.html`, `grupo-c2.html` y ámbitos `ambito-justicia.html`, `ambito-hacienda.html`, `ambito-sanidad.html`, `ambito-seguridad-defensa.html` y `ambito-universidades.html`, con resumen salarial de `empleo_sueldos.py`, convocatorias recientes enlazadas a sus fichas y accesos desde `/empleo/`. Depende de PR-E3: tras fusionar PR-E3 se actualiza con `main`.
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box

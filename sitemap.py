@@ -57,7 +57,7 @@ RE_PRIORITARIA = re.compile(
 # PR-E1/PR-E2: /empleo/, sus fichas de provincia y las fichas propias
 # /empleo/BOE-A-*.html (estatales, autonómicas y universitarias) van en su propio
 # sitemap-empleo.xml, para seguir su indexación por separado en GSC.
-RE_EMPLEO = re.compile(r"^empleo/(?:|provincia-[a-z0-9-]+\.html|BOE-A-\d{4}-\d+\.html)$")
+RE_EMPLEO = re.compile(r"^empleo/(?:|provincia-[a-z0-9-]+\.html|BOE-A-\d{4}-\d+\.html|grupo-(?:a1|a2|b|c1|c2)\.html|ambito-[a-z0-9-]+\.html)$")
 
 # Google News: solo artículos de los dos últimos días, como mucho 1.000 por
 # fichero. https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap
