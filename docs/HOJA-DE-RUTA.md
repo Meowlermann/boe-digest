@@ -277,6 +277,18 @@ nunca calcular fechas ni plazos, 100 % determinista sin nuevo LLM, coste cero):
   indexables `/empleo/BOE-A-YYYY-NNNNN.html`, enlazado interno desde hub,
   provincias, organismos y RSS, y `sitemap-empleo.xml` dedicado en `sitemap.xml`.
 
+## Tanda 2 de Empleo Público (diciembre de 2026)
+
+Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
+
+- **PR-E3 «Empleo: guía oficial de sueldos de funcionarios (A1–C2)»:** página evergreen
+  `/empleo/sueldos-funcionarios.html` con las tablas oficiales de 2026 de la D.G. de
+  Costes de Personal (Hacienda) por grupo, módulo reutilizable `empleo_sueldos.py`,
+  enlaces desde `/empleo/` y desde las fichas con grupo verificado, y alta en
+  `sitemap-empleo.xml`. Pendiente: revisar en enero de 2027 las tablas de 2027
+  (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
+- **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** pendiente.
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box
