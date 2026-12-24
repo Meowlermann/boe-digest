@@ -42,6 +42,9 @@ VERSION = 1
 # los campos de #45; 2 = antes de los puestos de provisión; 3 = antes del nombre sobre «Código de puesto», 22467). Lo que ya está
 # al día no se relee.
 LECTURA = 4
+# Versión de lectura para convocatorias estatales/universitarias (PR-E2):
+# permite releer solo estado y universidad sin tocar Local ni Provisión.
+LECTURA_ESTADO = 5
 SECCIONES = ("2B",)              # código de la II.B en la API de datos abiertos
 VENTANA_ESTADO = 400             # días que guarda el estado (regla 7: nada crece sin límite)
 VENTANA_PAGINAS = 90             # días que enseñan las fichas
@@ -223,6 +226,42 @@ def url_boe(ident: str) -> str:
     return f"https://www.boe.es/diario_boe/txt.php?id={ident}"
 
 
+_RE_BOE_ID = re.compile(r"^BOE-A-\d{4}-\d+$")
+
+
+FAMILIAS_FICHA = ("estado", "universidad", "autonomica")
+
+
+def _de_organismo(org: str) -> str:
+    """Contracción natural: «del Ministerio…», «de la Universidad…», «de las Cortes…»."""
+    o = (org or "").strip()
+    if not o:
+        return ""
+    if o.startswith(("Ministerio ", "Consejo ", "Tribunal ", "Instituto ", "Banco ", "Defensor ", "Boletín ")):
+        return f"del {o}"
+    if o.startswith(("Universidad ", "Universitat ", "Comunidad ", "Comunitat ", "Comisión ", "Agencia ",
+                     "Junta ", "Generalitat ", "Diputación ", "Ciudad ")):
+        return f"de la {o}"
+    if o.startswith("Cortes "):
+        return f"de las {o}"
+    return f"de {o}"
+
+
+def tiene_ficha(reg: dict) -> bool:
+    """True si la disposición tiene ficha propia /empleo/BOE-A-YYYY-NNNNN.html.
+    Convocatorias estatales, universitarias y autonómicas que sean oferta real."""
+    return (reg.get("tipo") == "convocatoria"
+            and not reg.get("no_oferta")
+            and not empleo_campos.no_oferta(reg.get("titulo") or "")
+            and empleo_campos.familia(reg) in FAMILIAS_FICHA
+            and bool(_RE_BOE_ID.match(reg.get("id") or "")))
+
+
+def url_ficha(reg: dict, site: str = "") -> str:
+    """URL propia /empleo/BOE-A-YYYY-NNNNN.html (absoluta con site, relativa sin él)."""
+    return f"{site}empleo/{reg['id']}.html" if site else f"{reg['id']}.html"
+
+
 # ------------------------------------------------------- plazo y tipo de proceso
 #
 # Iteración 1 (TC-013): para las convocatorias se lee el texto de la disposición
@@ -251,7 +290,9 @@ def frases(texto):
             prof += 1
         elif c == "»":
             prof = max(0, prof - 1)
-        elif (c == "." and prof == 0 and i + 2 < len(texto) and texto[i + 1] == " " and texto[i + 2].isupper()
+        elif (c == "." and prof == 0 and i + 2 < len(texto) and texto[i + 1] == " "
+              and (texto[i + 2].isupper()
+                   or (texto[i + 2].isdigit() and bool(re.match(r"\d+(?:\.\d+)*\.?\s+[A-ZÁÉÍÓÚ]", texto[i + 2:i + 16]))))
               and not re.search(r"\b(?:Sr|Sra|Excmo|Excma|Ilmo|Ilma|núm|art|D|Dña|Avda|C)$", texto[max(0, i - 6):i])):
             out.append(texto[ini:i + 1].strip())
             ini = i + 1
@@ -279,7 +320,11 @@ def plazo_literal(texto):
             fin = f2.rindex(" ", 0, fin)
         if fin >= len(f2) - 1:
             fin = len(f2)
-        return ("[…] " if ini else "") + f2[ini:fin].strip().rstrip(",;:") + (" […]" if fin < len(f2) else "")
+        cola_canal = (fin == cierre + 1 and cierre >= 0
+                      and bool(re.match(r"\s+(?:a trav[eé]s|mediante|por medio|en la sede|en el registro|de acuerdo|conforme|dirigid)",
+                                        f2[fin:fin + 40], re.I))
+                      and not re.search(r"bolet[ií]n|diari|ultim[ao]\s+publicaci", _plano(f2[fin:fin + 120]).lower()))
+        return ("[…] " if ini else "") + f2[ini:fin].strip().rstrip(",;:") + (" […]" if (fin < len(f2) and not cola_canal) else "")
     return None
 
 
@@ -350,7 +395,8 @@ RE_TURNO_LIT = re.compile(r"\b(?:por|en|mediante)\s+(?:el\s+)?turno\s+(?:de\s+)?
 def turno_literal(texto: str) -> str:
     vistos = {("libre" if "libre" in m.group(1) else "promocion interna")
               for m in RE_TURNO_LIT.finditer(_plano(texto[:3000]).lower())}
-    otros = re.search(r"\bturno\s+(?:de\s+)?(?:reserva|discapacidad|movilidad)|personas con discapacidad",
+    otros = re.search(r"\bturno\s+(?:de\s+)?(?:reserva|discapacidad|movilidad)|personas con discapacidad|"
+                      r"cupo\s+de\s+reserva|reserva\s+del\s+\d",
                       _plano(texto[:3000]).lower())
     return vistos.pop() if len(vistos) == 1 and not otros else ""
 
@@ -405,6 +451,14 @@ def al_dia(anterior: dict) -> bool:
     # boletín ⇒ releer solo esa convocatoria (no se sube LECTURA).
     if "diario" not in anterior and empleo_campos.boletin_del_plazo(anterior.get("plazo") or ""):
         return False
+    # PR-E2: releer solo convocatorias estatales/universitarias para campos_estado(),
+    # sin tocar Local ni Provisión.
+    if (anterior.get("dept")
+            and anterior.get("tipo") == "convocatoria"
+            and not anterior.get("no_oferta")
+            and empleo_campos.familia(anterior) in FAMILIAS_FICHA
+            and v < LECTURA_ESTADO):
+        return False
     return True
 
 
@@ -454,7 +508,7 @@ def enriquecer(regs: list[dict], get=None, log=print, previo: dict | None = None
                     r["proc"] = pr
                 continue
             r.update(detalle(resp.text, r))
-            r["leido"] = LECTURA
+            r["leido"] = (LECTURA_ESTADO if (r.get("dept") and r.get("tipo") == "convocatoria" and empleo_campos.familia(r) in FAMILIAS_FICHA) else LECTURA)
             cuenta["leidas"] += 1
         elif _copiar(anterior, r):
             cuenta["reutilizadas"] += 1
@@ -567,7 +621,7 @@ def canales(h: dict, estado: dict | None = None) -> dict:
 
     def escribir(base: str, titulo: str, subtitulo: str, filas: list) -> None:
         entradas = fd.ordenar([fd.entrada(f"{r['id']}:empleo", r["titulo"], r["fecha"],
-                                          r.get("url") or url_boe(r["id"]),
+                                          url_ficha(r, site) if tiene_ficha(r) else (r.get("url") or url_boe(r["id"])),
                                           ETIQUETA_TIPO.get(r["tipo"], "")) for r in filas])
         texto = fd.atom(titulo, subtitulo, f"{site}empleo/{base}.xml",
                         f"{site}empleo/{'' if base == 'index' else base + '.html'}", entradas)
@@ -842,6 +896,12 @@ def que_es(r: dict, ps: list | None = None) -> str:
         gen = empleo_campos.titular(r)
         if gen:
             return gen.rsplit(" · ", 1)[0]
+        if r.get("dept") and empleo_campos.familia(r) in FAMILIAS_FICHA and not r.get("no_oferta"):
+            c = empleo_campos.activos(r)
+            if c.get("cuerpo"):
+                if c.get("plazas"):
+                    return f"{empleo_campos._plural(c['plazas'], 'plaza')} de {c['cuerpo']}"
+                return c["cuerpo"]
         return epi or corto
     if t == "provision":
         if len(ps) == 1:
@@ -1082,12 +1142,16 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         # data-o, data-p y em-c-* permiten los filtros de /empleo/ (el JS
         # los lee igual que en las tarjetas). En las fichas de provincia no estorban.
         _et, clase = etiqueta_llana(r)
+        propia = tiene_ficha(r)
+        href = url_ficha(r) if propia else enlace
+        ext = "" if propia else ' target="_blank" rel="noopener"'
+        pie_cta = "Ver ficha →" if propia else "Ver en el BOE →"
         return (f'<li class="em-fila em-c-{attr(clase)}" data-fecha="{attr(r["fecha"])}" '
                 f'data-o="{attr(slug(r["dept"]))}" data-p="{attr(" ".join(r.get("prov") or []))}">'
-                f'<a class="em-f-a" href="{attr(enlace)}" target="_blank" rel="noopener">'
+                f'<a class="em-f-a" href="{attr(href)}"{ext}>'
                 f'<span class="em-f-tit">{esc(que)}</span>'
                 f'<span class="em-f-meta">{"".join(meta)}</span>{turno}{plazo}{aviso}'
-                f'<span class="em-f-id">{esc(r["id"])} · Ver en el BOE →</span></a>{nota}</li>')
+                f'<span class="em-f-id">{esc(r["id"])} · {pie_cta}</span></a>{nota}</li>')
 
     modo = {"lista": False}
     notas_vistas: set = set()
@@ -1134,9 +1198,14 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                 f'<div class="em-c-cab"><span class="em-etq em-etq-{clase}">{esc(et)}</span>{no}</div>'
                 f'{cuando}<p class="em-c-tit">{esc(que)}</p>{lista}{org}{plazo}{chips}'
                 f'<div class="em-c-pie"><span class="em-c-id">{esc(r["id"])}</span>'
-                f'<a class="em-btn em-boe" href="{attr(enlace)}" target="_blank" rel="noopener" '
-                f'aria-label="Ver en el BOE: {attr(titular_corto(r, 90)[0])} ({attr(r["id"])})">'
-                f'Ver en el BOE</a></div></li>')
+                + (f'<a class="em-btn em-boe" href="{attr(url_ficha(r))}" '
+                   f'aria-label="Ver ficha: {attr(titular_corto(r, 90)[0])} ({attr(r["id"])})">'
+                   f'Ver ficha</a>'
+                   if tiene_ficha(r) else
+                   f'<a class="em-btn em-boe" href="{attr(enlace)}" target="_blank" rel="noopener" '
+                   f'aria-label="Ver en el BOE: {attr(titular_corto(r, 90)[0])} ({attr(r["id"])})">'
+                   f'Ver en el BOE</a>')
+                + '</div></li>')
 
     def rejilla(t: str, xs: list, con_dept: bool, h: str) -> str:
         # Rejilla de tarjetas por clase (variante A, aprobada el 04-11-2026):
@@ -1218,7 +1287,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
     def item_list(filas: list) -> dict:
         return {"@type": "ItemList", "numberOfItems": len(filas),
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": r["titulo"][:200],
-                                     "url": r.get("url") or url_boe(r["id"])}
+                                     "url": url_ficha(r, site) if tiene_ficha(r) else (r.get("url") or url_boe(r["id"]))}
                                     for i, r in enumerate(filas[:50])]}
 
     def pagina(nombre: str, titulo: str, desc: str, h1: str, entradilla: str, filas: list,
@@ -1441,8 +1510,144 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                recientes,
                f'<ul class="ix-lista tr-ix-em-lista">{"".join(enlaces_dept)}</ul>',
                "Por organismo", ficha="")
+    # Fichas propias indexables para convocatorias estatales/universitarias (PR-E2).
+    def _titulo_ficha(r: dict, c: dict) -> str:
+        cu = c.get("cuerpo") or empleo_campos.cuerpo_estado(r.get("titulo") or "")
+        pl = c.get("plazas")
+        org_t = nombre_organismo(r)
+        pref = f"{empleo_campos._plural(pl, 'plaza')}: " if pl else ""
+        generico = bool(re.match(r"^concurso de acceso a plazas? (?:vinculadas? )?de cuerpos docentes", cu.lower()))
+        if cu and not generico:
+            cand = f"{pref}{cu}"
+            if len(cand) <= 68:
+                return cand
+            prim = re.split(r"[,;(]", cu, maxsplit=1)[0].strip()
+            if len(prim) >= 16 and len(f"{pref}{prim}") <= 68:
+                return f"{pref}{prim}"
+        if pl:
+            return f"{empleo_campos._plural(pl, 'plaza')} · {r['id']}"
+        cand_org = f"Convocatoria {_de_organismo(org_t)} ({r['id']})"
+        if len(cand_org) <= 68:
+            return cand_org
+        return f"Convocatoria de empleo público ({r['id']})"
+
+    def _desc_ficha(r: dict, c: dict) -> str:
+        org_t = nombre_organismo(r)
+        partes = [f"Convocatoria {_de_organismo(org_t)} ({r['id']}), publicada en el BOE el {fecha_es(r['fecha'])}."]
+        if c.get("plazas"):
+            partes.append(f"{empleo_campos._plural(c['plazas'], 'plaza')}.")
+        if c.get("grupo"):
+            partes.append(f"Grupo {c['grupo']}.")
+        sis = c.get("sistema") or r.get("proc")
+        if sis:
+            partes.append(f"Sistema: {sis}.")
+        return " ".join(partes)
+
+    n_fichas = 0
+    for r in regs:
+        if not tiene_ficha(r):
+            continue
+        n_fichas += 1
+        nombre_f = f"{r['id']}.html"
+        url_f = f"{site}empleo/{nombre_f}"
+        c = empleo_campos.activos(r)
+        org = nombre_organismo(r)
+        cu = c.get("cuerpo") or empleo_campos.cuerpo_estado(r.get("titulo") or "") or resumen_limpio(r)
+        plazas = c.get("plazas")
+        grupo = c.get("grupo")
+        sistema = c.get("sistema") or r.get("proc") or ""
+        turnos = dict(c.get("turnos") or {})
+        if not turnos and r.get("turno") in ("libre", "promocion interna"):
+            turnos = {r["turno"]: None}
+        pl_txt = plazo_tarjeta(r)
+        h1_txt = f"{empleo_campos._plural(plazas, 'plaza')} · {cu}" if plazas else cu
+        tit_f = _titulo_ficha(r, c)
+        desc_f = _desc_ficha(r, c)
+        boe_href = r.get("url") or url_boe(r["id"])
+        pdf_href = url_pdf(r)
+
+        dl = [f"<dt>Organismo</dt><dd>{esc(org)}</dd>"]
+        if grupo:
+            etq_g = "Grupo" if grupo == "B" else "Subgrupo"
+            dl.append(f"<dt>{etq_g}</dt><dd>{esc(grupo)}</dd>")
+        if plazas:
+            dl.append(f"<dt>Plazas</dt><dd>{plazas}</dd>")
+        if sistema:
+            dl.append(f"<dt>Sistema</dt><dd>{esc(sistema)}</dd>")
+        if turnos:
+            dl.append(f"<dt>Turno</dt><dd>{esc(texto_turnos(turnos, c))}</dd>")
+        if pl_txt:
+            dl.append(f"<dt>Plazo de solicitud</dt><dd>{esc(pl_txt)}</dd>")
+        dl.append(f"<dt>Referencia</dt><dd>{esc(r['id'])}</dd>")
+        dl.append(f'<dt>Publicación</dt><dd><time datetime="{attr(r["fecha"])}">{esc(fecha_es(r["fecha"]))}</time></dd>')
+
+        diario_p = diario_html(r, pl_txt, "p", "em-ficha-diario")
+        enlaces_nav = [f'<a href="./">Empleo público</a>',
+                       f'<a href="{attr(slug(r["dept"]))}.html">{esc(nombre_dept(r["dept"]))}</a>']
+        for p_sl in (r.get("prov") or []):
+            if p_sl in nombres_prov:
+                enlaces_nav.append(f'<a href="provincia-{attr(p_sl)}.html">{esc(nombres_prov[p_sl])}</a>')
+        pdf_a = (f'<a class="em-boe-pdf" href="{attr(pdf_href)}" target="_blank" rel="noopener">PDF oficial en boe.es →</a>'
+                 if pdf_href else "")
+        cuerpo_f = (
+            f'<p class="em-ficha-tit-of"><b>Título oficial en el BOE:</b> {esc(r["titulo"])}</p>'
+            + diario_p
+            + f'<p class="em-ficha-boe"><a class="em-boe-enlace" href="{attr(boe_href)}" target="_blank" rel="noopener">'
+              f'Consultar texto oficial en boe.es ({esc(r["id"])}) →</a>{pdf_a}</p>'
+            + ('<p class="aside-note">Las bases, el temario y los requisitos oficiales figuran exclusivamente en '
+               'el Boletín Oficial del Estado. La Tercera Cámara nunca calcula fechas límite ni días restantes.</p>'
+               if pl_txt else
+               '<p class="aside-note">Consulta el plazo en el texto oficial del BOE. Las bases, el temario y los '
+               'requisitos oficiales figuran en el Boletín Oficial del Estado. La Tercera Cámara nunca calcula '
+               'fechas límite ni días restantes.</p>')
+            + f'<p class="em-ficha-nav">Ver más en: {" · ".join(enlaces_nav)}</p>'
+        )
+        miga_f = '<a href="../">Portada</a> › <a href="./">Empleo público</a> › <span aria-current="page">Convocatoria</span>'
+        jsonld_f = h["jsonld_script"]([
+            {
+                "@type": "WebPage",
+                "url": url_f,
+                "name": h1_txt,
+                "description": desc_f,
+                "inLanguage": "es-ES",
+                "datePublished": r["fecha"],
+                "dateModified": r["fecha"],
+                "isPartOf": {"@type": "WebSite", "name": "La Tercera Cámara", "url": site},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Portada", "item": site},
+                    {"@type": "ListItem", "position": 2, "name": "Empleo público", "item": f"{site}empleo/"},
+                    {"@type": "ListItem", "position": 3, "name": "Convocatoria", "item": url_f},
+                ],
+            },
+        ])
+        pl_f = h["plantilla"].replace(f'<meta name="robots" content="{ROBOTS}">',
+                                      f'<meta name="robots" content="{ROBOTS_INDEXABLE}">', 1)
+        h["pagina_suelta"](pl_f, carpeta, nombre_f, {
+            "TITLE": esc(f"{tit_f} | La Tercera Cámara"),
+            "META_DESC": attr(desc_f),
+            "CANONICAL": url_f,
+            "JSONLD": jsonld_f,
+            "EDITION_DATE": esc(f"BOE del {fecha_es(r['fecha'])}"),
+            "MIGA": miga_f,
+            "KICKER": {"estado": "Empleo público · Convocatoria estatal",
+                       "universidad": "Empleo público · Convocatoria universitaria",
+                       "autonomica": "Empleo público · Convocatoria autonómica"}.get(
+                           empleo_campos.familia(r), "Empleo público · Convocatoria"),
+            "HEADLINE": esc(h1_txt),
+            "STANDFIRST": esc(f"Convocatoria {_de_organismo(org)}, publicada en el BOE el {fecha_es(r['fecha'])}."),
+            "FICHA": "".join(dl),
+            "CUERPO": cuerpo_f,
+            "FUENTE": (f'Fuente: Boletín Oficial del Estado, sección II.B «Oposiciones y concursos» ({esc(r["id"])}). '
+                       'El único texto oficial con valor jurídico es el publicado en boe.es.'),
+            "RELACIONADAS": "", "RELACIONADAS_HIDDEN": "hidden",
+        })
+        salidas.append({"url": url_f, "lastmod": r["fecha"], "indexable": True})
+
     generar_paginas.resumen = {"departamentos": len(por_dept), "provincias": len(por_prov),
-                               "disposiciones": len(regs)}
+                               "disposiciones": len(regs), "fichas": n_fichas}
     return salidas
 
 

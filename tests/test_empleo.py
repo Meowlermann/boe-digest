@@ -143,6 +143,9 @@ class TestPaginas(unittest.TestCase):
         # sigue enlazada al BOE desde alguna página de /empleo/.
         todas = "".join(p.read_text(encoding="utf-8") for p in self.carpeta.glob("*.html"))
         for r in self.todos:
+            if em.tiene_ficha(r):
+                # PR-E2: las convocatorias con ficha propia enlazan a ella desde /empleo/.
+                self.assertIn(em.url_ficha(r), todas)
             self.assertIn(r.get("url") or em.url_boe(r["id"]), todas)
         urls = {s["url"] for s in salidas}
         self.assertIn("https://terceracamara.es/empleo/", urls)

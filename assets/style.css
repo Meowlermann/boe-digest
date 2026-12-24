@@ -2134,6 +2134,33 @@ body:has(.e404-buscar) .miga a,body:has(.e404-buscar) .miga a:hover,body:has(.e4
 body:has(.e404-buscar) .miga a:focus-visible,body:has(.e404-buscar) .miga a:active{border-bottom:0;text-decoration:none}
 body:has(.e404-buscar) .miga a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
+/* Fichas propias de convocatorias estatales/universitarias (/empleo/BOE-A-*.html, PR-E2):
+   diseño sobrio tipo norma, sin tarjetas ni subrayados. */
+.em-ficha-boe{margin:1.1rem 0 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.em-boe-enlace,.em-boe-enlace:link,.em-boe-enlace:visited,.em-boe-enlace:hover,.em-boe-enlace:focus,.em-boe-enlace:active{
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;
+  border:1.5px solid var(--red-ink,var(--red));border-radius:6px;
+  font:700 15px/1.3 "Work Sans",system-ui,sans-serif;
+  color:var(--red-ink,var(--red));background:var(--surface-2);text-decoration:none;
+  overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;
+}
+.em-boe-enlace:hover{background:var(--red-ink,var(--red));color:#fff}
+.em-boe-enlace:focus-visible{outline:2px solid var(--red-ink,var(--red));outline-offset:2px}
+.em-boe-pdf,.em-boe-pdf:link,.em-boe-pdf:visited,.em-boe-pdf:hover,.em-boe-pdf:focus,.em-boe-pdf:active{
+  display:inline-flex;align-items:center;min-height:44px;
+  font:600 14px/1.3 "Work Sans",system-ui,sans-serif;
+  color:var(--ink-soft);text-decoration:none;
+}
+.em-boe-pdf:hover{color:var(--red-ink,var(--red))}
+.em-boe-pdf:focus-visible{outline:2px solid var(--red-ink,var(--red));outline-offset:2px;border-radius:2px}
+.em-ficha-tit-of{font:400 15px/1.6 Lora,Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.em-ficha-nav{margin:1.2rem 0 0;padding-top:.8rem;border-top:1px solid var(--border);font:400 14px/1.6 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.em-ficha-nav a,.em-ficha-nav a:link,.em-ficha-nav a:visited,.em-ficha-nav a:hover,.em-ficha-nav a:focus,.em-ficha-nav a:active{
+  color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;
+}
+.em-ficha-nav a:hover{color:var(--red)}
+.em-ficha-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+
 /* PR-E1 (informe 67): provincias con aspecto de enlace (color y flecha, sin
    subrayado), acceso visible a las 52 y, en móvil, las cifras al final. */
 .tr-ix-em .em-prov-top a{color:var(--red-ink)}

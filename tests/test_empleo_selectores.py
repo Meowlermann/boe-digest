@@ -41,9 +41,9 @@ class TestSelectores(unittest.TestCase):
             cu = next(l for l in (self.carpeta / n).read_text(encoding="utf-8").splitlines()
                       if l.startswith("CUERPO="))
             enl |= set(re.findall(r'href="([^"]+\.html)"', cu))
-        paginas = {p.name for p in self.carpeta.glob("*.html")} - {"index.html", "provincias.html", "organismos.html"}
+        # PR-E2: las fichas BOE-A-*.html se enlazan desde las listas, no desde estos índices.
+        paginas = {p.name for p in self.carpeta.glob("*.html") if not p.name.startswith("BOE-A-")} - {"index.html", "provincias.html", "organismos.html"}
         self.assertEqual(enl, paginas)
-
 
     def test_sin_datos_sin_selectores(self):
         self.assertEqual(em.selectores([], []), "")

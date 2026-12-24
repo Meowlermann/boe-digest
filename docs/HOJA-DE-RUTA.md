@@ -31,8 +31,16 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
-- **PR-E1 «Empleo: hub en lenguaje llano, ligero e indexable»** (Tanda 1 de
-  Empleo Público, aprobada el 22 de diciembre de 2026), en revisión: `/empleo/`
+- **#134 «Empleo: fichas propias para convocatorias estatales (AGE)»** (PR-E2,
+  Tanda 1 de Empleo Público): fichas propias indexables
+  `/empleo/BOE-A-YYYY-NNNNN.html` para convocatorias estatales, autonómicas y
+  universitarias, enlazadas desde el hub ligero `/empleo/`, provincias,
+  organismos y RSS, e incluidas en `sitemap-empleo.xml`. Aprobada por el
+  cliente misterioso (informe 70, APTA).
+
+- **#133 «Empleo: hub en lenguaje llano, ligero e indexable»** (PR-E1, Tanda 1 de
+  Empleo Público, aprobada el 22 de diciembre de 2026), fusionada el 24 de
+  diciembre de 2026 (`51fd6c4b`): `/empleo/`
   en lenguaje llano y por debajo de 75 KB (las 40 últimas oposiciones, primero
   las estatales, y accesos visibles a las 12 provincias con más convocatorias),
   tribunales con «Comisión evaluadora» bien clasificados y `sitemap-empleo.xml`
@@ -256,6 +264,18 @@ Aprobada por Dirección el 22 de noviembre de 2026.
 - **Convocatorias de la comunidad en las fichas de provincia:** cada ficha
   de provincia muestra también las convocatorias de su comunidad
   autónoma, con la etiqueta «de tu comunidad» y sin cálculos.
+
+
+## Tanda 1 de Empleo Público (diciembre de 2026)
+
+Aprobada el 22 de diciembre de 2026 (reglas innegociables: lenguaje llano,
+nunca calcular fechas ni plazos, 100 % determinista sin nuevo LLM, coste cero):
+
+- **PR-E2 «Empleo: fichas propias para convocatorias estatales (AGE)»:**
+  `campos_estado()` determinista en `empleo_campos.py` (validado en 27
+  convocatorias reales con 100 % acierto y 0 erróneos), fichas propias
+  indexables `/empleo/BOE-A-YYYY-NNNNN.html`, enlazado interno desde hub,
+  provincias, organismos y RSS, y `sitemap-empleo.xml` dedicado en `sitemap.xml`.
 
 ## Aparcado
 

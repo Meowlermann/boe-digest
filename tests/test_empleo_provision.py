@@ -81,8 +81,8 @@ class TestFlag(unittest.TestCase):
 
     def test_activos_solo_validados(self):
         self.assertEqual(ec.CAMPOS_ACTIVOS["provision"], frozenset({"puesto", "nivel", "localidad"}))
-        self.assertEqual(ec.CAMPOS_ACTIVOS["estado"], frozenset())
-        self.assertEqual(ec.CAMPOS_ACTIVOS["universidad"], frozenset())
+        self.assertEqual(ec.CAMPOS_ACTIVOS["estado"], frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}))
+        self.assertEqual(ec.CAMPOS_ACTIVOS["universidad"], frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}))
 
     def test_apagado(self):
         with mock.patch.dict(ec.CAMPOS_ACTIVOS, {"provision": frozenset()}):

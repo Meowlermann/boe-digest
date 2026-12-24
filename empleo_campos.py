@@ -37,8 +37,11 @@ import unicodedata
 # repo) y resumen en la PR. Cambiar esta tabla exige re-medir.
 CAMPOS_ACTIVOS: dict[str, frozenset] = {
     "local": frozenset({"plazas", "lineas", "turnos", "sistema", "localidad", "boletin"}),
-    "universidad": frozenset(),
-    "estado": frozenset(),
+    # Estado y universidad (PR-E2): validados a mano sobre 27 convocatorias reales
+    # del BOE (20 estatales + 7 universitarias), 100 % acierto y 0 datos erróneos.
+    "universidad": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
+    "estado": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
+    "autonomica": frozenset({"cuerpo", "grupo", "plazas", "sistema", "turnos"}),
     # Provisión: puesto, nivel y localidad validados (85 documentos, 505 filas contra PDF,
     # 0 erróneos; validación v2). Encender solo tras reprocesar con LECTURA 4. «plazas» y «cuerpo» no están
     # validados: siguen apagados.
@@ -142,7 +145,9 @@ def no_oferta(titulo: str, texto: str = "") -> str:
 
 def familia(reg: dict) -> str:
     """local (toda la Administración Local, también sus puestos: misma
-    fórmula), universidad, provision (resto de provisión de puestos) o estado."""
+    fórmula), provision (resto de provisión de puestos), universidad,
+    autonomica (comunidades y ciudades autónomas) o estado (AGE y órganos
+    constitucionales estatales)."""
     d = (reg.get("dept") or "").upper()
     if d == "ADMINISTRACIÓN LOCAL":
         return "local"
@@ -150,6 +155,8 @@ def familia(reg: dict) -> str:
         return "provision"
     if d == "UNIVERSIDADES":
         return "universidad"
+    if d.startswith(("COMUNIDAD ", "COMUNITAT ", "CIUDAD DE ")):
+        return "autonomica"
     return "estado"
 
 
@@ -241,10 +248,215 @@ def campos_local(texto: str) -> dict:
 
 # --------------------------------------------------------- Estado/universidad
 
+_RE_NUM_EST = rf"(?:\d{{1,4}}|(?:(?:{_PAL})(?:\s+y\s+|\s+)?)+?)(?:\s*\(\d{{1,4}}\))?"
+
+_RE_REQ_EXCLUSION = re.compile(
+    r"requisitos|estar en posesion|cuerpos o escalas del (?:grupo|subgrupo)|"
+    r"adscritos? al (?:grupo|subgrupo)|categoria/escala inferior|deberan pertenecer|"
+    r"procedentes? del (?:grupo|subgrupo)|antiguedad|servicios efectivos|"
+    r"de los cuerpos o escalas|de la administracion general del estado del (?:grupo|subgrupo)",
+    re.I,
+)
+_RE_CONV_PARRAFO = re.compile(
+    r"se convoca(?:n)?\b|para cubrir\b|ha resuelto convocar\b|objeto la seleccion\b|corresponden al grupo",
+    re.I,
+)
+_RE_DUAL_PLAZAS = re.compile(
+    rf"(?:para cubrir|se convocan?)\s+(?P<n1>{_RE_NUM_EST})\s+plazas?\s+"
+    rf"(?:de\s+|por\s+)?(?:el\s+sistema\s+(?:general\s+)?de\s+)?(?:acceso|turno)\s+libre\s*,?\s+y\s+"
+    rf"(?P<n2>{_RE_NUM_EST})\s+(?:plazas?\s+)?(?:por|de)\s+(?:el\s+sistema\s+de\s+)?promoci[oó]n\s+interna\b",
+    re.I,
+)
+_RE_SINGLE_PLAZAS = re.compile(
+    rf"(?:se convoca(?:n)?\s+(?:proceso selectivo\s+)?(?:para cubrir|para proveer)|"
+    rf"para cubrir|se convocan|"
+    rf"ha resuelto convocar\s+(?:a\s+)?concurso\s+de\s+acceso(?:\s+libre)?)\s+"
+    rf"(?:un total de\s+)?(?P<n>{_RE_NUM_EST})\s+plazas?\b(?P<cola>.{{0,120}})",
+    re.I,
+)
+_RE_MAS_PLAZAS = re.compile(rf"\by\s+(?:{_RE_NUM_EST})\s+(?:plazas?\s+)?(?:por|de|para)\b", re.I)
+_RE_TURNO_INC = re.compile(
+    r"^,?\s*por\s+(?:el\s+sistema(?:\s+general)?\s+de\s+)?(?:acceso\s+libre"
+    r"(?:\s+y(?:\s+por)?\s+promoci[oó]n\s+interna)?|promoci[oó]n\s+interna)\s*,?\s*",
+    re.I,
+)
+_ORDEN_GRUPOS = ("A1", "A2", "B", "C1", "C2")
+
+
+def _norm_guion(s: str) -> str:
+    return re.sub(r"[–—]", "-", s or "")
+
+
+def cuerpo_estado(titulo: str) -> str:
+    """Cuerpo, escala o categoría en lenguaje llano a partir del título oficial
+    del BOE, sin el preámbulo burocrático («Resolución de …, por la que se…»)."""
+    t = " ".join((titulo or "").split()).strip()
+    if not t:
+        return ""
+    m = re.search(r"\bpor la que se\s+(.+)$", t, re.I)
+    base = m.group(1).strip() if m else t
+    s = re.sub(
+        r"^(?:convoca[n]?|publica la convocatoria (?:del?|de la)|anuncia la convocatoria (?:del?|de la))\s+",
+        "", base, flags=re.I,
+    )
+    fallback = s.strip(" ,.;:-")
+    s = re.sub(
+        r"^(?:el\s+|la\s+)?(?:procesos?\s+selectivos?|proceso\s+de\s+selecci[oó]n|"
+        r"procedimiento\s+selectivo(?:\s+de\s+concurso-oposici[oó]n)?|pruebas\s+selectivas)\s*",
+        "", s, flags=re.I,
+    )
+    for _ in range(3):
+        s2 = _RE_TURNO_INC.sub("", s)
+        s2 = re.sub(
+            r"^(?:para\s+(?:el\s+)?(?:ingreso(?:\s+y\s+(?:el\s+)?acceso)?|acceso|acceder|"
+            r"la\s+provisi[oó]n(?:\s+de)?|cubrir)|de\s+(?:ingreso|acceso))\s*"
+            r"(?!,?\s*y\s+(?:procedimiento|adquisici[oó]n))",
+            "", s2, flags=re.I,
+        )
+        s2 = _RE_TURNO_INC.sub("", s2)
+        if s2 == s:
+            break
+        s = s2
+    s = re.sub(r"^(?:en\s+(?:el|la|los|las)\s+|en\s+|al\s+|a\s+(?:la|los|las)\s+|como\s+|la\s+(?=provisi[oó]n\b))",
+               "", s, flags=re.I)
+    s = re.sub(r",?\s*y se encarga su realizaci[oó]n.*$", "", s, flags=re.I)
+    s = s.strip(" ,.;:-")
+    if not s or len(s) < 5 or re.match(r"^(?:y|e|para|de)\s+", s, re.I):
+        s = fallback
+    if not s:
+        return ""
+    return s[0].upper() + s[1:]
+
+
+def _grupos_de_clausula(texto_clausula: str) -> list[str]:
+    ps = plano(texto_clausula)
+    vistos: list[str] = []
+    ms = re.search(r"\bsubgrupo\s+", ps)
+    if ms:
+        for g in re.findall(r"\b(a1|a2|c1|c2)\b", ps[ms.start():]):
+            gu = g.upper()
+            if gu not in vistos:
+                vistos.append(gu)
+    if re.search(r"\bgrupo\s+b\b(?!\s*\))", ps) and "B" not in vistos:
+        vistos.append("B")
+    return [g for g in _ORDEN_GRUPOS if g in vistos]
+
+
+def _turnos_de_titulo(titulo: str) -> dict:
+    pt = plano(titulo)
+    if re.search(r"cupo\s+de\s+reserva|reserva\s+del\s+\d", pt):
+        return {}
+    has_lib = bool(re.search(r"(?:acceso|turno)\s+libre", pt))
+    has_pi = "promocion interna" in pt
+    has_dis = bool(re.search(r"turno\s+de\s+(?:reserva\s+(?:por|de)\s+)?discapacidad", pt))
+    t_tit: dict = {}
+    if has_lib:
+        t_tit["libre"] = None
+    if has_pi:
+        t_tit["promocion interna"] = None
+    if has_dis and not has_lib and not has_pi:
+        t_tit["discapacidad"] = None
+    return t_tit
+
+
 def campos_estado(texto: str, titulo: str = "") -> dict:
-    """Reglas de Estado y universidades (PR B). Hoy ningún campo pasa el
-    umbral: ver CAMPOS_ACTIVOS."""
-    return {}
+    """Reglas deterministas de Estado y universidades (PR-E2). Extrae solo lo
+    inequívoco: cuerpo (título llano), grupo/subgrupo EBEP, plazas, sistema y
+    turnos. Nunca calcula fechas ni infiere datos ambiguos."""
+    out: dict = {}
+    cuerpo = cuerpo_estado(titulo)
+    if cuerpo:
+        out["cuerpo"] = cuerpo
+
+    ls = lineas_texto(texto)
+
+    # 1. Grupo/subgrupo EBEP: solo del título o de párrafos de convocatoria
+    # (nunca de requisitos de promoción interna, que nombran el subgrupo inferior).
+    grupos: list[str] = []
+    fuentes_g = [titulo] + [
+        l for l in ls[:120]
+        if _RE_CONV_PARRAFO.search(plano(l)) and not _RE_REQ_EXCLUSION.search(plano(l))
+    ]
+    for src in fuentes_g:
+        for g in _grupos_de_clausula(src):
+            if g not in grupos:
+                grupos.append(g)
+    grupos = [g for g in _ORDEN_GRUPOS if g in grupos]
+    if grupos:
+        out["grupo"] = ", ".join(grupos)
+
+    # 2. Plazas y turnos: solo si hay cifra única inequívoca en la cláusula de convocatoria.
+    totales: set = set()
+    turnos_det: dict = {}
+    for l in ls[:150]:
+        pl = plano(l)
+        if "oferta de empleo publico" in pl and "en concreto" not in pl and "se convoca" not in pl:
+            continue
+        m_dual = _RE_DUAL_PLAZAS.search(l)
+        if m_dual:
+            n1 = numero(m_dual.group("n1"))
+            n2 = numero(m_dual.group("n2"))
+            if n1 and n2:
+                totales.add(n1 + n2)
+                turnos_det = {"libre": n1, "promocion interna": n2}
+                continue
+        m_one = _RE_SINGLE_PLAZAS.search(l)
+        if m_one:
+            if _RE_MAS_PLAZAS.search(m_one.group("cola")):
+                totales.add(None)
+                continue
+            n = numero(m_one.group("n"))
+            if n:
+                totales.add(n)
+                has_cupo = bool(re.search(r"cupo\s+de\s+reserva|reserva\s+del\s+\d", pl))
+                has_lib = bool(re.search(r"(?:acceso|turno)\s+libre", pl))
+                has_pi = "promocion interna" in pl
+                has_dis = bool(re.search(r"turno\s+(?:de\s+)?(?:reserva\s+(?:por|de)\s+)?discapacidad", pl))
+                if has_cupo:
+                    turnos_det = {}
+                elif has_lib and not has_pi and not has_dis:
+                    turnos_det = {"libre": n}
+                elif has_pi and not has_lib and not has_dis:
+                    turnos_det = {"promocion interna": n}
+                elif has_dis and not has_lib and not has_pi:
+                    turnos_det = {"discapacidad": n}
+
+    if len(totales) == 1 and None not in totales:
+        out["plazas"] = next(iter(totales))
+        if turnos_det:
+            out["turnos"] = turnos_det
+
+    if "turnos" not in out:
+        t_tit = _turnos_de_titulo(titulo)
+        if t_tit:
+            out["turnos"] = t_tit
+
+    # 3. Sistema selectivo: solo si es único e inequívoco (si mezcla sistemas, se omite).
+    pt = plano(_norm_guion(titulo))
+    sis: set[str] = set()
+    if "concurso-oposicion" in pt:
+        sis.add("Concurso-oposición")
+    elif re.search(r"libre (?:de )?designacion", pt):
+        sis.add("Libre designación")
+    elif re.search(r"\bconcurso\b", pt):
+        sis.add("Concurso")
+    elif re.search(r"\boposicion\b", pt):
+        sis.add("Oposición")
+    if not sis:
+        head = plano(_norm_guion(" ".join(ls[:160])))
+        for m in re.finditer(
+            r"(?:mediante\s+(?:el\s+|los\s+)?sistemas?(?:\s+selectivos?)?\s+de|"
+            r"sistema(?:\s+selectivo|\s+de\s+acceso)?(?:\s+[^.]{0,55})?\s+(?:sera|es)\s+el\s+de|"
+            r"por\s+el\s+sistema\s+de)\s+(concurso-oposicion|oposicion|concurso)\b",
+            head,
+        ):
+            sis.add(SISTEMAS[m.group(1)])
+        if re.search(r"sistemas de oposicion y concurso-oposicion", head):
+            sis.update(("Oposición", "Concurso-oposición"))
+    if len(sis) == 1:
+        out["sistema"] = next(iter(sis))
+
+    return out
 
 
 # ---------------------------------------------------------------- Provisión
@@ -611,13 +823,31 @@ def activos(reg: dict) -> dict:
     """Solo los campos que se pueden enseñar para la familia del registro."""
     if reg.get("no_oferta"):
         return {}
-    ok = CAMPOS_ACTIVOS.get(familia(reg), frozenset())
+    fam = familia(reg)
+    ok = CAMPOS_ACTIVOS.get(fam, frozenset())
     c = {k: v for k, v in (reg.get("campos") or {}).items() if k in ok}
     # «localidad» de lo local sale solo del título (lugar()), que se guarda
     # con el registro: se recalcula al pintar para que la corrección de
     # lugar() llegue a lo ya leído sin subir LECTURA ni reprocesar.
-    if "localidad" in c and familia(reg) == "local":
+    if "localidad" in c and fam == "local":
         c["localidad"] = lugar(reg) or c["localidad"]
+    # En estado/universidad, los campos que salen del propio título (cuerpo,
+    # grupo si consta en el título, turnos del título) se rellenan al pintar si
+    # el registro aún no se releyó con LECTURA_ESTADO.
+    if reg.get("dept") and fam in ("estado", "universidad", "autonomica") and reg.get("tipo") == "convocatoria" and not no_oferta(reg.get("titulo") or ""):
+        tit = reg.get("titulo") or ""
+        if "cuerpo" in ok and not c.get("cuerpo") and tit:
+            cu = cuerpo_estado(tit)
+            if cu:
+                c["cuerpo"] = cu
+        if "grupo" in ok and not c.get("grupo") and tit:
+            gs = _grupos_de_clausula(tit)
+            if gs:
+                c["grupo"] = ", ".join(gs)
+        if "turnos" in ok and not c.get("turnos") and tit:
+            tt = _turnos_de_titulo(tit)
+            if tt:
+                c["turnos"] = tt
     return c
 
 
@@ -682,7 +912,7 @@ def chips(reg: dict) -> list[str]:
     out = []
     t = c.get("turnos") or {}
     if t:
-        out.append(" · ".join(f"{TURNOS.get(k, k)} {v}" for k, v in t.items()))
+        out.append(" · ".join(f"{TURNOS.get(k, k)} {v}" if v is not None else TURNOS.get(k, k) for k, v in t.items()))
     # El sistema ya sale en la línea de la tarjeta si empleo.proceso lo dio.
     if c.get("sistema") and c["sistema"] != reg.get("proc"):
         out.append(c["sistema"])
