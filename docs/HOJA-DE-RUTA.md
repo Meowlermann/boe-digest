@@ -287,7 +287,7 @@ Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
   enlaces desde `/empleo/` y desde las fichas con grupo verificado, y alta en
   `sitemap-empleo.xml`. Pendiente: revisar en enero de 2027 las tablas de 2027
   (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
-- **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** pendiente.
+- **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** hubs `/empleo/grupo-a1.html`, `grupo-a2.html`, `grupo-c1.html`, `grupo-c2.html` y ámbitos `ambito-justicia.html`, `ambito-hacienda.html`, `ambito-sanidad.html`, `ambito-seguridad-defensa.html` y `ambito-universidades.html`, con resumen salarial de `empleo_sueldos.py`, convocatorias recientes enlazadas a sus fichas y accesos desde `/empleo/`. Usa el módulo `empleo_sueldos.py` de PR-E3 (#135, ya fusionada).
 
 ## Aparcado
 

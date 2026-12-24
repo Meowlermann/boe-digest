@@ -42,7 +42,7 @@ class TestSelectores(unittest.TestCase):
                       if l.startswith("CUERPO="))
             enl |= set(re.findall(r'href="([^"]+\.html)"', cu))
         # PR-E2: las fichas BOE-A-*.html se enlazan desde las listas, no desde estos índices.
-        paginas = {p.name for p in self.carpeta.glob("*.html") if not p.name.startswith("BOE-A-")} - {"index.html", "provincias.html", "organismos.html",
+        paginas = {p.name for p in self.carpeta.glob("*.html") if not p.name.startswith(("BOE-A-", "grupo-", "ambito-"))} - {"index.html", "provincias.html", "organismos.html",
                    "sueldos-funcionarios.html"}  # PR-E3: guía estática, enlazada desde /empleo/
         self.assertEqual(enl, paginas)
 

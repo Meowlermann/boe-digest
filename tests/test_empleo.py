@@ -202,9 +202,15 @@ class TestPaginas(unittest.TestCase):
         h, _ = h_prueba(self.carpeta)
         # El pie enlaza a /empleo/: el índice existe aunque el estado esté vacío.
         salidas = em.generar_paginas(h, {"version": 1, "registros": {}, "dias": {}})
-        # PR-E3: la guía de sueldos es estática y existe aunque el estado esté vacío.
-        self.assertEqual([s["url"] for s in salidas], ["https://terceracamara.es/empleo/",
-                                                  "https://terceracamara.es/empleo/sueldos-funcionarios.html"])
+        # PR-E3: la guía de sueldos es estática. PR-E4: los hubs por grupo y ámbito son
+        # evergreen. Existen aunque el estado esté vacío.
+        hubs = [f"https://terceracamara.es/empleo/{em.empleo_grupos.archivo_grupo(g)}"
+                for g in em.empleo_grupos.GRUPOS_SIEMPRE]
+        hubs += [f"https://terceracamara.es/empleo/{em.empleo_grupos.archivo_ambito(a['slug'])}"
+                 for a in em.empleo_grupos.AMBITOS]
+        self.assertEqual(sorted(s["url"] for s in salidas),
+                         sorted(["https://terceracamara.es/empleo/",
+                                 "https://terceracamara.es/empleo/sueldos-funcionarios.html"] + hubs))
         self.assertIn("Aún no hay disposiciones", (self.carpeta / "index.html").read_text(encoding="utf-8"))
 
 
