@@ -198,6 +198,18 @@ def ambitos_de(reg: dict) -> list[str]:
 # Anuncios que no abren una convocatoria nueva: fecha de examen, normas de
 # concursos posteriores.
 RE_NO_ABIERTA = re.compile(r"\banuncia la fecha|\bestablecen las normas", re.I)
+# Provisión de puestos entre personal que ya es funcionario o militar, no oposiciones
+# abiertas: «vacante en los órganos judiciales de la jurisdicción militar» (solo pueden
+# pedirla auditores militares en servicio activo) y cualquier plaza de «nombramiento
+# discrecional». Regla por texto, sin identificadores del BOE.
+RE_PROVISION_INTERNA = re.compile(
+    r"\bvacantes?\b[^.]{0,80}\bjurisdiccion militar\b|\bnombramiento discrecional\b")
+
+
+def es_provision_interna(r: dict) -> bool:
+    """True si la disposición cubre un puesto entre personal en activo (no es acceso abierto)."""
+    texto = " ".join(empleo_campos.plano(r.get(k) or "") for k in ("titulo", "epi"))
+    return bool(RE_PROVISION_INTERNA.search(texto))
 
 
 def base(regs: list[dict], tiene_ficha, es_convocatoria) -> list[dict]:
@@ -209,7 +221,8 @@ def base(regs: list[dict], tiene_ficha, es_convocatoria) -> list[dict]:
            and tiene_ficha(r)
            and not empleo_campos.fuera_de_abiertos(r)
            and es_convocatoria(r)
-           and not RE_NO_ABIERTA.search(empleo_campos.plano(r.get("titulo") or ""))]
+           and not RE_NO_ABIERTA.search(empleo_campos.plano(r.get("titulo") or ""))
+           and not es_provision_interna(r)]
     return sorted(out, key=lambda r: (r["fecha"], r.get("id", "")), reverse=True)
 
 
@@ -283,7 +296,11 @@ def resumen_salarial_ambito(grupos: list[str], esc, sueldos_existe: bool = True)
 def _lista(filas: list[dict], fila_lista, vacio: str) -> str:
     if not filas:
         return f'<p>{vacio}</p>'
-    return ('<div class="tr-ix-em-filas"><ul class="ix-lista">'
+    aviso = ""
+    if len(filas) > MAX_FILAS:
+        aviso = (f'<p class="aside-note em-hub-tope">Mostrando las {MAX_FILAS} más recientes '
+                 f'de {len(filas)}.</p>')
+    return aviso + ('<div class="tr-ix-em-filas"><ul class="ix-lista">'
             + "".join(fila_lista(r, True) for r in filas[:MAX_FILAS]) + '</ul></div>')
 
 
@@ -347,7 +364,9 @@ def generar(h: dict, regs: list[dict], fila_lista, tiene_ficha, es_convocatoria,
             "META_DESC": attr(desc),
             "CANONICAL": url,
             "JSONLD": jsonld,
-            "EDITION_DATE": esc(f"Datos al {fecha_es(lastmod)}"),
+            # Cabecera: la fecha de actualización del catálogo, la misma que en /empleo/ (no la
+            # de la última convocatoria de este grupo o ámbito).
+            "EDITION_DATE": esc(f"Datos al {fecha_es(ref)}"),
             "MIGA": miga,
             "KICKER": "Empleo público · Oposiciones del BOE",
             "HEADLINE": esc(h1),

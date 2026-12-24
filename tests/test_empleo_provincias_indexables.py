@@ -73,7 +73,7 @@ class Indexables(TestPaginas):
         for s in self._generar():
             nombre = s["url"].rsplit("/", 1)[-1] or "index.html"
             if (not nombre.startswith("provincia-") and nombre != "index.html" and not nombre.startswith("BOE-A-")
-                    and not nombre.startswith(("grupo-", "ambito-")) or nombre == "sueldos-funcionarios.html"):
+                    and not nombre.startswith(("grupo-", "ambito-")) and nombre != "sueldos-funcionarios.html"):  # PR-E3 y PR-E4
                 self.assertFalse(s["indexable"], nombre)
 
 

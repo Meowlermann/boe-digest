@@ -265,5 +265,108 @@ class Paginas(unittest.TestCase):
             self.assertNotRegex(re.sub(r"(?i)bolet[ií]n(?:es)?\s+oficial(?:es)?", "", cuerpo), r"(?i)bolet[ií]n", n.name)
 
 
+class AjustesInforme73(unittest.TestCase):
+    """Ajustes del informe 73: cabecera «Datos al», provisión interna militar y tope de 60."""
+
+    MILITARES = {
+        "BOE-A-2026-26384": "Resolución 431/38481/2026, de 1 de diciembre, de la Dirección General de Personal, "
+                            "por la que se convoca vacante en los órganos judiciales de la jurisdicción militar.",
+        "BOE-A-2026-24529": "Resolución 430/38457/2026, de 13 de noviembre, de la Dirección General de Personal, "
+                            "por la que se convoca vacante en los órganos judiciales de la jurisdicción militar.",
+        "BOE-A-2026-22645": "Resolución 430/38439/2026, de 21 de octubre, de la Dirección General de Personal, "
+                            "por la que se convoca vacante en los órganos judiciales de la jurisdicción militar.",
+        "BOE-A-2026-22644": "Resolución 430/38438/2026, de 21 de octubre, de la Dirección General de Personal, "
+                            "por la que se convoca vacante en los órganos judiciales de la jurisdicción militar.",
+    }
+    RESERVISTA = ("Resolución 452/38402/2026, de 25 de septiembre, de la Subsecretaría, por la que se convoca proceso "
+                  "de selección para el ingreso en los centros docentes militares de formación para la adquisición de "
+                  "la condición de reservista voluntario de las Fuerzas Armadas.")
+
+    def test_vacantes_discrecionales_militares_fuera(self):
+        for ident, tit in self.MILITARES.items():
+            r = reg(ident, "MINISTERIO DE DEFENSA", tit, epi="Jurisdicción militar")
+            self.assertTrue(eg.es_provision_interna(r), ident)
+        # La regla es por texto, sin identificadores: otro identificador con el mismo texto también sale.
+        self.assertTrue(eg.es_provision_interna(reg("BOE-A-2099-1", "MINISTERIO DE DEFENSA",
+                                                    "Resolución por la que se convocan vacantes de la jurisdicción militar.")))
+        self.assertTrue(eg.es_provision_interna(reg("BOE-A-2099-2", "MINISTERIO DE DEFENSA",
+                                                    "Orden por la que se convoca una plaza de nombramiento discrecional.")))
+
+    def test_convocatorias_abiertas_de_defensa_se_mantienen(self):
+        abiertas = [
+            reg("BOE-A-2026-20614", "MINISTERIO DE DEFENSA", self.RESERVISTA, epi="Reservistas voluntarios"),
+            reg("BOE-A-2099-3", "MINISTERIO DE DEFENSA",
+                "Resolución por la que se convoca proceso selectivo para ingreso en el Cuerpo de Oficiales de Arsenales de la Armada."),
+            reg("BOE-A-2099-4", "MINISTERIO DEL INTERIOR",
+                "Resolución por la que se convoca proceso selectivo de ingreso en la Escala Básica del Cuerpo Nacional de Policía."),
+        ]
+        for r in abiertas:
+            self.assertFalse(eg.es_provision_interna(r), r["id"])
+        regs = abiertas + [reg(i, "MINISTERIO DE DEFENSA", t, epi="Jurisdicción militar")
+                           for i, t in self.MILITARES.items()]
+        ids = [r["id"] for r in eg.base(regs, lambda r: True, lambda r: True)]
+        self.assertEqual(sorted(ids), ["BOE-A-2026-20614", "BOE-A-2099-3", "BOE-A-2099-4"])
+        _, por_ambito, _ = eg.reparto(eg.base(regs, lambda r: True, lambda r: True))
+        seg = [r["id"] for r in por_ambito["seguridad-defensa"]]
+        self.assertIn("BOE-A-2026-20614", seg)
+        for ident in self.MILITARES:
+            self.assertNotIn(ident, seg)
+
+
+class AjustesInforme73Paginas(unittest.TestCase):
+    def setUp(self):
+        from test_empleo import h_prueba
+        self.tmp = tempfile.TemporaryDirectory()
+        self.carpeta = pathlib.Path(self.tmp.name) / "empleo"
+        self.h, _ = h_prueba(self.carpeta)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def leer(self, nombre):
+        return (self.carpeta / nombre).read_text(encoding="utf-8")
+
+    def test_cabecera_datos_al_es_la_del_catalogo(self):
+        regs = [
+            reg("BOE-A-2026-50001", "CONSEJO GENERAL DEL PODER JUDICIAL",
+                "Acuerdo de 1 de noviembre de 2026, por el que se convoca concurso para la provisión de cargos judiciales.",
+                fecha="2026-11-18"),
+            reg("BOE-A-2026-50002", "MINISTERIO DE HACIENDA",
+                "Resolución por la que se publica la relación de aspirantes aprobados.", fecha="2026-12-24"),
+        ]
+        em.generar_paginas(self.h, estado(regs))
+        cab = re.search(r"Datos al [^<]+", self.leer("index.html")).group(0)
+        self.assertIn("2026-12-24", cab)  # la plantilla de prueba no formatea la fecha
+        for n in list(self.carpeta.glob("grupo-*.html")) + list(self.carpeta.glob("ambito-*.html")):
+            self.assertIn(cab, n.read_text(encoding="utf-8"), n.name)
+        self.assertNotIn("2026-11-18", re.search(r"Datos al [^<]+", self.leer("ambito-justicia.html")).group(0))
+
+    def test_seguridad_defensa_sin_vacantes_militares(self):
+        regs = [reg(i, "MINISTERIO DE DEFENSA", t, epi="Jurisdicción militar")
+                for i, t in AjustesInforme73.MILITARES.items()]
+        regs.append(reg("BOE-A-2026-20614", "MINISTERIO DE DEFENSA", AjustesInforme73.RESERVISTA,
+                        epi="Reservistas voluntarios"))
+        em.generar_paginas(self.h, estado(regs))
+        html = self.leer("ambito-seguridad-defensa.html")
+        self.assertIn("BOE-A-2026-20614", html)
+        for ident in AjustesInforme73.MILITARES:
+            self.assertNotIn(ident, html)
+
+    def test_aviso_de_las_mas_recientes_cuando_hay_mas_del_tope(self):
+        total = eg.MAX_FILAS + 7
+        regs = [reg(f"BOE-A-2026-{60000 + i}", "UNIVERSIDADES",
+                    "Resolución de la Universidad de Prueba, por la que se convoca concurso de acceso a plazas de "
+                    "cuerpos docentes universitarios.", fecha=f"2026-12-{1 + i % 20:02d}")
+                for i in range(total)]
+        em.generar_paginas(self.h, estado(regs))
+        html = self.leer("ambito-universidades.html")
+        self.assertIn(f"Mostrando las {eg.MAX_FILAS} más recientes de {total}.", html)
+        self.assertEqual(html.count('class="em-f"') if 'class="em-f"' in html else html.count("Ver ficha"), eg.MAX_FILAS)
+        # Con el tope o menos no hay aviso.
+        em.generar_paginas(self.h, estado(regs[:eg.MAX_FILAS]))
+        self.assertNotIn("Mostrando las", self.leer("ambito-universidades.html"))
+
+
+
 if __name__ == "__main__":
     unittest.main()
