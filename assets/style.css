@@ -2168,6 +2168,51 @@ body:has(.e404-buscar) .miga a:focus-visible{outline:2px solid currentColor;outl
 .tr-ix-em .em-prov-todas a{color:var(--red-ink);font:700 15px/1.4 "Work Sans",system-ui,sans-serif;text-decoration:none}
 @media (max-width:979px){ .tr-ix-em > .tr-ix-lado{order:1} }
 
+/* PR-E3: guía oficial de sueldos de funcionarios (/empleo/sueldos-funcionarios.html).
+   Tablas ligeras de 4 columnas que caben a 360 px, sin tarjetas ni subrayados. */
+body:has(.em-sueldos) a,body:has(.em-sueldos) a:link,body:has(.em-sueldos) a:visited,
+body:has(.em-sueldos) a:hover,body:has(.em-sueldos) a:focus,body:has(.em-sueldos) a:active{
+  text-decoration:none;border-bottom:0}
+body:has(.em-sueldos) .cuerpo a,body:has(.em-sueldos) .fuente a{color:var(--red-ink,var(--red));font-weight:600}
+body:has(.em-sueldos) .cuerpo a:hover{color:var(--red)}
+body:has(.em-sueldos) a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+.em-sueldos{max-width:100%}
+.em-sueldos h2{margin:1.6rem 0 .6rem}
+.em-sueldos-vigencia{margin:0 0 .6rem}
+.em-sueldos-indice a{display:inline-block;padding:4px 2px}
+.em-sueldos-tabla{max-width:100%;margin:.6rem 0 1rem}
+table.em-sueldos-t{width:100%;border-collapse:collapse;table-layout:fixed;
+  font:500 14px/1.35 "Work Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+table.em-sueldos-t caption{text-align:left;font:600 13px/1.4 "Work Sans",system-ui,sans-serif;
+  color:var(--ink-soft);margin:0 0 6px;caption-side:top}
+table.em-sueldos-t th,table.em-sueldos-t td{padding:7px 6px;border-bottom:1px solid var(--border);
+  text-align:right;vertical-align:top;overflow-wrap:anywhere;hyphens:manual}
+table.em-sueldos-t th:first-child{text-align:left;width:15%}
+table.em-sueldos-t thead th{font:600 11.5px/1.25 "Work Sans",system-ui,sans-serif;color:var(--ink-soft);
+  border-bottom:2px solid var(--ink)}
+table.em-sueldos-t tbody th{font-weight:700}
+table.em-sueldos-t a{font-weight:700}
+.em-sueldos-aviso{border-left:3px solid var(--red);padding-left:10px;margin:1.2rem 0}
+.em-sueldos-grupo{margin:1.1rem 0 0;padding:0 0 .4rem;border-bottom:1px solid var(--border)}
+.em-sueldos-grupo h3{margin:.6rem 0 .3rem;scroll-margin-top:12px}
+.em-sueldos-grupo p{margin:.2rem 0 .5rem}
+.em-sueldos-dl{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;margin:.3rem 0 .6rem;
+  font:400 14.5px/1.45 "Work Sans",system-ui,sans-serif}
+.em-sueldos-dl dt{font-weight:700;color:var(--ink-soft)}
+.em-sueldos-dl dd{margin:0}
+.em-sueldos-fuentes{padding-left:1.1rem;margin:.4rem 0}
+.em-sueldos-fuentes li{margin:.25rem 0;overflow-wrap:anywhere}
+@media (max-width:480px){
+  table.em-sueldos-t{font-size:12.5px}
+  table.em-sueldos-t th,table.em-sueldos-t td{padding:6px 3px}
+  table.em-sueldos-t thead th{font-size:10.5px}
+  .em-sueldos-dl{grid-template-columns:minmax(0,1fr);gap:1px 0}
+  .em-sueldos-dl dd{margin:0 0 5px}
+}
+.em-ficha-sueldo,.em-ficha-sueldo a,.em-ficha-sueldo a:hover{text-decoration:none;border-bottom:0}
+.em-ficha-sueldo a{color:var(--red-ink,var(--red));font-weight:600}
+.tr-ix-em .em-sueldos-acceso a{color:var(--red-ink);font-weight:700}
+
 /* PR-E4: hubs por grupo y ámbito, y sus accesos desde /empleo/. Listas ligeras, sin tarjetas ni subrayados. */
 .em-hub-accesos a, .em-hub-otros a, .em-hub-sueldo a{ text-decoration:none; }
 .em-hub-accesos a{ color:var(--red-ink); font-weight:600; }

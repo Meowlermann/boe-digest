@@ -35,7 +35,7 @@ class Indexables(TestPaginas):
             html = (self.carpeta / nombre).read_text(encoding="utf-8")
             if s["indexable"]:
                 self.assertTrue(nombre.startswith("provincia-") or nombre == "index.html" or nombre.startswith("BOE-A-")
-                        or nombre.startswith(("grupo-", "ambito-")), nombre)
+                        or nombre.startswith(("grupo-", "ambito-")) or nombre == "sueldos-funcionarios.html", nombre)
                 self.assertIn('content="index, follow"', html)
                 self.assertNotIn("noindex", html)
             else:
@@ -73,7 +73,7 @@ class Indexables(TestPaginas):
         for s in self._generar():
             nombre = s["url"].rsplit("/", 1)[-1] or "index.html"
             if (not nombre.startswith("provincia-") and nombre != "index.html" and not nombre.startswith("BOE-A-")
-                    and not nombre.startswith(("grupo-", "ambito-"))):
+                    and not nombre.startswith(("grupo-", "ambito-")) or nombre == "sueldos-funcionarios.html"):
                 self.assertFalse(s["indexable"], nombre)
 
 

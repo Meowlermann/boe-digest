@@ -33,6 +33,7 @@ import re
 import unicodedata
 
 import empleo_campos
+import empleo_sueldos
 import empleo_grupos
 
 ROOT = pathlib.Path(__file__).parent
@@ -1458,7 +1459,9 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                    + (f' ({esc(", ".join(otras))}…)' if otras else "")
                    + f'? Ver las {len(por_prov)} provincias →</a></p><p class="tr-ix-em-prov">'
                    f'<a href="{ENLACE_ORGANISMOS}">Por organismo convocante →</a> · '
-                   f'<a href="{RSS_EMPLEO}">Canal RSS →</a></p></section>')
+                   f'<a href="{RSS_EMPLEO}">Canal RSS →</a></p>'
+                   f'<p class="tr-ix-em-prov em-sueldos-acceso"><a href="{empleo_sueldos.RUTA[len("/empleo/"):]}">'
+                   'Sueldos de funcionarios por grupo (A1–C2): cifras oficiales →</a></p></section>')
     lista_ultimas = ("" if not ultimas else
                      '<section class="em-sec" id="p-convocatoria"><h2 id="t-convocatoria">'
                      f'{esc(ETIQUETA_PROVINCIA["convocatoria"])}: las últimas</h2>'
@@ -1593,7 +1596,16 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         dl = [f"<dt>Organismo</dt><dd>{esc(org)}</dd>"]
         if grupo:
             etq_g = "Grupo" if grupo == "B" else "Subgrupo"
-            dl.append(f"<dt>{etq_g}</dt><dd>{esc(grupo)}</dd>")
+            # PR-E3: con grupo/subgrupo verificado, enlace a la guía oficial de
+            # sueldos, al ancla de ese grupo (si hay varios, uno por grupo).
+            gs = empleo_sueldos.grupos_de_ficha(grupo)
+            enl_g = ""
+            if gs:
+                enl_g = (' <span class="em-ficha-sueldo">('
+                         + " · ".join(f'<a href="{attr(empleo_sueldos.url_sueldos_grupo(g)[len("/empleo/"):])}">'
+                                      f'Sueldo oficial {esc(g)} →</a>' for g in gs)
+                         + ')</span>')
+            dl.append(f"<dt>{etq_g}</dt><dd>{esc(grupo)}{enl_g}</dd>")
         if plazas:
             dl.append(f"<dt>Plazas</dt><dd>{plazas}</dd>")
         if sistema:
@@ -1670,9 +1682,115 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         })
         salidas.append({"url": url_f, "lastmod": r["fecha"], "indexable": True})
 
+    salidas.append(pagina_sueldos(h, carpeta, site, esc, attr))
+
     generar_paginas.resumen = {"departamentos": len(por_dept), "provincias": len(por_prov),
                                "disposiciones": len(regs), "fichas": n_fichas, "hubs": rec_hubs}
     return salidas
 
 
 generar_paginas.resumen = {}
+
+
+def pagina_sueldos(h: dict, carpeta: pathlib.Path, site: str, esc, attr) -> dict:
+    """PR-E3: /empleo/sueldos-funcionarios.html, guía evergreen con las
+    retribuciones oficiales del personal funcionario por grupo/subgrupo
+    (empleo_sueldos). Datos estáticos: no depende del BOE del día ni calcula
+    ninguna fecha."""
+    es = empleo_sueldos
+    nombre = es.RUTA.rsplit("/", 1)[1]
+    url = f"{site}empleo/{nombre}"
+    titulo = "Sueldos de funcionarios por grupo (A1–C2): cifras oficiales"
+    h1 = "Sueldos de funcionarios por grupo (A1–C2)"
+    desc = ("Sueldo base, pagas extra, trienios y complemento de destino de los funcionarios "
+            "de los grupos A1, A2, B, C1 y C2 y de las agrupaciones profesionales, con las "
+            "tablas oficiales de Hacienda de 2026.")
+    f = es.FUENTE
+    indice = " · ".join(
+        f'<a href="#{es.ancla_grupo(c)}">{esc(es.GRUPOS[c]["nombre"])}</a>' for c in es.ORDEN)
+    cuerpo = (
+        '<div class="em-sueldos">'
+        f'<p class="em-sueldos-vigencia"><b>{esc(f["vigencia"])}.</b> Son importes brutos del '
+        'personal funcionario, antes de impuestos y cotizaciones.</p>'
+        f'<p class="aside-note em-sueldos-indice">Ir a: {indice}</p>'
+        '<section aria-labelledby="em-s-basicas"><h2 id="em-s-basicas">Sueldo base, pagas extra y trienios</h2>'
+        '<p>El sueldo base depende solo del grupo. Se cobra en 12 pagas mensuales y 2 pagas extra '
+        '(junio y diciembre); la <b>base anual</b> suma las 14. La <b>paga extra</b> es el sueldo base '
+        'que se cobra en cada una de esas dos pagas. El <b>trienio</b> es lo que se añade por cada '
+        'tres años de servicio.</p>'
+        + es.tabla_basicas_html(esc) +
+        '</section>'
+        '<section aria-labelledby="em-s-destino"><h2 id="em-s-destino">Complemento de destino</h2>'
+        '<p>Cada puesto tiene un nivel, del 1 al 30, y cada nivel, un complemento de destino. '
+        'La ley marca qué niveles puede tener un puesto según el grupo. Los <b>niveles</b> de la tabla '
+        'son los de la Administración del Estado (para las agrupaciones profesionales, los del '
+        'antiguo grupo E). El <b>total sin específico</b> suma el sueldo base anual y el complemento '
+        'de destino anual, sin trienios.</p>'
+        + es.tabla_destino_html(esc) +
+        '</section>'
+        f'<p class="aside-note em-sueldos-aviso"><b>Qué no incluyen estas cifras.</b> {esc(es.AVISO)}</p>'
+        '<section aria-labelledby="em-s-grupos"><h2 id="em-s-grupos">Detalle por grupo</h2>'
+        + "".join(es.bloque_grupo_html(c, esc) for c in es.ORDEN) +
+        '</section>'
+        '<section aria-labelledby="em-s-2027"><h2 id="em-s-2027">Y en 2027</h2>'
+        f'<p>El <a href="{attr(f["norma_2027_url"])}" target="_blank" rel="noopener">{esc(f["norma_2027"])}</a> '
+        'aprueba una subida del 4,5 % respecto a los importes vigentes a 31 de diciembre de 2026, '
+        'con efectos desde el 1 de enero de 2027. Además, el Real Decreto-ley 14/2025 prevé un '
+        '0,5 % adicional de 2026, condicionado al IPC de ese año, que se aprobaría, en su caso, '
+        'en 2027. Esta página recoge las tablas oficiales de 2026.</p>'
+        '</section>'
+        '<section aria-labelledby="em-s-fuentes"><h2 id="em-s-fuentes">Fuentes oficiales</h2>'
+        '<ul class="em-sueldos-fuentes">'
+        f'<li><a href="{attr(f["tabla_url"])}" target="_blank" rel="noopener">{esc(f["tabla"])}</a> '
+        '(Dirección General de Costes de Personal, Ministerio de Hacienda).</li>'
+        f'<li><a href="{attr(f["cuantias_url"])}" target="_blank" rel="noopener">{esc(f["cuantias"])}</a> '
+        '(Ministerio de Hacienda).</li>'
+        f'<li><a href="{attr(f["pagina_hacienda"])}" target="_blank" rel="noopener">Retribuciones del '
+        'personal funcionario</a>, página de la Dirección General de Costes de Personal.</li>'
+        f'<li><a href="{attr(f["norma_url"])}" target="_blank" rel="noopener">{esc(f["norma"])}</a> '
+        f'({esc(f["norma_id"])}), en el BOE.</li>'
+        f'<li>Niveles por grupo: <a href="{attr(f["niveles_url"])}" target="_blank" rel="noopener">'
+        f'{esc(f["niveles"])}</a>; agrupaciones profesionales: '
+        f'<a href="{attr(f["niveles_ap_url"])}" target="_blank" rel="noopener">{esc(f["niveles_ap"])}</a>. '
+        'Grupos y titulación: <a href="' + attr(f["ebep_url"]) + '" target="_blank" rel="noopener">'
+        'Estatuto Básico del Empleado Público, artículo 76</a>.</li>'
+        '</ul>'
+        '<p class="aside-note">Las comunidades autónomas y las entidades locales pueden tener '
+        'sus propios niveles y complementos. Las cifras oficiales con valor son las de la norma '
+        'y las tablas publicadas.</p>'
+        '</section>'
+        '<p class="em-ficha-nav">Ver más en: <a href="./">Empleo público</a> · '
+        f'<a href="{ENLACE_PROVINCIAS}">Oposiciones por provincia</a></p>'
+        '</div>')
+    miga = ('<a href="../">Portada</a> › <a href="./">Empleo público</a> › '
+            '<span aria-current="page">Sueldos de funcionarios</span>')
+    jsonld = h["jsonld_script"]([
+        {"@type": "WebPage", "url": url, "name": h1, "description": desc, "inLanguage": "es-ES",
+         "isPartOf": {"@type": "WebSite", "name": "La Tercera Cámara", "url": site}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Portada", "item": site},
+            {"@type": "ListItem", "position": 2, "name": "Empleo público", "item": f"{site}empleo/"},
+            {"@type": "ListItem", "position": 3, "name": "Sueldos de funcionarios", "item": url},
+        ]},
+    ])
+    pl = h["plantilla"].replace(f'<meta name="robots" content="{ROBOTS}">',
+                                f'<meta name="robots" content="{ROBOTS_INDEXABLE}">', 1)
+    h["pagina_suelta"](pl, carpeta, nombre, {
+        "TITLE": esc(f"{titulo} | La Tercera Cámara"),
+        "META_DESC": attr(desc),
+        "CANONICAL": url,
+        "JSONLD": jsonld,
+        "EDITION_DATE": esc(f"Retribuciones oficiales de {f['anio']}"),
+        "MIGA": miga,
+        "KICKER": "Empleo público · Sueldos oficiales",
+        "HEADLINE": esc(h1),
+        "STANDFIRST": esc("Cuánto cobra un funcionario según su grupo, con las tablas oficiales de "
+                          "Hacienda: sueldo base, pagas extra, trienios y complemento de destino. "
+                          "El complemento específico y otros complementos dependen de cada puesto."),
+        "FICHA": "",
+        "CUERPO": cuerpo,
+        "FUENTE": ("Fuente: tablas oficiales de retribuciones del personal funcionario de la Dirección "
+                   "General de Costes de Personal (Ministerio de Hacienda) y normas publicadas en el BOE."),
+        "RELACIONADAS": "", "RELACIONADAS_HIDDEN": "hidden",
+    })
+    return {"url": url, "lastmod": f"{f['anio']}-01-01", "indexable": True}

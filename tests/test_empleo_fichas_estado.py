@@ -257,7 +257,9 @@ class TestFichasPropiasYEnlaces(unittest.TestCase):
         self.assertIn('MIGA=<a href="../">Portada</a> › <a href="./">Empleo público</a> › '
                       '<span aria-current="page">Convocatoria</span>', html)
         self.assertIn("<dt>Organismo</dt><dd>Ministerio del Interior</dd>", html)
-        self.assertIn("<dt>Subgrupo</dt><dd>A2</dd>", html)
+        # PR-E3: junto al subgrupo verificado, enlace a la guía oficial de sueldos.
+        self.assertIn('<dt>Subgrupo</dt><dd>A2 <span class="em-ficha-sueldo">'
+                      '(<a href="sueldos-funcionarios.html#grupo-a2">Sueldo oficial A2 →</a>)</span></dd>', html)
         self.assertIn("Convocatoria del Ministerio del Interior", html)
         self.assertIn("KICKER=Empleo público · Convocatoria estatal", html)
         self.assertIn("<dt>Plazas</dt><dd>126</dd>", html)
