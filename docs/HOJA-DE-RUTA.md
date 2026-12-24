@@ -31,6 +31,22 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **#134 «Empleo: fichas propias para convocatorias estatales (AGE)»** (PR-E2,
+  Tanda 1 de Empleo Público): fichas propias indexables
+  `/empleo/BOE-A-YYYY-NNNNN.html` para convocatorias estatales, autonómicas y
+  universitarias, enlazadas desde el hub ligero `/empleo/`, provincias,
+  organismos y RSS, e incluidas en `sitemap-empleo.xml`. Aprobada por el
+  cliente misterioso (informe 70, APTA).
+
+- **#133 «Empleo: hub en lenguaje llano, ligero e indexable»** (PR-E1, Tanda 1 de
+  Empleo Público, aprobada el 22 de diciembre de 2026), fusionada el 24 de
+  diciembre de 2026 (`51fd6c4b`): `/empleo/`
+  en lenguaje llano y por debajo de 75 KB (las 40 últimas oposiciones, primero
+  las estatales, y accesos visibles a las 12 provincias con más convocatorias),
+  tribunales con «Comisión evaluadora» bien clasificados y `sitemap-empleo.xml`
+  propio. Tras publicar: pedir la indexación de `/empleo/` y
+  `/empleo/provincia-madrid.html` en Search Console. Siguiente: PR-E2, fichas
+  propias para convocatorias estatales.
 - **#108 «Empleo: quitar el noindex de /empleo/»** (tanda E1), fusionada
   el 13 de noviembre de 2026. La página general `/empleo/` pasa a
   `index, follow` y entra en el sitemap; las fichas por organismo siguen en

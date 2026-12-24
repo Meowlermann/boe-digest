@@ -936,9 +936,10 @@ def etiqueta_no_oferta(reg: dict) -> str:
 
 
 def fuera_de_abiertos(reg: dict) -> bool:
-    """Una desierta (familia activa) no es una oferta abierta: se saca de los
-    bloques de convocatorias y provisión y pasa a «Otras disposiciones»."""
-    return etiqueta_no_oferta(reg) == ETIQUETA_NO_OFERTA["desierta"]
+    """Una desierta o una anulación (familia activa) no es una oferta abierta:
+    se saca de los bloques de convocatorias y provisión y pasa a «Otros
+    anuncios» (PR-E1: «deja sin efecto», BOE-A-2026-26848 y 26847)."""
+    return etiqueta_no_oferta(reg) in (ETIQUETA_NO_OFERTA["desierta"], ETIQUETA_NO_OFERTA["anulacion"])
 
 
 # ------------------------------------------------- plazo en lenguaje llano

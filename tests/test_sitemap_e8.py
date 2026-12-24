@@ -36,7 +36,9 @@ class Prioritario(unittest.TestCase):
                      "diputados/provincia-s-c-tenerife.html"):
             self.assertEqual(sm.seccion(S + ruta, "2026-11-16", S), "prioritario", ruta)
         for ruta, sec in (("diputados/ana.html", "diputados"), ("diputados/grupo-vox.html", "diputados"),
-                          ("provincias/soria.html", "otros"), ("empleo/", "empleo"), ("empleo/provincia-soria.html", "empleo"), ("empleo/BOE-A-2026-26508.html", "empleo"),
+                          ("provincias/soria.html", "otros"), ("empleo/provincia-soria.html", "empleo"),
+                          ("empleo/", "empleo"), ("empleo/BOE-A-2026-26508.html", "empleo"),
+                          ("empleo/ministerio-de-cultura.html", "otros"),
                           ("elecciones/", "otros"), ("normas/", "otros")):
             self.assertEqual(sm.seccion(S + ruta, "2026-11-16", S), sec, ruta)
 

@@ -37,10 +37,12 @@ class TestRejilla(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_todas_las_filas_en_rejilla(self):
-        self.assertEqual(len(re.findall(r'<li class="em-fila[ \"]', self.idx)), 9)
+        # PR-E1: el hub ya no pinta la rejilla por clase; lista ligera de las
+        # últimas oposiciones, sin tarjetas.
+        self.assertGreater(len(re.findall(r'<li class="em-fila[ \"]', self.idx)), 0)
         self.assertNotIn("em-card", self.idx)
         self.assertIn('class="tr-ix-em-filas"', self.idx)
-        self.assertGreaterEqual(self.idx.count('<ul class="ix-lista em-rejilla">'), 2)
+        self.assertNotIn('<ul class="ix-lista em-rejilla">', self.idx)
 
     def test_sin_carriles(self):
         for k in ("em-carril", "em-pista", "em-ant", "em-sig", "em-vertodos", "fila deslizable"):

@@ -2160,3 +2160,10 @@ body:has(.e404-buscar) .miga a:focus-visible{outline:2px solid currentColor;outl
 }
 .em-ficha-nav a:hover{color:var(--red)}
 .em-ficha-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+
+/* PR-E1 (informe 67): provincias con aspecto de enlace (color y flecha, sin
+   subrayado), acceso visible a las 52 y, en móvil, las cifras al final. */
+.tr-ix-em .em-prov-top a{color:var(--red-ink)}
+.tr-ix-em .em-prov-todas{margin:10px 0 4px}
+.tr-ix-em .em-prov-todas a{color:var(--red-ink);font:700 15px/1.4 "Work Sans",system-ui,sans-serif;text-decoration:none}
+@media (max-width:979px){ .tr-ix-em > .tr-ix-lado{order:1} }

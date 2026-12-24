@@ -139,9 +139,14 @@ class TestPaginas(unittest.TestCase):
         h, _ = h_prueba(self.carpeta)
         salidas = em.generar_paginas(h, self.estado)
         indice = (self.carpeta / "index.html").read_text(encoding="utf-8")
+        # PR-E1: el hub enseña solo las últimas oposiciones; cada disposición
+        # sigue enlazada al BOE desde alguna página de /empleo/.
+        todas = "".join(p.read_text(encoding="utf-8") for p in self.carpeta.glob("*.html"))
         for r in self.todos:
-            esperado = em.url_ficha(r) if em.tiene_ficha(r) else (r.get("url") or em.url_boe(r["id"]))
-            self.assertIn(esperado, indice)
+            if em.tiene_ficha(r):
+                # PR-E2: las convocatorias con ficha propia enlazan a ella desde /empleo/.
+                self.assertIn(em.url_ficha(r), todas)
+            self.assertIn(r.get("url") or em.url_boe(r["id"]), todas)
         urls = {s["url"] for s in salidas}
         self.assertIn("https://terceracamara.es/empleo/", urls)
         self.assertIn("https://terceracamara.es/empleo/ministerio-del-interior.html", urls)
@@ -170,8 +175,13 @@ class TestPaginas(unittest.TestCase):
         cuerpo = next(l for l in (self.carpeta / "index.html").read_text(encoding="utf-8").splitlines()
                       if l.startswith("CUERPO="))
         h2 = re.findall(r'<h2 id="([^"]+)"', cuerpo)
-        self.assertEqual(h2[0], "t-convocatoria")
-        self.assertIn("seguimiento", h2)
+        # PR-E1: /empleo/ abre con las provincias y las últimas oposiciones;
+        # el seguimiento (listas, tribunales, resultados) vive en las fichas.
+        self.assertEqual([x for x in h2 if x in ("provincias", "t-convocatoria")][-1], "t-convocatoria")
+        self.assertNotIn("seguimiento", h2)
+        cuerpo = next(l for p in sorted(self.carpeta.glob("*.html")) if p.name != "index.html"
+                      for l in p.read_text(encoding="utf-8").splitlines()
+                      if l.startswith("CUERPO=") and 'id="seguimiento"' in l)
         pos_seg = cuerpo.index('<h2 id="seguimiento">Seguimiento de procesos</h2>')
         for t in ("admitidos", "tribunal", "resultados"):
             m = re.search(rf'<(h[23]) id="t-{t}"', cuerpo)

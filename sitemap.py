@@ -10,7 +10,8 @@ Search Console no cambia) con un fichero por sección:
   sitemap-votaciones.xml       /votaciones/
   sitemap-tramitacion.xml      /tramitacion/
   sitemap-otros.xml            el resto (/normas/, temas, plazos…)
-  sitemap-prioritario.xml      las páginas clave (tanda E8): portada, /empleo/,
+  sitemap-empleo.xml           /empleo/ y sus fichas de provincia (PR-E1)
+  sitemap-prioritario.xml      las páginas clave (tanda E8): portada,
                                /diputados/, el hub /elecciones/2026/ y sus 52
                                páginas, y las 52 fichas /diputados/provincia-*
   sitemap-noticias.xml         formato Google News (news:news): ediciones y
@@ -52,6 +53,11 @@ SECCIONES = ("ediciones", "empleo", "diputados", "personas", "votaciones", "tram
 RE_PRIORITARIA = re.compile(
     r"^(?:|diputados/|elecciones/2026/|elecciones/2026/[a-z0-9-]+\.html|"
     r"diputados/provincia-[a-z0-9-]+\.html)$")
+
+# PR-E1/PR-E2: /empleo/, sus fichas de provincia y las fichas propias
+# /empleo/BOE-A-*.html (estatales, autonómicas y universitarias) van en su propio
+# sitemap-empleo.xml, para seguir su indexación por separado en GSC.
+RE_EMPLEO = re.compile(r"^empleo/(?:|provincia-[a-z0-9-]+\.html|BOE-A-\d{4}-\d+\.html)$")
 
 # Google News: solo artículos de los dos últimos días, como mucho 1.000 por
 # fichero. https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap
@@ -141,6 +147,12 @@ def estabilizar(entradas: list[dict], hoy: str, leer, estado: dict) -> tuple[lis
 
 def seccion(url: str, lastmod: str, site_url: str) -> str:
     ruta = url[len(site_url):] if url.startswith(site_url) else url
+    if url.startswith(site_url) and RE_EMPLEO.match(ruta):
+        return "empleo"
+    # PR-E1: las páginas de /empleo/ en noindex (organismos…) no van a ningún
+    # sitemap de empleo; si llegaran, se quedan en «otros».
+    if url.startswith(site_url) and ruta.startswith("empleo/"):
+        return "otros"
     if url.startswith(site_url) and RE_PRIORITARIA.match(ruta):
         return "prioritario"
     primero = ruta.split("/", 1)[0] if "/" in ruta else ""
