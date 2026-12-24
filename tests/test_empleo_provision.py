@@ -114,7 +114,8 @@ class TestTarjeta(unittest.TestCase):
     tearDown = TestPaginas.tearDown
 
     def _indice(self, campos):
-        # Las tarjetas (puestos, «Ver todos») siguen en la ficha de organismo.
+        # PR-E6: la ficha de organismo va en filas; un solo puesto da el título,
+        # varios se resumen en «N puestos» (igual que en provincias y hubs).
         r = next(iter(self.estado["registros"].values()))
         r.update({"tipo": "provision", "dept": "MINISTERIO DE HACIENDA", "campos": campos})
         h, _ = h_prueba(self.carpeta)
@@ -129,16 +130,14 @@ class TestTarjeta(unittest.TestCase):
     def test_varios_puestos_tres_y_ver_todos(self):
         with mock.patch.dict(ec.CAMPOS_ACTIVOS, ENCENDIDO):
             idx = self._indice(ec.campos_provision("", VARIOS))
-        self.assertIn("4 puestos", idx)
-        self.assertIn("Jefe/Jefa de Sección · Nivel 26 · Madrid", re.sub(r"<[^>]+>", "", idx))
-        self.assertIn('<span class="em-tag em-tag-nivel">Nivel 26</span>', idx)
-        self.assertIn("Ver todos los puestos (4)", idx)
-        self.assertIn("Analista de Sistemas · Nivel 22\n", re.sub(r"<[^>]+>", "", idx.replace("</li>", "\n")))   # sin localidad dudosa
+        self.assertIn('<span class="em-f-tit">4 puestos</span>', idx)
+        self.assertNotIn("em-card", idx)
+        self.assertNotIn("em-puestos", idx)
 
     def test_un_puesto(self):
         with mock.patch.dict(ec.CAMPOS_ACTIVOS, ENCENDIDO):
             idx = self._indice({"puestos": [{"puesto": "Jefe de Área", "nivel": 29}], "n_puestos": 1})
-        self.assertIn('<p class="em-c-tit">Jefe de Área · nivel 29</p>', idx)
+        self.assertIn('<span class="em-f-tit">Jefe de Área · nivel 29</span>', idx)
         self.assertNotIn("em-tag-loc", idx)
         self.assertNotIn("Ver todos los puestos", idx)
         self.assertNotIn("1 puestos", idx)

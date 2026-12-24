@@ -1,4 +1,5 @@
-"""Tarjeta compacta de las fichas por organismo (E-1, 04-11-2026): tipo, fecha, título llano,
+"""Fichas por organismo. Hasta PR-E6, tarjeta compacta (E-1, 04-11-2026); desde
+PR-E6, filas tipográficas (fila_lista) como el resto de /empleo.: tipo, fecha, título llano,
 organismo, plazo LITERAL o el texto fijo, BOE-A y «Ver en el BOE». Comprueba
 que lleva los mismos datos que la tarjeta anterior (Qué/Quién/Cuándo), sin
 campos nuevos ni inventados, y objetivos táctiles de 44 px. Sin red."""
@@ -37,22 +38,22 @@ class TarjetaCompacta(unittest.TestCase):
         h, _ = h_prueba(self.carpeta)
         h["hoy"] = "2026-10-28"
         em.generar_paginas(h, {"version": 1, "registros": self.regs, "dias": {}})
-        # Las tarjetas compactas siguen en la ficha de organismo; /empleo/ va en filas.
+        # PR-E6: la ficha de organismo va en filas, como /empleo/.
         self.idx = (self.carpeta / "ministerio-x.html").read_text(encoding="utf-8")
-        self.cards = dict((m[1], m[0]) for m in re.findall(
-            r'(<li class="em-card[^>]*>.*?</li>)', self.idx) and
-            [(c, re.search(r"BOE-A-\d{4}-\d+", c).group(0)) for c in
-             re.findall(r'<li class="em-card[^>]*>.*?</li>', self.idx)])
+        self.cards = {re.search(r"BOE-A-\d{4}-\d+", c).group(0): c for c in
+                      re.findall(r'<li class="em-fila[^>]*>.*?</li>', self.idx, re.S)}
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_estructura(self):
+        self.assertNotIn("em-card", self.idx)
+        self.assertIn('class="tr-ix-em-filas tr-ix-em-org"', self.idx)
         self.assertEqual(len(self.cards), 3)
         for i, c in self.cards.items():
-            cta = '>Ver ficha</a></div></li>' if em.tiene_ficha({**self.regs[i], "id": i}) else '>Ver en el BOE</a></div></li>'
-            for k in ('class="em-c-cab"', 'class="em-etq em-etq-', '<time datetime="', 'class="em-c-tit"',
-                      f'<span class="em-c-id">{i}</span>', cta):
+            cta = "Ver ficha →" if em.tiene_ficha({**self.regs[i], "id": i}) else "Ver en el BOE →"
+            for k in ('<a class="em-f-a" href="', '<time datetime="', 'class="em-f-tit"',
+                      f'<span class="em-f-id">{i} · {cta}</span>'):
                 self.assertIn(k, c, (i, k))
             self.assertEqual(c.count("<a "), 1)
 
@@ -65,7 +66,7 @@ class TarjetaCompacta(unittest.TestCase):
         else:
             self.assertIn(em.SIN_PLAZO, c1)
         self.assertIn("No figura en el resumen: consúltalo en el BOE", c2)
-        self.assertNotIn("em-c-plazo", c3)   # listas: no tienen plazo de solicitud (igual que antes)
+        self.assertNotIn("em-f-plazo", c3)   # listas: no tienen plazo de solicitud (igual que antes)
         for c in (c1, c2):
             self.assertNotRegex(c, r"(?i)cierra|fin de plazo|hasta el \d|plazo abierto|finalizad")
 
@@ -77,7 +78,10 @@ class TarjetaCompacta(unittest.TestCase):
             et, _ = em.etiqueta_llana(r)
             txt = re.sub(r"<[^>]+>", "|", c)
             vis = [html.unescape(t).strip() for t in txt.split("|") if t.strip()]
-            permitidos = {et, "Publicada el", i, "Ver en el BOE", "Ver ficha", "Plazo:", em.SIN_PLAZO}
+            proc = r.get("proc") if r["tipo"] == "convocatoria" else None
+            permitidos = {et, "Publicada el", i, f"{i} · Ver en el BOE →", f"{i} · Ver ficha →", "Plazo:", em.SIN_PLAZO}
+            if proc in em.PROC_LISTA:
+                permitidos.add(proc)
             for v in vis:
                 ok = (v in permitidos or v.startswith("(") or "2026" in v or v == em.nombre_organismo(r)
                       or v in html.unescape(c) and (v in em.que_es(r, []) or v in (em.plazo_tarjeta(r) or "")))

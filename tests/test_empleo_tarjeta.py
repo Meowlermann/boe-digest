@@ -60,27 +60,27 @@ class TestTarjetaGenerada(unittest.TestCase):
         return (self.carpeta / nombre).read_text(encoding="utf-8")
 
     def test_tarjetas(self):
-        # Las tarjetas siguen en las fichas por organismo; /empleo/ va en filas.
+        # PR-E6: las fichas por organismo van en filas, como /empleo/.
         self._pagina("2026-10-27")
         org = next(p for p in self.carpeta.glob("*.html")
                    if p.name not in {"index.html", "provincias.html", "organismos.html"}
                    and not p.name.startswith(("provincia-", "BOE-A-", "grupo-", "ambito-"))
                    and p.name != "sueldos-funcionarios.html")  # PR-E3: guía estática, sin tarjetas
         idx = org.read_text(encoding="utf-8")
-        tarjetas = re.findall(r'<li class="em-card[ "][^>]*>(.*?)</li>', idx)
-        self.assertTrue(tarjetas)
-        for t in tarjetas:
-            # Tarjeta compacta (E-1): tipo, fecha, título llano, BOE-A al pie y
-            # un único «Ver en el BOE»; sin PDF ni título plegado.
-            self.assertRegex(t, r'^<div class="em-c-cab"><span class="em-etq em-etq-\w+">')
-            self.assertIn('<p class="em-c-tit">', t)
-            self.assertIn('<span class="em-sep">Publicada el </span><time datetime="', t)
-            self.assertRegex(t, r'<span class="em-c-id">BOE-A-\d{4}-\d+</span>')
-            self.assertEqual(t.count(">Ver en el BOE</a>") + t.count(">Ver ficha</a>"), 1)
+        self.assertNotIn("em-card", idx)
+        self.assertIn('class="tr-ix-em-filas tr-ix-em-org"', idx)
+        filas = re.findall(r'<li class="em-fila[ "][^>]*>(.*?)</li>', idx, re.S)
+        self.assertTrue(filas)
+        for t in filas:
+            # Fila: título llano, fecha, BOE-A al pie y un único «Ver en el BOE»
+            # o «Ver ficha»; sin PDF ni título plegado.
+            self.assertIn('<span class="em-f-tit">', t)
+            self.assertIn('Publicada el <time datetime="', t)
+            self.assertRegex(t, r'<span class="em-f-id">BOE-A-\d{4}-\d+ · Ver (?:en el BOE|ficha) →</span>')
+            self.assertEqual(t.count("Ver en el BOE →") + t.count("Ver ficha →"), 1)
             self.assertEqual(t.count("<a "), 1)
             self.assertNotIn(">PDF</a>", t)
             self.assertNotIn("Título completo", t)
-            self.assertRegex(t, r'aria-label="Ver (?:en el BOE|ficha): [^"]+\(BOE-A-\d{4}-\d+\)"')
         # Las fechas «hace N días» / «último BOE» se comprueban en el índice (tiene todos los días).
         indice = (self.carpeta / "index.html").read_text(encoding="utf-8")
         self.assertIn("(en el último BOE)", indice)

@@ -289,6 +289,17 @@ Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
   (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
 - **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** hubs `/empleo/grupo-a1.html`, `grupo-a2.html`, `grupo-c1.html`, `grupo-c2.html` y ámbitos `ambito-justicia.html`, `ambito-hacienda.html`, `ambito-sanidad.html`, `ambito-seguridad-defensa.html` y `ambito-universidades.html`, con resumen salarial de `empleo_sueldos.py`, convocatorias recientes enlazadas a sus fichas y accesos desde `/empleo/`. Usa el módulo `empleo_sueldos.py` de PR-E3 (#135, ya fusionada).
 
+## Tanda 3 de Empleo Público (diciembre de 2026)
+
+Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
+
+- **PR-E5 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»:** sueldo oficial en las fichas estatales.
+- **PR-E6 «Empleo: organismos sin tarjetas y enlaces desde /normas/»** (rama `empleo/organismos-lista-y-enlaces-normas`, abierta sin fusionar):
+  las 48 fichas `/empleo/<organismo>.html` en lista ligera (`fila_lista()`), sin tarjetas, y un bloque discreto al final del texto
+  de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
+  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Comparte con PR-E5 `empleo.py`, `assets/style.css`, `build.py` y los dos documentos;
+  no hay orden obligatorio de fusión, pero la segunda en fusionarse tendrá que traer `main` con un merge y resolver los documentos.
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box

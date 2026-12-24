@@ -4627,6 +4627,63 @@ def indice_normas(todos: list[dict]) -> list[dict]:
     return salida
 
 
+# PR-E6: bloque discreto hacia /empleo/ en las fichas /normas/ de materia
+# «laboral» (las mismas que salen en /temas/laboral.html, materias_de) o que
+# citan el Estatuto Básico del Empleado Público. Determinista, sin red.
+# Cita del EBEP: la sigla con límites de palabra (EBEP o TREBEP), el nombre
+# «Estatuto Básico del Empleado Público» (con o sin «texto refundido de la
+# Ley del») o «Real Decreto Legislativo 5/2015». «5/2015» solo no vale:
+# hay otras normas 5/2015 (Ley 5/2015, Real Decreto 925/2015…).
+RE_CITA_EBEP = re.compile(
+    r"\b(?:TR)?EBEP\b"
+    r"|estatuto\s+b[aá]sico\s+del\s+empleado\s+p[uú]blico"
+    r"|real\s+decreto\s+legislativo\s+5/2015\b",
+    re.I)
+ENLACE_EMPLEO_NORMA = "/empleo/"
+ENLACE_SUELDOS_NORMA = "/empleo/sueldos-funcionarios.html"
+
+
+def _textos_norma(s: dict) -> list[str]:
+    """Todo el texto guardado de una norma: título oficial, titular,
+    entradilla, cuerpo, claves y el texto de la disposición (materia)."""
+    out = []
+    for k in ("titulo_oficial", "headline", "standfirst", "materia"):
+        v = s.get(k)
+        if isinstance(v, str):
+            out.append(v)
+    for k in ("body", "claves"):
+        v = s.get(k)
+        if isinstance(v, str):
+            out.append(v)
+        elif isinstance(v, list):
+            out.extend(x for x in v if isinstance(x, str))
+    return out
+
+
+def cita_ebep(s: dict) -> bool:
+    return any(RE_CITA_EBEP.search(t) for t in _textos_norma(s))
+
+
+def norma_enlaza_empleo(s: dict) -> bool:
+    """True si la norma está en /temas/laboral.html o cita el EBEP."""
+    if "laboral" in materias_de(titulo_oficial_de(s), s.get("headline", "")):
+        return True
+    return cita_ebep(s)
+
+
+def bloque_empleo_norma(s: dict) -> str:
+    """Párrafo discreto con enlaces a /empleo/ y a la guía de sueldos, o ''.
+
+    Los enlaces son fijos: no dependen de que el fichero exista en el
+    directorio de salida (empleo/ se genera antes que normas/, pero así no
+    importa el orden ni si se regenera solo una parte)."""
+    if not norma_enlaza_empleo(s):
+        return ""
+    return ('<p class="norma-empleo">Empleo público: '
+            f'<a href="{ENLACE_EMPLEO_NORMA}">oposiciones y concursos publicados en el BOE</a> · '
+            f'<a href="{ENLACE_SUELDOS_NORMA}">sueldos oficiales de funcionarios por grupo</a></p>')
+
+
 def renderizar_normas(dias: list[dict]) -> list[dict]:
     """Una página por disposición del BOE.
 
@@ -4674,7 +4731,9 @@ def renderizar_normas(dias: list[dict]) -> list[dict]:
                     "IA_MARCA": (f'<p class="ia-pieza-wrap">{marca_ia_html(s)}</p>' if s.get("redaccion_ia") else ""),
                     "STANDFIRST": esc_html(primera_mayuscula(oficial)),
                     "FICHA": _ficha_filas(s, day) + materias_enlaces(s),
-                    "CUERPO": cuerpo_boe_ssr(s),
+                    # PR-E6: enlace discreto a /empleo/ tras el texto, solo en
+                    # normas de materia laboral o que citan el EBEP.
+                    "CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s),
                     "FUENTE": (f'Texto oficial: <a class="srclink" href="{esc_attr(s.get("url",""))}" '
                                f'target="_blank" rel="noopener">{esc_html(s.get("ref",""))} en el BOE ↗</a>'
                                if s.get("url") else "Fuente: Boletín Oficial del Estado."),
