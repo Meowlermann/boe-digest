@@ -23,25 +23,27 @@ class TestSelectores(unittest.TestCase):
                     if l.startswith("CUERPO="))
 
     def test_antes_del_listado_y_sin_js(self):
+        # PR-E1: accesos a provincias visibles (fuera de <details>) antes del listado.
         c = self._cuerpo()
-        self.assertIn('<nav id="filtros"', c)
-        self.assertLess(c.index('id="filtros"'), c.index('<h2 id="t-'))
-        nav = c[c.index('<nav id="filtros"'):c.index("</nav>")]
-        self.assertEqual(nav.count("<details"), 2)
-        self.assertNotIn("<script", nav)
-        self.assertNotIn("<select", nav)      # sin JS: enlaces, no un <select> que necesite onchange
+        self.assertNotIn('<nav id="filtros"', c)
+        bloque = c[c.index('<section aria-labelledby="provincias">'):]
+        bloque = bloque[:bloque.index("</section>")]
+        self.assertNotIn("<details", bloque)
+        self.assertLess(c.index('id="provincias"'), c.index('<h2 id="t-'))
+        self.assertIn('href="/empleo/provincias.html"', bloque)
+        self.assertIn('href="/empleo/organismos.html"', bloque)
+        self.assertIn('href="/empleo/index.xml"', bloque)
 
     def test_enlazan_a_todas_las_paginas_existentes(self):
-        c = self._cuerpo()
-        nav = c[c.index('<nav id="filtros"'):c.index("</nav>")]
-        enlaces = set(re.findall(r'href="([^"]+\.html)"', nav))
+        self._cuerpo()
+        enl = set()
+        for n in ("provincias.html", "organismos.html"):
+            cu = next(l for l in (self.carpeta / n).read_text(encoding="utf-8").splitlines()
+                      if l.startswith("CUERPO="))
+            enl |= set(re.findall(r'href="([^"]+\.html)"', cu))
         paginas = {p.name for p in self.carpeta.glob("*.html")} - {"index.html", "provincias.html", "organismos.html"}
-        self.assertEqual(enlaces, paginas)
-        prov = {e for e in enlaces if e.startswith("provincia-")}
-        self.assertTrue(prov)
-        self.assertTrue(enlaces - prov)
-        self.assertIn('class="em-sel em-sel-prov"', nav)
-        self.assertIn('class="em-sel em-sel-org"', nav)
+        self.assertEqual(enl, paginas)
+
 
     def test_sin_datos_sin_selectores(self):
         self.assertEqual(em.selectores([], []), "")
@@ -52,7 +54,6 @@ class TestCSS(unittest.TestCase):
         css = (RAIZ / "assets" / "style.css").read_text(encoding="utf-8")
         self.assertIn(".em-filtros", css)
         self.assertRegex(css, r"@media \(min-width:721px\) and \(max-width:1240px\)\{[^}]*\.nav-pilares\{ position:relative; \}")
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -78,15 +78,15 @@ class TestGenerado(unittest.TestCase):
         h, _ = h_prueba(self.carpeta)
         em.generar_paginas(h, self.estado)
         html = self.renderizado()
-        self.assertIn('<dd><a href="#t-convocatoria">4</a></dd>', html)
-        self.assertIn('<h2 id="t-convocatoria">Convocatorias de procesos selectivos (4)</h2>', html)
+        self.assertIn('<dt>Oposiciones y otras convocatorias de plazas</dt><dd>4</dd>', html)
+        self.assertIn('<h2 id="t-convocatoria">Oposiciones y otras convocatorias de plazas: las últimas</h2>', html)
         self.assertEqual(v.problemas_contadores(html), [])
 
     def test_recorte_dice_n_de_m_y_enlaza(self):
         h, _ = h_prueba(self.carpeta)
         with mock.patch.object(em, "MAX_FILAS", 2):
             em.generar_paginas(h, self.estado)
-        html = self.renderizado()
+        html = self.renderizado("ministerio-x.html")
         self.assertIn("(2 de 4)", html)
         self.assertIn('href="/empleo/index.xml"', html)
         self.assertIn('href="/empleo/organismos.html"', html)

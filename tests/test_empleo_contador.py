@@ -25,7 +25,7 @@ class Contador(unittest.TestCase):
 
     def test_nota_cifras_en_fuente(self):
         src = pathlib.Path(em.__file__).read_text(encoding="utf-8")
-        self.assertIn("Cómo leer las cifras", src)
+        self.assertNotIn("Cómo leer las cifras", src)  # PR-E1: bloque retirado
         self.assertIn('data-m="{len(todas)}"', src)
 
 
