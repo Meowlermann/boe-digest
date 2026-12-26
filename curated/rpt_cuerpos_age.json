@@ -1,0 +1,120 @@
+{
+  "vigencia": "01-10-2026",
+  "vigencia_iso": "2026-10-01",
+  "fuente": {
+    "nombre": "Relación de Puestos de Trabajo de la Administración General del Estado (personal funcionario)",
+    "organismo": "Portal de Transparencia / datos.gob.es",
+    "url_pagina": "https://transparencia.gob.es/publicidad-activa/por-materias/organizacion-empleo/relaciones-puestos-trabajo",
+    "url_catalogo": "https://datos.gob.es/es/catalogo/e05251701-relacion-de-puestos-de-trabajo-rpt-del-personal-funcionario-y-del-personal-laboral"
+  },
+  "cuerpos": {
+    "0011-01": {
+      "codigo": "0011-01",
+      "nombre": "Cuerpo Superior de Inspectores de Hacienda del Estado",
+      "subgrupo": "A1",
+      "solo_espana": false,
+      "puestos_total": 3639,
+      "puestos_ambito": 3639,
+      "nivel_min": 26,
+      "puestos_nivel_min": 645,
+      "ce_min": "17092.74",
+      "ce_max": "17450.72"
+    },
+    "0014-01": {
+      "codigo": "0014-01",
+      "nombre": "Cuerpo Técnico de Hacienda",
+      "subgrupo": "A2",
+      "solo_espana": false,
+      "puestos_total": 11531,
+      "puestos_ambito": 11531,
+      "nivel_min": 20,
+      "puestos_nivel_min": 2088,
+      "ce_min": "7340.06",
+      "ce_max": "10202.08"
+    },
+    "0001-01": {
+      "codigo": "0001-01",
+      "nombre": "Carrera Diplomática",
+      "subgrupo": "A1",
+      "solo_espana": true,
+      "puestos_total": 505,
+      "puestos_ambito": 72,
+      "nivel_min": 26,
+      "puestos_nivel_min": 68,
+      "ce_min": "10046.68",
+      "ce_max": "10046.68"
+    },
+    "0902-02": {
+      "codigo": "0902-02",
+      "nombre": "Cuerpo Superior de Técnicos de Instituciones Penitenciarias",
+      "subgrupo": "A1",
+      "solo_espana": false,
+      "puestos_total": 791,
+      "puestos_ambito": 791,
+      "nivel_min": 24,
+      "puestos_nivel_min": 704,
+      "ce_min": "9940.84",
+      "ce_max": "21364.28"
+    },
+    "0913-01": {
+      "codigo": "0913-01",
+      "nombre": "Cuerpo Especial de Instituciones Penitenciarias",
+      "subgrupo": "A2",
+      "solo_espana": false,
+      "puestos_total": 539,
+      "puestos_ambito": 539,
+      "nivel_min": 20,
+      "puestos_nivel_min": 352,
+      "ce_min": "11573.94",
+      "ce_max": "20953.38"
+    },
+    "0921-01": {
+      "codigo": "0921-01",
+      "nombre": "Cuerpo de Ayudantes de Instituciones Penitenciarias",
+      "subgrupo": "C1",
+      "solo_espana": false,
+      "puestos_total": 17361,
+      "puestos_ambito": 17361,
+      "nivel_min": 16,
+      "puestos_nivel_min": 13414,
+      "ce_min": "3971.94",
+      "ce_max": "22348.20"
+    },
+    "0903-01": {
+      "codigo": "0903-01",
+      "nombre": "Cuerpo de Abogados del Estado",
+      "subgrupo": "A1",
+      "solo_espana": false,
+      "puestos_total": 390,
+      "puestos_ambito": 390,
+      "nivel_min": 24,
+      "puestos_nivel_min": 28,
+      "ce_min": "5455.66",
+      "ce_max": "5720.82"
+    },
+    "1502-01": {
+      "codigo": "1502-01",
+      "nombre": "Cuerpo Superior de Inspectores de Trabajo y Seguridad Social",
+      "subgrupo": "A1",
+      "solo_espana": false,
+      "puestos_total": 1274,
+      "puestos_ambito": 1274,
+      "nivel_min": 26,
+      "puestos_nivel_min": 308,
+      "ce_min": "15300.04",
+      "ce_max": "16040.36"
+    },
+    "0012-01": {
+      "codigo": "0012-01",
+      "nombre": "Cuerpo Superior de Interventores y Auditores del Estado",
+      "subgrupo": "A1",
+      "solo_espana": false,
+      "puestos_total": 340,
+      "puestos_ambito": 340,
+      "nivel_min": 26,
+      "puestos_nivel_min": 9,
+      "ce_min": "17092.74",
+      "ce_max": "17092.74"
+    }
+  }
+}

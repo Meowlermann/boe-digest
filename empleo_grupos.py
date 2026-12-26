@@ -91,6 +91,11 @@ CUERPOS_ESTADO = (
     ("C1", r"cuerpo de maestros de arsenales"),
     ("C1", r"escala auxiliar de archivos, bibliotecas y museos"),
     ("C2", r"cuerpo de oficiales de arsenales"),
+    ("A2", r"cuerpo tecnico de hacienda\b"),
+    ("C1", r"cuerpo de ayudantes de instituciones penitenciarias"),
+    ("A1", r"cuerpo de abogados del estado"),
+    ("A1", r"cuerpo superior de inspectores de trabajo y seguridad social"),
+    ("A1", r"cuerpo superior de interventores y auditores del estado"),
 )
 
 # «Subgrupos A2, C1 y C2» (plural) en el título: varios grupos a la vez.
@@ -254,9 +259,10 @@ def resumen_salarial_grupo(c: str, esc, sueldos_existe: bool = True) -> str:
     (PR-E3). Enlace a la guía solo si la guía existe en esta versión."""
     r = empleo_sueldos.resumen_grupo(c)
     nombre = nombre_grupo(c)
-    enlace = (f'<a href="{empleo_sueldos.url_sueldos_grupo(c)[len("/empleo/"):]}">'
+    nota_brutos = "Son importes brutos de las tablas oficiales de Hacienda."
+    enlace = (f'{nota_brutos} <a href="{empleo_sueldos.url_sueldos_grupo(c)[len("/empleo/"):]}">'
               f'Ver el detalle del sueldo del {esc(nombre)} →</a>' if sueldos_existe else
-              'Son importes brutos de las tablas oficiales de Hacienda.')
+              nota_brutos)
     return (
         f'<section class="em-hub-sueldo" aria-labelledby="em-hub-sueldo-t">'
         f'<h2 id="em-hub-sueldo-t">Sueldo oficial del {esc(nombre)} en {r["anio"]}</h2>'
