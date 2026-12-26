@@ -8547,6 +8547,13 @@ def main() -> None:
     ap.add_argument("--reprocesar-hasta", help="última fecha (por defecto, ayer)")
     ap.add_argument("--extractores", default="nombramientos",
                     help="extractores separados por comas: nombramientos,provincias")
+    # Relectura puntual de fichas de empleo con versión de lectura antigua (leido < LECTURA_ESTADO).
+    ap.add_argument("--releer-empleo", action="store_true",
+                    help="relee fichas de state/empleo.json con lectura antigua (leido: 4 -> 5) sin tocar el pase diario")
+    ap.add_argument("--releer-empleo-familia", choices=("estado", "universidad", "todas"), default="estado",
+                    help="qué familia releer con --releer-empleo (por defecto: estado)")
+    ap.add_argument("--releer-empleo-limite", type=int, default=0,
+                    help="máximo de fichas a releer en una ejecución (0 = todas las pendientes en ventana)")
     # Alias de antes, para no romper archivo.yml ni a quien los use a mano.
     ap.add_argument("--nombramientos-desde", help="alias de --reprocesar-desde con nombramientos")
     ap.add_argument("--nombramientos-hasta", help="alias de --reprocesar-hasta")
@@ -8581,6 +8588,17 @@ def main() -> None:
                      if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.stem))
         log(f"repintado: {len(ids)} ediciones")
         renderizar(archivo_ids=ids)
+        return
+
+    if args.releer_empleo:
+        import empleo as em
+        fams = (em.FAMILIAS_FICHA if args.releer_empleo_familia == "todas"
+                else (args.releer_empleo_familia,))
+        DIAG["empleo_relectura"] = em.releer_pendientes(
+            get=get, log=log, familias=fams, limite=args.releer_empleo_limite)
+        DIAG["fin"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        (DEBUG_DIR / "reproceso-last-run.json").write_text(
+            json.dumps(DIAG, ensure_ascii=False, indent=2), encoding="utf-8")
         return
 
     if args.nombramientos_desde and not args.reprocesar_desde:

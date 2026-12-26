@@ -30,11 +30,13 @@ import datetime as dt
 import json
 import pathlib
 import re
+import time
 import unicodedata
 
 import empleo_campos
 import empleo_sueldos
 import empleo_grupos
+import empleo_rpt
 
 ROOT = pathlib.Path(__file__).parent
 ESTADO = ROOT / "state" / "empleo.json"
@@ -520,6 +522,71 @@ def enriquecer(regs: list[dict], get=None, log=print, previo: dict | None = None
                 r["proc"] = pr
         cuenta["con_plazo"] += "plazo" in r
     log(f"empleo: textos {cuenta}")
+    return cuenta
+
+
+def releer_pendientes(get=None, log=print, ruta: pathlib.Path | None = None,
+                      familias: tuple[str, ...] | None = None,
+                      limite: int = 0, pausa: float = 0.5,
+                      hoy: str | None = None) -> dict:
+    """Relee de forma determinista las fichas guardadas en state/empleo.json con
+    lectura antigua (p. ej. leido: 4 -> 5, LECTURA_ESTADO) sin descargar sumarios
+    diarios ni tocar el extractor diario. Solo actúa si se invoca expresamente."""
+    get = get or _get
+    e = cargar(ruta)
+    regs_dict = e.get("registros") or {}
+    if not regs_dict:
+        return {"pendientes": 0, "leidas": 0, "fallos": 0, "restantes": 0}
+    ref = hoy or max((e.get("dias") or {}).keys(), default=max(
+        (r.get("fecha", "") for r in regs_dict.values()), default=""))
+    corte = ((dt.date.fromisoformat(ref) - dt.timedelta(days=VENTANA_PAGINAS)).isoformat()
+             if ref else "")
+    fams = set(familias) if familias is not None else set(FAMILIAS_FICHA)
+
+    por_releer = []
+    for ident, r in sorted(regs_dict.items(), key=lambda kv: (kv[1].get("fecha", ""), kv[0]), reverse=True):
+        if corte and (r.get("fecha") or "") < corte:
+            continue
+        reg = r if "id" in r else {**r, "id": ident}
+        if not es_convocatoria(reg):
+            continue
+        if empleo_campos.familia(reg) not in fams:
+            continue
+        if not al_dia(reg):
+            por_releer.append((ident, reg))
+
+    total_pend = len(por_releer)
+    lote = por_releer[:limite] if limite and limite > 0 else por_releer
+    cuenta = {"pendientes": total_pend, "leidas": 0, "fallos": 0, "restantes": total_pend}
+    if not lote or get is None:
+        return cuenta
+
+    for i, (ident, reg) in enumerate(lote):
+        try:
+            resp = get(url_texto(ident))
+        except Exception as exc:                                  # noqa: BLE001
+            log(f"empleo: relectura detenida en {ident} ({type(exc).__name__})")
+            cuenta["fallos"] += 1
+            break
+        if resp is None:
+            cuenta["fallos"] += 1
+            continue
+        det = detalle(resp.text, reg)
+        regs_dict[ident].update(det)
+        regs_dict[ident]["leido"] = (
+            LECTURA_ESTADO
+            if (reg.get("dept") and reg.get("tipo") == "convocatoria"
+                and empleo_campos.familia(reg) in FAMILIAS_FICHA)
+            else LECTURA
+        )
+        cuenta["leidas"] += 1
+        if pausa and i + 1 < len(lote):
+            time.sleep(pausa)
+
+    if cuenta["leidas"] > 0:
+        guardar(e, ruta)
+    cuenta["restantes"] = max(0, total_pend - cuenta["leidas"])
+    log(f"empleo: relectura {cuenta}")
     return cuenta
 
 
@@ -1355,7 +1422,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                f"{VENTANA_PAGINAS} días, con enlace a cada disposición.",
                nombre, f"Lo que {nombre} ha publicado en el BOE (oposiciones y "
                f"concursos) en los últimos {VENTANA_PAGINAS} días.",
-               filas, cuerpo_organismo(filas), nombre)
+               filas, cuerpo_organismo(filas), nombre,
+               # M1 (informe 76): «Datos al…» es la fecha del último BOE recogido
+               # en el catálogo de empleo, la misma que /empleo/ y los hubs, no la
+               # del último anuncio propio del organismo.
+               edicion=f"Datos al {fecha_es(ref)}")
         enlaces_dept.append(f'<li><a href="{attr(s)}.html">{esc(nombre)}</a>'
                             f'<span class="ref">{len(filas)}</span></li>')
         feeds_dept.append(f'<li><a href="{attr(s)}.xml">{esc(nombre)}</a></li>')
@@ -1485,6 +1556,10 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                      f'<a href="{ENLACE_PROVINCIAS}">por provincia</a> y '
                      f'<a href="{ENLACE_ORGANISMOS}">por organismo</a> y en el '
                      f'<a href="{RSS_EMPLEO}">canal RSS</a>.</p></section>')
+    # PR-E3: la guía de sueldos se escribe antes de los hubs de PR-E4 para que
+    # sueldos_existe sea True también desde un directorio de salida limpio.
+    salidas.append(pagina_sueldos(h, carpeta, site, esc, attr))
+
     # PR-E4: hubs por grupo (A1–C2) y por ámbito. Se enlazan desde /empleo/
     # después de «las últimas» para no mover las provincias del primer pantallazo.
     modo["lista"] = True
@@ -1636,9 +1711,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                 enlaces_nav.append(f'<a href="provincia-{attr(p_sl)}.html">{esc(nombres_prov[p_sl])}</a>')
         pdf_a = (f'<a class="em-boe-pdf" href="{attr(pdf_href)}" target="_blank" rel="noopener">PDF oficial en boe.es →</a>'
                  if pdf_href else "")
+        sueldo_bloque = empleo_rpt.bloque_sueldo_ficha(r, esc, attr)
         cuerpo_f = (
             f'<p class="em-ficha-tit-of"><b>Título oficial en el BOE:</b> {esc(r["titulo"])}</p>'
             + diario_p
+            + sueldo_bloque
             + f'<p class="em-ficha-boe"><a class="em-boe-enlace" href="{attr(boe_href)}" target="_blank" rel="noopener">'
               f'Consultar texto oficial en boe.es ({esc(r["id"])}) →</a>{pdf_a}</p>'
             + ('<p class="aside-note">Las bases, el temario y los requisitos oficiales figuran exclusivamente en '
@@ -1692,8 +1769,6 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             "RELACIONADAS": "", "RELACIONADAS_HIDDEN": "hidden",
         })
         salidas.append({"url": url_f, "lastmod": r["fecha"], "indexable": True})
-
-    salidas.append(pagina_sueldos(h, carpeta, site, esc, attr))
 
     generar_paginas.resumen = {"departamentos": len(por_dept), "provincias": len(por_prov),
                                "disposiciones": len(regs), "fichas": n_fichas, "hubs": rec_hubs}

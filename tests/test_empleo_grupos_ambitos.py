@@ -234,12 +234,18 @@ class Paginas(unittest.TestCase):
             self.assertIn(r["destino_min_txt"], html, g)
             self.assertIn(r["destino_max_txt"], html, g)
             self.assertIn("no se estiman aquí", html)
-        # Sin la guía de PR-E3 en esta versión no se enlaza a una página que no existe.
-        self.assertNotIn("sueldos-funcionarios.html", self.leer("grupo-a1.html"))
-        (self.carpeta / "sueldos-funcionarios.html").write_text("x", encoding="utf-8")
-        em.generar_paginas(self.h, estado(self.regs))
-        self.assertIn('href="sueldos-funcionarios.html#grupo-a1"', self.leer("grupo-a1.html"))
-        self.assertIn('href="sueldos-funcionarios.html"', self.leer("ambito-sanidad.html"))
+        # PR-E5: la guía de sueldos se genera antes que los hubs, así que incluso
+        # desde un directorio limpio todos los hubs enlazan a la guía y conservan «brutos».
+        for g in ("A1", "A2", "C1", "C2"):
+            html = self.leer(eg.archivo_grupo(g))
+            self.assertIn(f'href="sueldos-funcionarios.html#grupo-{g.lower()}"', html, g)
+            self.assertIn("brutos", html, g)
+        for a in eg.AMBITOS:
+            html = self.leer(eg.archivo_ambito(a["slug"]))
+            self.assertIn('href="sueldos-funcionarios.html"', html, a["slug"])
+        sin_guia = eg.resumen_salarial_grupo("A1", str, sueldos_existe=False)
+        self.assertNotIn("sueldos-funcionarios.html", sin_guia)
+        self.assertIn("brutos", sin_guia)
 
     def test_mismo_modulo_que_pr_e3(self):
         self.assertIs(eg.empleo_sueldos, es)

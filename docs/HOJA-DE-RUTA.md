@@ -31,6 +31,18 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **PR-E5 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»** (Tanda 3
+  de Empleo Público, rama `empleo/sueldo-inline-fichas-rpt`, abierta sin fusionar):
+  horquilla bruta anual oficial de Hacienda 2026 inline en fichas estatales con
+  subgrupo verificado (30 en `datos`), complemento específico oficial de la RPT AGE
+  (`01-10-2026`, `curated/rpt_cuerpos_age.json`) solo en la lista cerrada de 9
+  cuerpos exclusivos (6 fichas en `datos`, Carrera Diplomática solo puestos en
+  España), retribución básica oficial 2026 para IV Convenio Único con grupo
+  verificable (1 ficha en `datos`: `BOE-A-2026-26428`), arreglo del enlace a
+  `/empleo/sueldos-funcionarios.html` y «brutos» en los 9 hubs desde directorio
+  limpio, y soporte opt-in `build.py --releer-empleo` para releer fichas antiguas
+  (`leido: 4 -> 5`).
+
 - **#134 «Empleo: fichas propias para convocatorias estatales (AGE)»** (PR-E2,
   Tanda 1 de Empleo Público): fichas propias indexables
   `/empleo/BOE-A-YYYY-NNNNN.html` para convocatorias estatales, autonómicas y
@@ -297,8 +309,7 @@ Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
 - **PR-E6 «Empleo: organismos sin tarjetas y enlaces desde /normas/»** (rama `empleo/organismos-lista-y-enlaces-normas`, abierta sin fusionar):
   las 48 fichas `/empleo/<organismo>.html` en lista ligera (`fila_lista()`), sin tarjetas, y un bloque discreto al final del texto
   de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
-  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Comparte con PR-E5 `empleo.py`, `assets/style.css`, `build.py` y los dos documentos;
-  no hay orden obligatorio de fusión, pero la segunda en fusionarse tendrá que traer `main` con un merge y resolver los documentos.
+  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026); esta rama trae `main` con un merge.
 
 ## Aparcado
 
