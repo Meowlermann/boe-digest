@@ -1,6 +1,6 @@
 """Tanda 3-B / 4: TODAS las fichas /empleo/provincia-*.html en filas tipográficas
-(sin tarjetas); /empleo/ también, igual que ellas. Las fichas por organismo
-siguen con tarjetas.
+(sin tarjetas); /empleo/ también, igual que ellas. Desde PR-E6, las fichas
+por organismo también van en filas.
 Lo que no consta no se pinta; nunca plazos ni estados calculados. Sin red."""
 import pathlib
 import re
@@ -35,12 +35,11 @@ class Filas(TestPaginas):
                 self.assertIn('class="tr-ix-em-filas"', c["CUERPO"])
                 self.assertNotIn("em-card", c["CUERPO"])
                 self.assertNotIn('class="aside-note">«Turno libre»', c["CUERPO"])
-        # /empleo/ (índice) también en filas; las tarjetas quedan en organismos.
+        # /empleo/ (índice) también en filas; desde PR-E6, ninguna página de
+        # /empleo/ lleva tarjetas (tampoco las fichas por organismo).
         self.assertIn('class="tr-ix-em-filas"', otras["index.html"]["CUERPO"])
         self.assertNotIn("em-card", otras["index.html"]["CUERPO"])
-        self.assertTrue(any(
-            n not in {"index.html", "provincias.html", "organismos.html"} and "em-card" in c.get("CUERPO", "")
-            for n, c in otras.items()))
+        self.assertFalse(any("em-card" in c.get("CUERPO", "") for c in otras.values()))
 
     def test_lo_que_no_consta_no_se_pinta(self):
         prov, _ = self.generar()

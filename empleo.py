@@ -1403,6 +1403,17 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         })
         salidas.append({"url": url, "lastmod": lastmod, "indexable": indexable})
 
+    def cuerpo_organismo(filas: list) -> str:
+        # PR-E6: las fichas por organismo, en la misma lista ligera (fila_lista)
+        # que /empleo/, las fichas de provincia y los hubs. Sin tarjetas.
+        modo["lista"] = True
+        notas_vistas.clear()
+        try:
+            html = por_tipo(filas, con_dept=False)
+        finally:
+            modo["lista"] = False
+        return f'<div class="tr-ix-em-filas tr-ix-em-org">{html}</div>' if html else ""
+
     # Fichas por departamento.
     enlaces_dept, feeds_dept, feeds_prov = [], [], []
     for s, (nombre, filas) in sorted(por_dept.items(), key=lambda x: x[1][0]):
@@ -1411,7 +1422,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                f"{VENTANA_PAGINAS} días, con enlace a cada disposición.",
                nombre, f"Lo que {nombre} ha publicado en el BOE (oposiciones y "
                f"concursos) en los últimos {VENTANA_PAGINAS} días.",
-               filas, por_tipo(filas, con_dept=False), nombre)
+               filas, cuerpo_organismo(filas), nombre,
+               # M1 (informe 76): «Datos al…» es la fecha del último BOE recogido
+               # en el catálogo de empleo, la misma que /empleo/ y los hubs, no la
+               # del último anuncio propio del organismo.
+               edicion=f"Datos al {fecha_es(ref)}")
         enlaces_dept.append(f'<li><a href="{attr(s)}.html">{esc(nombre)}</a>'
                             f'<span class="ref">{len(filas)}</span></li>')
         feeds_dept.append(f'<li><a href="{attr(s)}.xml">{esc(nombre)}</a></li>')
@@ -1427,8 +1442,8 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         return f'<div class="tr-ix-em-filas">{html}</div>' if html else ""
 
     def cuerpo_provincia(filas: list, p: str, n: str) -> str:
-        # Tanda 4: todas las fichas de provincia en filas (sin tarjetas). Las
-        # tarjetas siguen en las fichas por organismo.
+        # Tanda 4: todas las fichas de provincia en filas (sin tarjetas). Desde
+        # PR-E6, las fichas por organismo también van en filas.
         modo["lista"] = True
         notas_vistas.clear()
         try:

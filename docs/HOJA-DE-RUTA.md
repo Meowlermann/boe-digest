@@ -260,3 +260,77 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   y la Diputación Permanente en vez de la ficha de la XV Legislatura; y en
   la portada, la lista de decretos-leyes de 2026 desde el 14/2026 con su
   estado en llano (de la ficha del Congreso o, si aún no la hay, de la
+  resolución del BOE) y el texto oficial debajo. La copia fija
+  `curated/decretos_ley.json` solo cambia al regenerarla con
+  `tools/generar_decretos_ley.py` (ver OPERACION). Pendiente de decidir:
+  si se regenera sola, lo que exigiría tocar los crons o la extracción.
+
+## Tanda F (empleo)
+
+Aprobada por Dirección el 22 de noviembre de 2026.
+
+- **Empleo por organismo:** pasar las 48 fichas a `index, follow` y
+  añadirlas al sitemap, empezando por las de ministerios y comunidades.
+  Motivo: hoy hay 96 convocatorias de 90 días que solo aparecen en esas
+  fichas, por el tope de 300 del listado general.
+- **Convocatorias de la comunidad en las fichas de provincia:** cada ficha
+  de provincia muestra también las convocatorias de su comunidad
+  autónoma, con la etiqueta «de tu comunidad» y sin cálculos.
+
+
+## Tanda 1 de Empleo Público (diciembre de 2026)
+
+Aprobada el 22 de diciembre de 2026 (reglas innegociables: lenguaje llano,
+nunca calcular fechas ni plazos, 100 % determinista sin nuevo LLM, coste cero):
+
+- **PR-E2 «Empleo: fichas propias para convocatorias estatales (AGE)»:**
+  `campos_estado()` determinista en `empleo_campos.py` (validado en 27
+  convocatorias reales con 100 % acierto y 0 erróneos), fichas propias
+  indexables `/empleo/BOE-A-YYYY-NNNNN.html`, enlazado interno desde hub,
+  provincias, organismos y RSS, y `sitemap-empleo.xml` dedicado en `sitemap.xml`.
+
+## Tanda 2 de Empleo Público (diciembre de 2026)
+
+Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
+
+- **PR-E3 «Empleo: guía oficial de sueldos de funcionarios (A1–C2)»:** página evergreen
+  `/empleo/sueldos-funcionarios.html` con las tablas oficiales de 2026 de la D.G. de
+  Costes de Personal (Hacienda) por grupo, módulo reutilizable `empleo_sueldos.py`,
+  enlaces desde `/empleo/` y desde las fichas con grupo verificado, y alta en
+  `sitemap-empleo.xml`. Pendiente: revisar en enero de 2027 las tablas de 2027
+  (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
+- **PR-E4 «Empleo: páginas por grupo (A1–C2) y grandes ámbitos estatales»:** hubs `/empleo/grupo-a1.html`, `grupo-a2.html`, `grupo-c1.html`, `grupo-c2.html` y ámbitos `ambito-justicia.html`, `ambito-hacienda.html`, `ambito-sanidad.html`, `ambito-seguridad-defensa.html` y `ambito-universidades.html`, con resumen salarial de `empleo_sueldos.py`, convocatorias recientes enlazadas a sus fichas y accesos desde `/empleo/`. Usa el módulo `empleo_sueldos.py` de PR-E3 (#135, ya fusionada).
+
+## Tanda 3 de Empleo Público (diciembre de 2026)
+
+Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
+
+- **PR-E5 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»:** sueldo oficial en las fichas estatales.
+- **PR-E6 «Empleo: organismos sin tarjetas y enlaces desde /normas/»** (rama `empleo/organismos-lista-y-enlaces-normas`, abierta sin fusionar):
+  las 48 fichas `/empleo/<organismo>.html` en lista ligera (`fila_lista()`), sin tarjetas, y un bloque discreto al final del texto
+  de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
+  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026); esta rama trae `main` con un merge.
+
+## Aparcado
+
+- **Senado en automático.** El WAF de Akamai devuelve 403 desde la box
+  y desde los runners de GitHub, también a los datos abiertos.
+  `SENADO_ACTIVO = False`. La PR #8 (diagnóstico) se cerró sin fusionar.
+  La PR #105 «Senado: prueba de descarga» se cerró el 12 de noviembre de
+  2026 sin fusionar: 13 de 13 URLs devolvieron 403. Se repetirá la prueba
+  cuando se constituya el Senado nuevo. No se esquiva el bloqueo.
+- **Boletín por correo y cobro.** Aplazados. Faltan el titular de las
+  páginas legales, el dominio de envío y otras decisiones. `/seguir/`
+  se quedó en RSS (#32).
+- **Plan B de Cloudflare Pages.** Documentado el 10 de noviembre de
+  2026, no activado: no hay proyecto, ni secretos, ni cambio de DNS.
+- **Transición a la XVI legislatura** (TC-015) y el seguimiento
+  parlamentario que depende de ella (TC-016): la PR-1 deja la XV
+  archivada; la PR-2 (la XVI en las mismas URLs) espera aprobación y una
+  fuente (ver DECISIONES, 2026-12-11). Sesión constitutiva: 23-12-2026 a
+  las 10:00 (Real Decreto 806/2026, art. 5).
+- Del debate de UX del 7 de noviembre de 2026, aparcados de forma
+  expresa: Pagefind (pesa y ya existe `/buscar/`), speculation rules,
+  view transitions, gráficos SVG salvo que respondan a una pregunta
+  concreta, código postal a diputados (no hay una tabla pública
+  versionada) y personalización con `localStorage`.

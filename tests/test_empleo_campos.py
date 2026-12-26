@@ -167,11 +167,12 @@ class TestTarjeta(unittest.TestCase):
         self.assertIn('<span class="em-f-tit">2 plazas de Operario/a de brigada municipal de obras</span>', idx)
         self.assertIn("Ayuntamiento de Tamarite de Litera", idx)
         self.assertGreater(len(re.findall(r'<li class="em-fila[ "][^>]*>', idx)), 1)
-        # Los chips de la tarjeta siguen en las fichas por organismo.
+        # PR-E6: las fichas por organismo también van en filas, sin tarjetas ni chips.
         orgs = [q.read_text(encoding="utf-8") for q in self.carpeta.glob("*.html")
                 if q.name not in {"index.html", "provincias.html", "organismos.html"}
                 and not q.name.startswith("provincia-")]
-        self.assertTrue(any('class="em-chip"' in h and "em-card" in h for h in orgs))
+        self.assertTrue(orgs)
+        self.assertFalse(any("em-card" in h or 'class="em-chip"' in h for h in orgs))
 
     def _fecha(self):
         return max(v["fecha"] for v in self.estado["registros"].values())
