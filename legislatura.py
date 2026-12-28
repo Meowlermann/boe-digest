@@ -64,18 +64,53 @@ def _enlace_rd(texto: str = "Real Decreto 806/2026 en el BOE") -> str:
             f'{texto}</a>')
 
 
+# --- proclamación de la JEC ---------------------------------------------------
+
+def proclamacion() -> tuple[bool, bool]:
+    """(Congreso, Senado): qué copias válidas de la proclamación de la JEC hay
+    cargadas. Sin fichero, (False, False)."""
+    congreso = senado = False
+    try:
+        import resultados_29n as rs
+        congreso = bool(rs.cargar())
+    except Exception:                                          # noqa: BLE001
+        pass
+    try:
+        import senadores as sn
+        senado = bool(sn.cargar())
+    except Exception:                                          # noqa: BLE001
+        pass
+    return congreso, senado
+
+
+def frase_publicada(congreso: bool, senado: bool) -> str:
+    if congreso and senado:
+        return ("La Junta Electoral Central ha publicado en el BOE la proclamación oficial de "
+                "diputados y senadores electos.")
+    if congreso:
+        return "La Junta Electoral Central ha publicado en el BOE la proclamación oficial de diputados electos."
+    if senado:
+        return ("La Junta Electoral Central ha publicado en el BOE la proclamación oficial de "
+                "senadores electos.")
+    return ""
+
+
 # --- aviso de legislatura (/diputados/, fichas de diputado, grupo y provincia) --
 
-def frase_constitucion(valor: str | None = None) -> str:
+def frase_constitucion(valor: str | None = None, procl: tuple | None = None) -> str:
     e = estado(valor)
     if e == DISUELTAS:
         return (f"Estos datos son de los diputados de la {LEG_NOMBRE}. "
                 f"La sesión constitutiva de las Cortes de la {NUEVA} está fijada "
                 f"para el {FECHA_CONSTITUCION}. ")
+    congreso, senado = proclamacion() if procl is None else procl
     archivo = (f"Las 350 fichas de diputados publicadas corresponden a la {LEG_NOMBRE} "
                "(archivo), a la espera de la proclamación oficial de electos por la "
                "Junta Electoral Central en el BOE. ")
-    if e == ORDINARIA:
+    if congreso or senado:
+        archivo = (f"Las 350 fichas de diputados publicadas corresponden a la {LEG_NOMBRE} (archivo). "
+                   + frase_publicada(congreso, senado) + " ")
+    elif e == ORDINARIA:
         archivo = (f"Las 350 fichas de diputados publicadas corresponden a la {LEG_NOMBRE} "
                    "(archivo). ")
     return (f"Las Cortes de la {NUEVA} se constituyeron el {FECHA_CONSTITUCION}. " + archivo)
@@ -91,9 +126,9 @@ def etiqueta_aviso(valor: str | None = None) -> str:
     }[e]
 
 
-def aviso_legislatura(valor: str | None = None) -> str:
+def aviso_legislatura(valor: str | None = None, procl: tuple | None = None) -> str:
     return ('<p class="aviso-leg" role="note"><b>' + etiqueta_aviso(valor) + '</b> '
-            + frase_constitucion(valor) + _enlace_rd(etiqueta_decreto_aviso(valor)) + '</p>')
+            + frase_constitucion(valor, procl) + _enlace_rd(etiqueta_decreto_aviso(valor)) + '</p>')
 
 
 def etiqueta_buscador(valor: str | None = None) -> str:
@@ -165,7 +200,10 @@ def bloque_portada(valor: str | None = None) -> str | None:
     e = estado(valor)
     if e == DISUELTAS:
         return None
-    if e == ORDINARIA:
+    congreso, senado = proclamacion()
+    if congreso or senado:
+        espera = " " + frase_publicada(congreso, senado)
+    elif e == ORDINARIA:
         espera = ""
     else:
         espera = (" La proclamación oficial de electos por la Junta Electoral Central "
@@ -193,6 +231,28 @@ def aviso_elecciones(aviso_noche: str, valor: str | None = None) -> str:
         return aviso_noche
     return ('<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.'
             + mencion_constitucion_elecciones(valor) + '</p>')
+
+
+def aviso_elecciones_publicado(resultados: dict, circ: str | None = None,
+                               valor: str | None = None) -> str:
+    """Aviso cuando la proclamación del Congreso ya está cargada."""
+    import html
+    import resultados_29n as rs
+    f = resultados["fuente"]
+    enlace = f'<a href="{html.escape(rs.url_boe(f["id"]), quote=True)}">BOE</a>'
+    texto = f'<p class="elec-aviso"><b>Resultados oficiales:</b> publicados por la JEC en el {enlace}.'
+    if circ is not None and not rs.hay_bloque(resultados, circ):
+        texto += " Esta página no incluye los resultados de esta circunscripción; se pueden consultar en el BOE."
+    elif circ is None:
+        import elecciones as el
+        datos = el.cargar() or {"circunscripciones": []}
+        faltan = [c for c in datos["circunscripciones"]
+                  if not rs.hay_bloque(resultados, c["circunscripcion"])]
+        if faltan:
+            texto += (f" Esta web no incluye los resultados de {len(faltan)} "
+                      f'{"circunscripción" if len(faltan) == 1 else "circunscripciones"}; '
+                      "se pueden consultar en el BOE.")
+    return texto + mencion_constitucion_elecciones(valor) + "</p>"
 
 
 def despues(valor: str | None = None) -> bool:
@@ -310,7 +370,19 @@ FRASES_TEMPORALES = (
 
 
 def frases_caducadas(hoy: dt.date, valor: str | None = None,
-                     frases: tuple = FRASES_TEMPORALES) -> list:
-    """Frases publicadas en el estado dado cuya fecha límite ya pasó."""
+                     frases: tuple = FRASES_TEMPORALES, procl: tuple | None = None) -> list:
+    """Frases publicadas en el estado dado cuya fecha límite ya pasó.
+    Con la proclamación cargada, las frases de espera ya no se publican."""
     e = estado(valor)
-    return [f for f in frases if e in f.estados and hoy > f.valido_hasta]
+    caducadas = [f for f in frases if e in f.estados and hoy > f.valido_hasta]
+    espera = {"aviso-legislatura-espera-proclamacion", "portada-espera-proclamacion",
+              "elecciones-resultados-pendientes"}
+    if any(f.clave in espera for f in caducadas):
+        congreso, senado = proclamacion() if procl is None else procl
+        retiradas = set()
+        if congreso:
+            retiradas.add("elecciones-resultados-pendientes")
+        if congreso or senado:
+            retiradas.update({"aviso-legislatura-espera-proclamacion", "portada-espera-proclamacion"})
+        caducadas = [f for f in caducadas if f.clave not in retiradas]
+    return caducadas

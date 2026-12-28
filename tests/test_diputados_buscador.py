@@ -41,8 +41,8 @@ class Buscador(unittest.TestCase):
     def test_solo_en_el_indice_y_antes_del_aviso(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         self.assertEqual(src.count("buscador_diputados(fichas, por_prov)"), 1)
-        self.assertIn("plantilla.replace(AVISO_LEGISLATURA, buscador_diputados(fichas, por_prov)\n"
-                      "                                         + AVISO_LEGISLATURA, 1)", src)
+        self.assertIn("plantilla.replace(aviso_leg, buscador_diputados(fichas, por_prov)\n"
+                      "                                         + aviso_leg, 1)", src)
         self.assertIn('_pagina_suelta(plantilla_indice, DIPUTADOS_DIR, "index.html"', src)
 
     def test_css_sin_subrayado_y_tactil(self):

@@ -28,11 +28,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   mención al Senado en el pie (#104).
 - Documentos de traspaso en `docs/` y la regla de mantenerlos al día en
   cada PR (#107).
-
-## En curso
-
-- **PR-E5 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»** (Tanda 3
-  de Empleo Público, rama `empleo/sueldo-inline-fichas-rpt`, abierta sin fusionar):
+- **#137 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»** (PR-E5, Tanda 3
+  de Empleo Público, rama `empleo/sueldo-inline-fichas-rpt`, fusionada el 26-12-2026 (11:15 CET)):
   horquilla bruta anual oficial de Hacienda 2026 inline en fichas estatales con
   subgrupo verificado (30 en `datos`), complemento específico oficial de la RPT AGE
   (`01-10-2026`, `curated/rpt_cuerpos_age.json`) solo en la lista cerrada de 9
@@ -42,6 +39,14 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   `/empleo/sueldos-funcionarios.html` y «brutos» en los 9 hubs desde directorio
   limpio, y soporte opt-in `build.py --releer-empleo` para releer fichas antiguas
   (`leido: 4 -> 5`).
+
+
+## En curso
+
+- **#142 «Elecciones: comparativa XV vs XVI y puente JEC listo»** (rama elecciones/comparativa-xv-xvi-y-jec,
+  fusionada el 28-12-2026 (15:38 CET), `80ea85ad`): comparativa determinista de escaños XV vs XVI por partido en /elecciones/2026/,
+  sus 52 páginas por circunscripción y las 52 fichas /diputados/provincia-*.html, solo cuando exista
+  curated/resultados_29n.json; avisos de legislatura.py coherentes con la proclamación cargada.
 
 - **#134 «Empleo: fichas propias para convocatorias estatales (AGE)»** (PR-E2,
   Tanda 1 de Empleo Público): fichas propias indexables
@@ -137,7 +142,7 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   (ver más abajo). La PR-2 (la XVI en las mismas URLs) no está aprobada.
 
 - **#132 «Votaciones: títulos únicos»** (PR C, rama `votaciones/titulos-unicos`,
-  abierta el 22 de diciembre de 2026, sin fusionar): títulos únicos y
+  fusionada el 22-12-2026 (21:57 CET)): títulos únicos y
   deterministas (sin LLM) en `/votaciones/` con tope de 65 caracteres
   (`build.titulos_votaciones`), explicitando «Enm.» / «Enm. Senado» en
   enmiendas y «Voto part.» en votos particulares, saltando palabras huecas para priorizar el tema real, sin
@@ -254,8 +259,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   decretos-leyes, con enlace al JSON oficial, al PDF y al expediente. La copia
   fija `curated/votos_rdl.json` solo cambia al regenerarla con
   `tools/generar_votos_rdl.py` (ver OPERACION).
-- **#119 «Parlamento: fuera el Senado, panel de decretos-ley»**, abierta
-  y sin fusionar. Sin Senado en el lema, la ficha de cámara y la nota de
+- **#119 «Parlamento: fuera el Senado, panel de decretos-ley»**, fusionada
+  el 26-11-2026 (15:55 CET). Sin Senado en el lema, la ficha de cámara y la nota de
   cobertura; desde el BOE del RD 806/2026, un párrafo sobre la disolución
   y la Diputación Permanente en vez de la ficha de la XV Legislatura; y en
   la portada, la lista de decretos-leyes de 2026 desde el 14/2026 con su
@@ -307,18 +312,18 @@ Aprobada el 24 de diciembre de 2026 («vamos con la tanda 2»):
 
 Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
 
-- **PR-E5 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»:** sueldo oficial en las fichas estatales.
-- **PR-E6 «Empleo: organismos sin tarjetas y enlaces desde /normas/»** (rama `empleo/organismos-lista-y-enlaces-normas`, abierta sin fusionar):
+- **#137 «Empleo: sueldo oficial inline en fichas (Hacienda 2026 + RPT)»** (PR-E5, fusionada el 26-12-2026 (11:15 CET)): sueldo oficial en las fichas estatales.
+- **PR-E6 «Empleo: organismos sin tarjetas y enlaces desde /normas/»** (rama `empleo/organismos-lista-y-enlaces-normas`, #138, fusionada el 26-12-2026 (11:39 CET)):
   las 48 fichas `/empleo/<organismo>.html` en lista ligera (`fila_lista()`), sin tarjetas, y un bloque discreto al final del texto
   de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
-  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026); esta rama trae `main` con un merge.
+  (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026, 11:15 CET).
 
 ## Tanda urgente (diciembre de 2026)
 
 Aprobada el 28 de diciembre de 2026 («Sí, dale el OK a la tanda urgente…»):
 
-- **PR-U1 «Legislatura: estado único XVI constituida y fin de textos 29-N»** (rama `legislatura/estado-unico-xvi-constituida`, #139, fusionada el 28-12-2026): estado único en `legislatura.py` (`constituidas`), textos en pasado de la constitución del 23-12-2026, las 350 fichas como archivo de la XV, bloque de transición en la portada en lugar del escaparate del 30 de septiembre, campaña del 29-N apagada, «Resultados oficiales: pendientes de la JEC en el BOE», Pleno del Congreso en el panel de decretos-ley, tarjeta de Cortes que distingue «sin publicaciones oficiales hoy» de «fallo al leer la fuente» y chequeo determinista de `valido_hasta` en `tools/verificar.py`. Arreglos del informe 77: `/elecciones/2026/` menciona la XVI constituida y el archivo de la XV, y los textos de campaña del hub, de las circunscripciones y de las 52 fichas de provincia van en pasado; enlace del decreto sin repetir «en el BOE» y «Cobertura del Congreso». Cuando se publique la proclamación de electos, hay que actualizar esas frases antes del 31-01-2027 o el verificador dará un grave.
-- **PR-U2 «Sitio: pie limpio y README al día»** (rama `sitio/pie-limpio-y-readme`, abierta sin fusionar): atribución del pie común en dos líneas, con una sola mención de la Agencia Estatal Boletín Oficial del Estado, y el detalle de fuentes y licencia en `/aviso-legal.html`; `README.md` al día (Search Console `sc-domain:terceracamara.es`, Pages por artefacto, horarios reales de los workflows e IndexNow). Inventario de ramas remotas solo como lista: no se borra ninguna rama sin el sí explícito de Xavi.
+- **PR-U1 «Legislatura: estado único XVI constituida y fin de textos 29-N»** (rama `legislatura/estado-unico-xvi-constituida`, #139, fusionada el 28-12-2026 (02:41 CET)): estado único en `legislatura.py` (`constituidas`), textos en pasado de la constitución del 23-12-2026, las 350 fichas como archivo de la XV, bloque de transición en la portada en lugar del escaparate del 30 de septiembre, campaña del 29-N apagada, «Resultados oficiales: pendientes de la JEC en el BOE», Pleno del Congreso en el panel de decretos-ley, tarjeta de Cortes que distingue «sin publicaciones oficiales hoy» de «fallo al leer la fuente» y chequeo determinista de `valido_hasta` en `tools/verificar.py`. Arreglos del informe 77: `/elecciones/2026/` menciona la XVI constituida y el archivo de la XV, y los textos de campaña del hub, de las circunscripciones y de las 52 fichas de provincia van en pasado; enlace del decreto sin repetir «en el BOE» y «Cobertura del Congreso». Cuando se publique la proclamación de electos, hay que actualizar esas frases antes del 31-01-2027 o el verificador dará un grave; con la proclamación cargada, esas frases de espera dejan de publicarse (ver «Elecciones: comparativa XV vs XVI y puente JEC listo»).
+- **PR-U2 «Sitio: pie limpio y README al día»** (rama `sitio/pie-limpio-y-readme`, #140, fusionada el 28-12-2026 (02:54 CET)): atribución del pie común en dos líneas, con una sola mención de la Agencia Estatal Boletín Oficial del Estado, y el detalle de fuentes y licencia en `/aviso-legal.html`; `README.md` al día (Search Console `sc-domain:terceracamara.es`, Pages por artefacto, horarios reales de los workflows e IndexNow). Inventario de ramas remotas solo como lista: no se borra ninguna rama sin el sí explícito de Xavi.
 
 ## Aparcado
 
