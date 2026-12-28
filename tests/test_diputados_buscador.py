@@ -38,11 +38,12 @@ class Buscador(unittest.TestCase):
         self.assertIn('href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742"', self.h)
         self.assertTrue((RAIZ / "assets" / "dip-busca.js").exists())
 
-    def test_solo_en_el_indice_y_antes_del_aviso(self):
+    def test_solo_en_el_indice_y_despues_del_aviso(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         self.assertEqual(src.count("buscador_diputados(fichas, por_prov)"), 1)
-        self.assertIn("plantilla.replace(aviso_leg, buscador_diputados(fichas, por_prov)\n"
-                      "                                         + aviso_leg, 1)", src)
+        self.assertIn("aviso_leg + legislatura.ENLACE_INVESTIDURA", src)
+        self.assertLess(src.index("aviso_leg + legislatura.ENLACE_INVESTIDURA"),
+                        src.index("+ buscador_diputados(fichas, por_prov), 1)"))
         self.assertIn('_pagina_suelta(plantilla_indice, DIPUTADOS_DIR, "index.html"', src)
 
     def test_css_sin_subrayado_y_tactil(self):
