@@ -48,7 +48,11 @@ Las siglas y los nombres de partidos, federaciones, coaliciones y
 agrupaciones se escriben literalmente como en el BOE (SUMAR, VOX, PP,
 PSOE…), con sus mayúsculas, guiones y paréntesis. No hay tabla de nombres
 cortos ni de equivalencias: la sigla es la que el BOE pone entre paréntesis
-tras el nombre y, si no la pone, se usa el nombre entero. La regla de
+tras el nombre y, si no la pone, se usa el nombre entero.
+
+Única excepción: la comparativa de escaños entre la XV y la XVI Legislatura
+usa la lista cerrada de equivalencias de comparativa_xv_xvi.py, comprobada
+contra la proclamación de la JEC de 2023 y explicada junto a cada tabla. La regla de
 evitar siglas opacas vale para la jerga del boletín, no para el nombre
 oficial de una candidatura.
 

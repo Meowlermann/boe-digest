@@ -219,6 +219,13 @@ se usa el escrutinio provisional, Infoelectoral ni ninguna otra web.
    no la aplica: parar y avisar a Dirección.
 6. Abrir una PR con el JSON. Dirección quiere que se le avise antes.
 
+Con esa copia se pinta también la comparativa XV vs XVI (`comparativa_xv_xvi.py`),
+en el índice de `/elecciones/2026/`, en sus 52 páginas por circunscripción y en
+las 52 fichas `/diputados/provincia-*.html`. Los avisos de `legislatura.py` pasan
+a decir que la proclamación está publicada. Revisar en el render las siglas que
+salgan solo en una de las dos legislaturas: las siglas distintas no se unen salvo
+las equivalencias cerradas de ese módulo.
+
 ## «Tus senadores»: crear la copia
 
 El bloque de `/diputados/provincia-*.html` sale de `curated/senadores_29n.json`.

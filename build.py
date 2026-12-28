@@ -6953,10 +6953,18 @@ def lista_completa_diputados(fichas: list, prefijo: str = "", con_cabecera: bool
         + cuerpo)
 
 
+def aviso_legislatura_actual() -> str:
+    """Aviso de legislatura según las copias de la proclamación cargadas ahora."""
+    procl = legislatura.proclamacion()
+    if not any(procl) and AVISO_LEGISLATURA == legislatura.aviso_legislatura(procl=(False, False)):
+        return AVISO_LEGISLATURA
+    return legislatura.aviso_legislatura(procl=procl)
+
+
 def plantilla_con_aviso(plantilla: str) -> str:
     """El aviso va bajo la entradilla y antes de la tabla (dl.ficha), igual en
     las fichas de diputado, de grupo y de provincia."""
-    return plantilla.replace('<dl class="ficha">', AVISO_LEGISLATURA + '<dl class="ficha">', 1)
+    return plantilla.replace('<dl class="ficha">', aviso_legislatura_actual() + '<dl class="ficha">', 1)
 
 
 def frase_grupo(largo: str, gente: list, oficial: str = "") -> str:
@@ -7179,12 +7187,26 @@ def _salto_senadores(datos: dict | None, prov: str) -> str:
     return sn.salto_html(datos, _prov_rd_senadores(datos, prov))
 
 
-def plantilla_con_salto_senadores(plantilla: str, salto: str) -> str:
+def plantilla_con_salto_senadores(plantilla: str, salto: str, aviso: str | None = None) -> str:
     """El salto va tras la entradilla, antes del aviso de legislatura disuelta,
     para que a 375×812 se vea en el primer pantallazo. Ni title ni H1 cambian."""
     if not salto:
         return plantilla
-    return plantilla.replace(AVISO_LEGISLATURA, salto + AVISO_LEGISLATURA, 1)
+    aviso = AVISO_LEGISLATURA if aviso is None else aviso
+    return plantilla.replace(aviso, salto + aviso, 1)
+
+
+def _comparativa_ficha(datos: dict | None, prov: str, xv: dict | None, fecha: str = "") -> str:
+    """Comparativa XV vs XVI en /diputados/provincia-*.html, tras el reparto de
+    la XV. Vacía sin proclamación o si la provincia no está en ella."""
+    if not datos or not xv:
+        return ""
+    import elecciones as el
+    import comparativa_xv_xvi as cmp
+    rd = [c for c in datos.get("circunscripciones") or {} if el.circ_congreso(c) == prov]
+    if len(rd) != 1:
+        return ""
+    return cmp.provincia_html(datos, rd[0], nombre_circunscripcion(prov), xv, fecha)
 
 
 def renderizar_diputados(fichas: list) -> list:
@@ -7201,6 +7223,7 @@ def renderizar_diputados(fichas: list) -> list:
     except Exception:                                          # noqa: BLE001
         return []
     plantilla_base = TEMPLATE_NORMA.read_text(encoding="utf-8")
+    aviso_leg = aviso_legislatura_actual()
     plantilla = plantilla_con_aviso(plantilla_base)
     hoy = dt.date.today().isoformat()
     salidas = []
@@ -7385,6 +7408,13 @@ def renderizar_diputados(fichas: list) -> list:
         log("votos_rdl: no hay curated/votos_rdl.json; fichas de provincia sin «¿Quién votó qué?»")
     # «Tus senadores»: copia fija curated/senadores_29n.json (proclamación de la JEC).
     datos_sen = _senadores_29n()
+    datos_res = _resultados_29n()
+    xv_cmp = None
+    fecha_cmp = ""
+    if datos_res:
+        import comparativa_xv_xvi as cmp
+        xv_cmp = cmp.cargar_xv()
+        fecha_cmp = cmp.fecha_xv()
     for prov, gente in sorted(por_prov.items()):
         ps = _slug_txt(prov)
         url = f"{SITE_URL}diputados/provincia-{ps}.html"
@@ -7401,7 +7431,7 @@ def renderizar_diputados(fichas: list) -> list:
         # Con bloque electoral, el pie precisa que ese bloque no usa IA (informe 30).
         plantilla_p = plantilla_ficha_provincia(plantilla, ps, bool(bloque_elecciones.get(prov)),
                                                 og_elecciones)
-        plantilla_p = plantilla_con_salto_senadores(plantilla_p, _salto_senadores(datos_sen, prov))
+        plantilla_p = plantilla_con_salto_senadores(plantilla_p, _salto_senadores(datos_sen, prov), aviso_leg)
         salidas.append(_pagina_listado(
             plantilla_p, DIPUTADOS_DIR, f"provincia-{ps}.html",
             titulo_p,
@@ -7419,7 +7449,8 @@ def renderizar_diputados(fichas: list) -> list:
             f"<dt>Circunscripción</dt><dd>{esc_html(prov)}</dd>",
             # Tanda E3: reparto por formación y preguntas frecuentes, tras el bloque 29-N.
             # PR B (B2): qué se pregunta y qué publica el BOE, tras el reparto.
-            cuerpo_extra=bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov) + _resumen_provincia(prov)
+            cuerpo_extra=bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)
+            + _comparativa_ficha(datos_res, prov, xv_cmp, fecha_cmp) + _resumen_provincia(prov)
             + FAQ_ELECCIONES.get(prov, "")
             + vr.bloque_html(datos_rdl, gente, nombre_circunscripcion(prov), prov)
             + _bloque_senadores(datos_sen, prov)
@@ -7484,8 +7515,8 @@ def renderizar_diputados(fichas: list) -> list:
     # Tanda 3-A v2: SOLO en el índice, el buscador va bajo la entradilla y
     # antes del aviso de legislatura y de la tabla (fichas de provincia y
     # grupo intactas: prueba #75).
-    plantilla_indice = plantilla.replace(AVISO_LEGISLATURA, buscador_diputados(fichas, por_prov)
-                                         + AVISO_LEGISLATURA, 1)
+    plantilla_indice = plantilla.replace(aviso_leg, buscador_diputados(fichas, por_prov)
+                                         + aviso_leg, 1)
     _pagina_suelta(plantilla_indice, DIPUTADOS_DIR, "index.html", {
         "TITLE": "Así vota y así trabaja cada diputado | La Tercera Cámara",
         "META_DESC": esc_attr("Los 350 diputados del Congreso, uno a uno: intervenciones, "
