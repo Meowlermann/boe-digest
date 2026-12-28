@@ -311,6 +311,13 @@ Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
   de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
   (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026); esta rama trae `main` con un merge.
 
+## Tanda urgente (diciembre de 2026)
+
+Aprobada el 28 de diciembre de 2026 («Sí, dale el OK a la tanda urgente…»):
+
+- **PR-U1 «Legislatura: estado único XVI constituida y fin de textos 29-N»:** estado único de legislatura.
+- **PR-U2 «Sitio: pie limpio y README al día»** (rama `sitio/pie-limpio-y-readme`, abierta sin fusionar): atribución del pie común en dos líneas, con una sola mención de la Agencia Estatal Boletín Oficial del Estado, y el detalle de fuentes y licencia en `/aviso-legal.html`; `README.md` al día (Search Console `sc-domain:terceracamara.es`, Pages por artefacto, horarios reales de los workflows e IndexNow). Inventario de ramas remotas solo como lista: no se borra ninguna rama sin el sí explícito de Xavi.
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box
