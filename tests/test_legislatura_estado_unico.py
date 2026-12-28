@@ -110,7 +110,7 @@ class TextosConstituidas(unittest.TestCase):
 
     def test_provincia_usa_el_mismo_aviso(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
-        self.assertIn("""AVISO_LEGISLATURA + '<dl class="ficha">'""", src)
+        self.assertIn("""aviso_legislatura_actual() + '<dl class="ficha">'""", src)
 
     def test_elecciones(self):
         self.assertEqual(el._aviso_publicado() if not _hay_resultados() else "",

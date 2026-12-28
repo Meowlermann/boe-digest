@@ -477,8 +477,9 @@ def _aviso_publicado() -> str:
     if legislatura.resultados_pendientes():
         try:
             import resultados_29n as rs
-            if rs.cargar():
-                return ""
+            datos = rs.cargar()
+            if datos:
+                return legislatura.aviso_elecciones_publicado(datos)
         except Exception:                                      # noqa: BLE001
             pass
     return AVISO_29N
@@ -917,6 +918,28 @@ def _resultados(h: dict, circ_rd: str, nombre: str) -> str:
     return rs.bloque_html(h["resultados"], circ_rd, nombre)
 
 
+def _comparativa(h: dict, circ_rd: str, nombre: str) -> str:
+    """Comparativa XV vs XVI de una circunscripción; vacía sin proclamación."""
+    if not h.get("resultados"):
+        return ""
+    import comparativa_xv_xvi as cmp
+    return cmp.provincia_html(h["resultados"], circ_rd, nombre, h.get("xv"), h.get("xv_fecha"))
+
+
+def _comparativa_hub(h: dict, datos: dict) -> str:
+    if not h.get("resultados"):
+        return ""
+    import comparativa_xv_xvi as cmp
+    return cmp.hub_html(h["resultados"], datos, h.get("xv"), h["nombre"], h["slug"], h.get("xv_fecha"))
+
+
+def _aviso_pagina(h: dict, circ_rd: str | None = None) -> str:
+    """El aviso corresponde a los resultados que se pintan en la página."""
+    if h.get("resultados") and legislatura.resultados_pendientes():
+        return legislatura.aviso_elecciones_publicado(h["resultados"], circ_rd)
+    return _aviso_publicado()
+
+
 def _salto_senadores(h: dict, circ_rd: str, slug: str) -> str:
     """«Tus senadores ↓»: solo si la copia de senadores (h["senadores"]) trae
     esta provincia. El bloque está en otra página, la ficha de provincia de
@@ -949,6 +972,10 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
     edicion = f"Candidaturas del BOE, con la corrección del {pub['literal'].split(', de ', 1)[1]}"
     salientes = cruzar_salientes(datos, fichas)
     filas, salidas = [], []
+    if h.get("resultados"):
+        import comparativa_xv_xvi as cmp
+        h["xv"] = cmp.cargar_xv()
+        h["xv_fecha"] = cmp.fecha_xv()
     # La fuente va una sola vez, en el cuerpo y con enlaces (.elec-fuente, sin
     # subrayado). El pie de la plantilla solo recuerda de dónde salen los nombres.
     pie = "Los nombres de candidatos y candidaturas son los que publica el BOE."
@@ -982,8 +1009,9 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
                   # Resultados oficiales de la JEC (resultados_29n.py), tras el
                   # índice: vacío mientras no exista curated/resultados_29n.json.
                   + _resultados(h, c["circunscripcion"], nombre)
+                  + _comparativa(h, c["circunscripcion"], nombre)
                   # Tras el índice: las candidaturas, en la primera pantalla (informe 41).
-                  + _aviso_publicado()
+                  + _aviso_pagina(h, c["circunscripcion"])
                   + nota_np + bloques
                   + f'<p class="elec-mas"><a href="/diputados/provincia-{_esc(slug)}.html#prov-reparto">Reparto '
                     f'de escaños de {_esc(nombre)} en {_leg_anterior()}&nbsp;→</a> · '
@@ -1028,7 +1056,7 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
     url = f"{site}{HUB}"
     titulo = "Elecciones generales del 29-N de 2026: candidaturas al Congreso por provincia"
     pasado = legislatura.despues()
-    cuerpo = (_aviso_publicado() + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> '
+    cuerpo = (_aviso_pagina(h) + _comparativa_hub(h, datos) + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> '
               f'{"convocó" if pasado else "convoca"} '
               f'elecciones generales para el {_esc(datos["fecha_literal"])}. {"Se eligieron" if pasado else "Se eligen"} <b>{total}</b> '
               f'diputados en {len(datos["circunscripciones"])} circunscripciones. Cada página tiene las '

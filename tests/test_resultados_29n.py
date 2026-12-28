@@ -181,11 +181,12 @@ class Render(unittest.TestCase):
             self.assertNotIn("robots", self.con[n]["CUERPO"])
 
     def test_resto_igual(self):
-        # Fuera del bloque, la página es la misma.
+        # Fuera de los resultados, la comparativa y el aviso, la página es la misma.
         for n in ("albacete.html", "teruel.html", "index.html"):
-            c = re.sub(r'<section class="rof".*?</section>|<p class="rof-salto">.*?</p>', "",
-                       self.con[n]["CUERPO"], flags=re.S)
-            self.assertEqual(c, self.sin[n]["CUERPO"], n)
+            patron = (r'<section class="rof".*?</section>|<p class="rof-salto">.*?</p>'
+                      r'|<section class="cmp".*?</section>|<p class="elec-aviso">.*?</p>')
+            c = re.sub(patron, "", self.con[n]["CUERPO"], flags=re.S)
+            self.assertEqual(c, re.sub(patron, "", self.sin[n]["CUERPO"], flags=re.S), n)
 
     def test_css_sin_subrayado_ni_tarjeta(self):
         css = (RAIZ / "assets" / "style.css").read_text(encoding="utf-8")

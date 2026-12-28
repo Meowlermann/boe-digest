@@ -1580,6 +1580,20 @@ def comprobar_assets(raiz: pathlib.Path, paginas: list[pathlib.Path] | None = No
     return hallazgos
 
 
+def _proclamacion_raiz(raiz: pathlib.Path) -> tuple[bool, bool]:
+    """Copias válidas de la proclamación en la raíz que se verifica."""
+    salida = []
+    for modulo, nombre in (("resultados_29n", "resultados_29n"), ("senadores", "senadores_29n")):
+        try:
+            import importlib
+            m = importlib.import_module(modulo)
+            d = m.cargar(raiz / "curated" / f"{nombre}.json", raiz / "curated" / f"{nombre}_manual.json")
+            salida.append(bool(d))
+        except Exception:                                      # noqa: BLE001
+            salida.append(False)
+    return salida[0], salida[1]
+
+
 def comprobar_legislatura(raiz: pathlib.Path, hoy: dt.date | None = None) -> list[dict]:
     """Frases temporales de la legislatura (PR-U1).
 
@@ -1595,7 +1609,7 @@ def comprobar_legislatura(raiz: pathlib.Path, hoy: dt.date | None = None) -> lis
     importlib.reload(leg)
     hoy = hoy or dt.date.today()
     try:
-        caducadas = leg.frases_caducadas(hoy)
+        caducadas = leg.frases_caducadas(hoy, procl=_proclamacion_raiz(raiz))
         estado = leg.estado()
     except ValueError as exc:
         return [hallazgo(GRAVE, "legislatura", f"{exc}.", "legislatura.py",
