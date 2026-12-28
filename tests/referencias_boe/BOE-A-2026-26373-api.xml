@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+  <status>
+    <code>200</code>
+    <text>ok</text>
+  </status>
+  <data>
+    <analisis>
+      <materias>
+        <materia codigo="862">Clases Pasivas</materia>
+        <materia codigo="1754">Cotización a la Seguridad Social</materia>
+        <materia codigo="1758">Créditos Extraordinarios y Suplementarios</materia>
+        <materia codigo="4468">Instituto Social de las Fuerzas Armadas</materia>
+        <materia codigo="5117">Mutualidad General de Funcionarios Civiles del Estado</materia>
+        <materia codigo="5541">Pensiones</materia>
+        <materia codigo="5935">Régimen General de la Seguridad Social</materia>
+        <materia codigo="6499">Seguridad Social</materia>
+        <materia codigo="6518">Seguro obligatorio de vejez e invalidez</materia>
+      </materias>
+      <notas>
+        <nota>Efectos con la salvedad indicada en la disposición final 3, el 1 de enero de 2027.</nota>
+      </notas>
+      <referencias>
+        <anteriores>
+          <anterior>
+            <id_norma>BOE-A-2022-22128</id_norma>
+            <relacion codigo="401">PRORROGA</relacion>
+            <texto>, en la forma señalada, el contenido de los títulos IV, VIII y las disposiciones adicionales concordantes de la Ley 31/2022, de 23 de diciembre</texto>
+          </anterior>
+          <anterior>
+            <id_norma>BOE-A-2003-21614</id_norma>
+            <relacion codigo="440">DE CONFORMIDAD con</relacion>
+            <texto>el art. 55.1 de la Ley 47/2003, de 26 de noviembre</texto>
+          </anterior>
+          <anterior>
+            <id_norma>BOE-A-1997-25336</id_norma>
+            <relacion codigo="440">DE CONFORMIDAD con</relacion>
+            <texto>el art. 21.3 de la Ley 50/1997, de 27 de noviembre</texto>
+          </anterior>
+        </anteriores>
+        <posteriores>
+          <posterior>
+            <id_norma>BOE-A-2026-27038</id_norma>
+            <relacion codigo="301">SE PUBLICA  Acuerdo de convalidación</relacion>
+            <texto>, por Resolución de 22 de diciembre</texto>
+          </posterior>
+        </posteriores>
+      </referencias>
+    </analisis>
+  </data>
+</response>
