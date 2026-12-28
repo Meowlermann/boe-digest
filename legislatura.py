@@ -59,9 +59,9 @@ def campana_29n(valor: str | None = None) -> bool:
     return disuelta(valor)
 
 
-def _enlace_rd() -> str:
+def _enlace_rd(texto: str = "Real Decreto 806/2026 en el BOE") -> str:
     return (f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">'
-            'Real Decreto 806/2026 en el BOE</a>')
+            f'{texto}</a>')
 
 
 # --- aviso de legislatura (/diputados/, fichas de diputado, grupo y provincia) --
@@ -93,7 +93,7 @@ def etiqueta_aviso(valor: str | None = None) -> str:
 
 def aviso_legislatura(valor: str | None = None) -> str:
     return ('<p class="aviso-leg" role="note"><b>' + etiqueta_aviso(valor) + '</b> '
-            + frase_constitucion(valor) + _enlace_rd() + '</p>')
+            + frase_constitucion(valor) + _enlace_rd(etiqueta_decreto_aviso(valor)) + '</p>')
 
 
 def etiqueta_buscador(valor: str | None = None) -> str:
@@ -190,7 +190,29 @@ def aviso_elecciones(aviso_noche: str, valor: str | None = None) -> str:
     """Aviso de /elecciones/2026/ y de sus páginas por circunscripción."""
     if disuelta(valor):
         return aviso_noche
-    return '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.</p>'
+    return ('<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.'
+            + mencion_constitucion_elecciones(valor) + '</p>')
+
+
+def despues(valor: str | None = None) -> bool:
+    """Estados posteriores a la constitución de las nuevas Cortes."""
+    return not disuelta(valor)
+
+
+def mencion_constitucion_elecciones(valor: str | None = None) -> str:
+    """Frase para /elecciones/2026/ junto al aviso de resultados."""
+    if not despues(valor):
+        return ""
+    return (f" Las Cortes de la {NUEVA} se constituyeron el {FECHA_CONSTITUCION}. "
+            f"Las 350 fichas de diputados publicadas corresponden a la {LEG_NOMBRE} (archivo).")
+
+
+def etiqueta_decreto_aviso(valor: str | None = None) -> str:
+    """Texto del enlace al RD 806/2026 tras el aviso de legislatura. Después de
+    la constitución, el aviso ya acaba en «en el BOE»: el enlace dice qué es."""
+    if disuelta(valor):
+        return "Real Decreto 806/2026 en el BOE"
+    return "Real Decreto 806/2026, de disolución y convocatoria"
 
 
 def resultados_pendientes(valor: str | None = None) -> bool:

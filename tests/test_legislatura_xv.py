@@ -52,7 +52,7 @@ class Constante(unittest.TestCase):
             'Las 350 fichas de diputados publicadas corresponden a la XV Legislatura (archivo), '
             'a la espera de la proclamación oficial de electos por la Junta Electoral Central en el BOE. '
             '<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742" '
-            'rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>')
+            'rel="noopener" target="_blank">Real Decreto 806/2026, de disolución y convocatoria</a></p>')
         self.assertIn("&_iniciativas_legislatura=XV&_iniciativas_id={exp}", __import__("preguntas").DETALLE)
 
 

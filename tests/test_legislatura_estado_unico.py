@@ -114,7 +114,9 @@ class TextosConstituidas(unittest.TestCase):
 
     def test_elecciones(self):
         self.assertEqual(el._aviso_publicado() if not _hay_resultados() else "",
-                         '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.</p>')
+                         '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE. '
+                         'Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026. '
+                         'Las 350 fichas de diputados publicadas corresponden a la XV Legislatura (archivo).</p>')
         self.assertNotIn("La noche del 29-N", el.AVISO_29N)
 
     def test_decretos_ley(self):
@@ -227,6 +229,82 @@ class ValidoHasta(unittest.TestCase):
             self.assertIn("desconocido", h[0]["detalle"])
         finally:
             shutil.rmtree(tmp)
+
+
+class Informe77(unittest.TestCase):
+    """Arreglos del informe 77: textos de campaña en pasado y menciones de la XVI."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.datos = el.cargar()
+
+    def frase(self, n, a, nombre="Madrid", estado=None):
+        c = {"escanos": n, "escanos_anterior": a}
+        if estado is None:
+            return el.frase_escanos(c, nombre, self.datos)
+        with mock.patch.object(leg, "ESTADO_LEGISLATURA", estado):
+            return el.frase_escanos(c, nombre, self.datos)
+
+    def test_subida_madrid(self):
+        h = self.frase(38, 37)
+        self.assertIn("Madrid eligió <b>38</b> diputados", h)
+        self.assertIn("El reparto cambió:</b> el 29-N hubo 38 escaños en juego, frente a los 37 de la XV Legislatura", h)
+        self.assertNotIn("elige", h)
+        self.assertNotIn("que acaba", h)
+
+    def test_bajada_cadiz(self):
+        h = self.frase(8, 9, "Cádiz")
+        self.assertIn("Cádiz eligió <b>8</b> diputados", h)
+        self.assertIn("hubo 8 escaños en juego, frente a los 9 de la XV Legislatura", h)
+
+    def test_mismo_numero(self):
+        h = self.frase(7, 7, "Asturias")
+        self.assertIn("Asturias eligió <b>7</b> diputados", h)
+        self.assertNotIn("reparto", h)
+
+    def test_singular_ceuta_melilla(self):
+        for nombre in ("Ceuta", "Melilla"):
+            h = self.frase(1, 1, nombre)
+            self.assertIn(f"{nombre} eligió <b>1</b> diputado", h)
+        h = self.frase(1, 2, "Ceuta")
+        self.assertIn("hubo 1 escaño en juego, frente a los 2 de la XV Legislatura", h)
+        h = self.frase(2, 1, "Ceuta")
+        self.assertIn("hubo 2 escaños en juego, frente al 1 de la XV Legislatura", h)
+
+    def test_disueltas_conserva_el_presente(self):
+        h = self.frase(38, 37, estado="disueltas")
+        self.assertIn("Madrid elige <b>38</b> diputados", h)
+        self.assertIn("de la legislatura que acaba", h)
+
+    def test_aviso_elecciones_menciona_la_xvi(self):
+        a = leg.aviso_elecciones(el.AVISO_NOCHE_29N)
+        self.assertIn("pendientes de la JEC en el BOE.", a)
+        self.assertIn("Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026.", a)
+        self.assertIn("Las 350 fichas de diputados publicadas corresponden a la XV Legislatura (archivo).", a)
+        self.assertEqual(leg.mencion_constitucion_elecciones("disueltas"), "")
+
+    def test_hub_en_pasado(self):
+        self.assertEqual(el._leg_anterior(), "la XV Legislatura")
+        src = (RAIZ / "elecciones.py").read_text(encoding="utf-8")
+        self.assertIn('{"Se eligieron" if pasado else "Se eligen"}', src)
+        self.assertIn('{"repitieron" if pasado else "repiten"}', src)
+
+    def test_enlace_del_decreto_sin_repetir_en_el_boe(self):
+        a = build.AVISO_LEGISLATURA
+        self.assertEqual(a.count("en el BOE"), 1)
+        self.assertIn("Real Decreto 806/2026, de disolución y convocatoria</a>", a)
+        self.assertEqual(leg.etiqueta_decreto_aviso("disueltas"), "Real Decreto 806/2026 en el BOE")
+        b = build.buscador_diputados([], {})
+        self.assertIn("Real Decreto 806/2026, de disolución y convocatoria</a>", b)
+
+    def test_cobertura_sin_de_hoy(self):
+        dia = {"cortes": {"coverage": {"nota": "Sin sesión de control nueva desde el miércoles 30 de septiembre de 2026."}}}
+        oculto, h = build.render_coverage_note_ssr(dia)
+        self.assertFalse(oculto)
+        self.assertTrue(h.startswith("<b>Cobertura del Congreso:</b>"))
+        with mock.patch.object(leg, "ESTADO_LEGISLATURA", "disueltas"):
+            _, h = build.render_coverage_note_ssr(dia)
+        self.assertTrue(h.startswith("<b>Cobertura de hoy:</b>"))
 
 
 if __name__ == "__main__":

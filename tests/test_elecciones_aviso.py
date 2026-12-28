@@ -56,11 +56,14 @@ class Aviso(unittest.TestCase):
         self.assertEqual(re.findall(r'href="([^"]+)"', el.AVISO_NOCHE_29N), [el.INFOELECTORAL_URL])
         # PR-U1: publicado hoy, con la XVI constituida.
         self.assertEqual(el.AVISO_29N,
-                         '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.</p>')
+                         '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE. '
+                         'Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026. '
+                         'Las 350 fichas de diputados publicadas corresponden a la XV Legislatura (archivo).</p>')
 
     def test_sin_cifras_propias(self):
         texto = re.sub(r"<[^>]+>", "", el.AVISO_29N)
-        texto = texto.replace("29-N", "")
+        texto = texto.replace("29-N", "").replace("23 de diciembre de 2026", "").replace("350 fichas", "")
+        texto = texto.replace("XVI", "").replace("XV", "")
         self.assertIsNone(re.search(r"\d", texto), texto)
 
     def test_sin_tarjeta_ni_subrayado(self):

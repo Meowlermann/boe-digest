@@ -2955,7 +2955,10 @@ def render_coverage_note_ssr(day: dict) -> tuple[bool, str]:
     nota = cov["nota"].replace(NOTA_SENADO_INACTIVO, "").strip()
     if not nota:
         return True, ""
-    return False, f'<b>Cobertura de hoy:</b> {esc_html(nota)}'
+    # PR-U1 (informe 77): tras la constitución, la nota habla de la última
+    # sesión de control de la XV; «de hoy» confundía con el estado de la XVI.
+    rotulo = "Cobertura de hoy:" if legislatura.disuelta() else "Cobertura del Congreso:"
+    return False, f'<b>{rotulo}</b> {esc_html(nota)}'
 
 
 def estado_cortes_sin_feed(day: dict) -> tuple[str, str, str]:
@@ -6876,7 +6879,7 @@ def buscador_diputados(fichas: list, por_prov: dict) -> str:
     return (
         '<section class="dip-busca" aria-labelledby="dip-busca-t">'
         f'<p class="dip-busca-leg" id="dip-busca-t"><b>Busca a tus diputados</b> · <b>{legislatura.etiqueta_buscador()}</b> · '
-        f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>'
+        f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">{legislatura.etiqueta_decreto_aviso()}</a></p>'
         '<form id="dip-busca-prov" class="dip-busca-f" action="#circunscripciones" role="search" aria-label="Por circunscripción">'
         '<label for="dip-prov">Provincia</label>'
         f'<span class="dip-busca-c"><select id="dip-prov" name="p"><option value="">Elige una…</option>{provs}</select>'
