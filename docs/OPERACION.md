@@ -394,3 +394,22 @@ Los domingos, si la historia de `datos` pasa de 300 commits o de 150 MB,
 y hace `push --force-with-lease` **solo a esa rama**. Es la única excepción
 a la regla de no forzar un push (AGENTS.md). El contenido no cambia; solo
 se pierde la historia de `datos`.
+
+## Investidura y Gobierno en funciones: actualizar /investidura/
+
+La página `/investidura/` la genera `investidura.py` en cada render, sin red,
+después de las fichas de `/normas/`. Reúne reales decretos y reales
+decretos-leyes publicados desde el 29-11-2026 (incluido) de las ediciones de
+`data/`, los resúmenes de `data/semanas/` y `state/nombramientos.json`,
+`state/provincias.json` y `state/empleo.json`. Elimina duplicados por
+identificador BOE. Solo enlaza a `/normas/` si la ficha existe; siempre enlaza
+al BOE. La lista no cubre todo el BOE y la página lo indica.
+
+Cuando una fuente oficial publique una ronda, una propuesta o una votación de
+investidura, añadir el hito en `legislatura.HITOS_INVESTIDURA` como tupla
+`(fecha ISO, texto, URL oficial, rótulo del enlace)`, cambiar
+`legislatura.ESTADO_LEGISLATURA` si procede y revisar los textos de
+`estado_investidura()` y `estado_gobierno()`. Las frases temporales tienen
+`valido_hasta` el 31-01-2027: es una fecha de revisión editorial, no un plazo
+constitucional, y no se publica. Nunca calcular ni publicar fechas límite de la
+investidura.

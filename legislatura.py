@@ -219,6 +219,7 @@ def bloque_portada(valor: str | None = None) -> str | None:
             '<li><a href="/normas/">Normas, una a una&nbsp;→</a></li>'
             '<li><a href="/empleo/">Empleo público&nbsp;→</a></li>'
             '<li><a href="/elecciones/2026/">Elecciones del 29-N: candidaturas por provincia&nbsp;→</a></li>'
+            '<li><a href="/investidura/">Investidura y Gobierno en funciones&nbsp;→</a></li>'
             '</ul></section>')
 
 
@@ -293,6 +294,47 @@ def entradilla_decretos_ley(valor: str | None = None) -> str:
             "de las dos, se dice.")
 
 
+# --- /investidura/ -------------------------------------------------------------
+
+ENLACE_INVESTIDURA = ('<p class="inv-acceso"><a href="/investidura/">'
+                      'Investidura y Gobierno en funciones&nbsp;→</a></p>')
+
+# Rondas, propuestas y votaciones de investidura de la XVI Legislatura.
+# Solo hitos con fuente oficial concreta: (fecha ISO, texto, URL oficial, rótulo).
+# Se añaden a mano en una PR; aquí no se deduce nada de otras fuentes.
+HITOS_INVESTIDURA: tuple = ()
+
+# Las fechas valido_hasta de /investidura/ son revisiones editoriales. No son
+# plazos constitucionales ni se publican en la web.
+
+
+def estado_investidura(valor: str | None = None) -> list[str]:
+    """Frases temporales sobre la investidura, según el estado único."""
+    e = estado(valor)
+    if e == DISUELTAS:
+        return ["Las Cortes están disueltas.",
+                "Sin candidato propuesto oficialmente todavía."]
+    if e == CONSTITUIDAS:
+        return ["Sin candidato propuesto oficialmente todavía.",
+                "Esta web no tiene registradas rondas de consultas ni votaciones de investidura."
+                if not HITOS_INVESTIDURA else
+                "Las rondas, propuestas y votaciones con fuente oficial figuran en la cronología."]
+    if e == INVESTIDURA:
+        return ["La XVI Legislatura está en periodo de investidura.",
+                "Las rondas, propuestas y votaciones con fuente oficial figuran en la cronología."
+                if HITOS_INVESTIDURA else
+                "Esta web todavía no tiene registrada una propuesta de candidato ni una votación de investidura."]
+    return ["La XVI Legislatura está en funcionamiento ordinario."]
+
+
+def estado_gobierno(valor: str | None = None) -> str:
+    e = estado(valor)
+    if e == ORDINARIA:
+        return ""
+    return ("Tras las elecciones generales del 29 de noviembre de 2026, el Gobierno cesante "
+            "continúa en funciones hasta la toma de posesión del nuevo Gobierno.")
+
+
 # --- frases temporales --------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -316,6 +358,12 @@ FRASES_TEMPORALES = (
                   LIMITE_PROCLAMACION, "bloque de arriba de la portada"),
     FraseTemporal("elecciones-resultados-pendientes", (CONSTITUIDAS, INVESTIDURA, ORDINARIA),
                   LIMITE_PROCLAMACION, "/elecciones/2026/ y sus 52 páginas por circunscripción"),
+    FraseTemporal("investidura-sin-candidato", (DISUELTAS, CONSTITUIDAS),
+                  dt.date(2027, 1, 31), "/investidura/: candidato, rondas y votaciones"),
+    FraseTemporal("investidura-en-periodo", (INVESTIDURA,),
+                  dt.date(2027, 1, 31), "/investidura/: periodo de investidura"),
+    FraseTemporal("investidura-gobierno-en-funciones", (DISUELTAS, CONSTITUIDAS, INVESTIDURA),
+                  dt.date(2027, 1, 31), "/investidura/: Gobierno en funciones"),
     FraseTemporal("constitucion-fijada", (DISUELTAS,), dt.date(2026, 12, 23),
                   "aviso de legislatura mientras las Cortes estaban disueltas"),
 )

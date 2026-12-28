@@ -376,7 +376,13 @@ class Parciales(unittest.TestCase):
             self.assertTrue(v.comprobar_legislatura(raiz, despues))
             (raiz / "curated" / "resultados_29n.json").write_text(json.dumps(self.r), encoding="utf-8")
             (raiz / "curated" / "senadores_29n.json").write_text(json.dumps(self.s), encoding="utf-8")
-            self.assertEqual(v.comprobar_legislatura(raiz, despues), [])
+            # La proclamación retira sus avisos; las frases de /investidura/
+            # son independientes y siguen protegidas por su valido_hasta.
+            restantes = v.comprobar_legislatura(raiz, despues)
+            self.assertEqual(len(restantes), 2)
+            for clave in ("investidura-sin-candidato", "investidura-gobierno-en-funciones"):
+                self.assertTrue(any(f"«{clave}»" in h["detalle"] and h["nivel"] == v.GRAVE
+                                    for h in restantes), clave)
 
     def test_css(self):
         css = (RAIZ / "assets" / "style.css").read_text(encoding="utf-8")
