@@ -7465,6 +7465,7 @@ def renderizar_diputados(fichas: list) -> list:
     # añaden la capa interactiva encima. Si el script no carga, lo de debajo
     # sigue siendo una página completa.
     cuerpo = (
+        legislatura.ENLACE_INVESTIDURA +
         nota_diputacion_permanente(fichas, dp) +
         f'<div class="hemi-caja">{hemi}<ul class="leyenda-grupos">{leyenda}</ul></div>'
         f'<div id="hemiciclo-app" data-src="../datos/parlamento.json"></div>'
@@ -7876,6 +7877,7 @@ def renderizar_mapa(dias: list, fichas_dip: list) -> list:
                 + ediciones)
         + '<h2 class="rotulo">Parlamento</h2>'
         + lista([("/diputados/", "El hemiciclo: los 350 diputados", len(fichas_dip or []) or ""),
+                 ("/investidura/", "Investidura y Gobierno en funciones", ""),
                  ("/diputados/todos/", "Los 350 diputados, uno a uno", len(fichas_dip or []) or ""),
                  ("/votaciones/", "Votaciones del Pleno: quién votó qué", ""),
                  ("/seguimiento/", "Seguimiento: qué se tramita, cómo se vota y qué se pregunta", ""),
@@ -8293,6 +8295,20 @@ def cargar_dias(limite: int | None = MAX_DAYS) -> list[dict]:
     return dias
 
 
+def renderizar_investidura(todos: list[dict]) -> list[dict]:
+    """/investidura/: después de las normas, para enlazar solo fichas que existen."""
+    if not TEMPLATE_NORMA.exists():
+        return []
+    import investidura
+    complementarios = investidura.cargar_complementarios(ROOT, DATA_DIR, log)
+    return investidura.generar_paginas({
+        "fmt_date_es": fmt_date_es, "jsonld_script": jsonld_script,
+        "pagina_suelta": _pagina_suelta,
+        "plantilla": TEMPLATE_NORMA.read_text(encoding="utf-8"),
+        "site_url": SITE_URL, "raiz": ROOT, "normas_dir": NORMAS_DIR,
+    }, todos, complementarios)
+
+
 def renderizar(archivo_ids: list[str] | None = None) -> None:
     """Genera el sitio.
 
@@ -8441,6 +8457,10 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
     renderizar_index(dias)
     entradas = renderizar_ediciones(sorted(a_pintar, key=lambda d: d["id"], reverse=True))
     renderizar_normas(a_pintar)
+    try:
+        extras += renderizar_investidura(todos)
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"investidura/: no se pudo generar ({exc})")
     fichas = indice_normas(todos)
     extras += renderizar_temas(todos) + renderizar_plazos(todos)
     try:

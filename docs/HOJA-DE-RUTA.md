@@ -265,6 +265,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   `tools/generar_decretos_ley.py` (ver OPERACION). Pendiente de decidir:
   si se regenera sola, lo que exigiría tocar los crons o la extracción.
 
+- **«Cortes: investidura y Gobierno en funciones»** (rama `cortes/investidura-y-funciones`, pendiente de revisión y fusión): nueva página `/investidura/` con el artículo 99 de la Constitución, la cronología de la XVI Legislatura, los límites del Gobierno en funciones (artículo 21 de la Ley 50/1997) y los reales decretos y reales decretos-leyes guardados desde el 29-11-2026. Debe estar lista antes del 11–12 de enero de 2027.
+
 ## Tanda F (empleo)
 
 Aprobada por Dirección el 22 de noviembre de 2026.
