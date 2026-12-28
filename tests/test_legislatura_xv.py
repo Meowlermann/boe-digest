@@ -47,10 +47,10 @@ class Constante(unittest.TestCase):
         self.assertEqual(build.LEGISLATURA_DISUELTA, "XV Legislatura")
         self.assertEqual(
             build.AVISO_LEGISLATURA,
-            '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> '
-            'Estos datos son de los diputados de la XV Legislatura. '
-            'La sesión constitutiva de las Cortes de la XVI Legislatura está fijada '
-            'para el 23 de diciembre de 2026. '
+            '<p class="aviso-leg" role="note"><b>XVI Legislatura constituida.</b> '
+            'Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026. '
+            'Las 350 fichas de diputados publicadas corresponden a la XV Legislatura (archivo), '
+            'a la espera de la proclamación oficial de electos por la Junta Electoral Central en el BOE. '
             '<a href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742" '
             'rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>')
         self.assertIn("&_iniciativas_legislatura=XV&_iniciativas_id={exp}", __import__("preguntas").DETALLE)

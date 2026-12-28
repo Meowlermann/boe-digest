@@ -47,12 +47,16 @@ class Aviso(unittest.TestCase):
                 self.assertNotIn("Infoelectoral", str(frag.get(campo, "")), (nombre, campo))
 
     def test_enlace_oficial_y_app(self):
-        self.assertIn('<a href="https://infoelectoral.interior.gob.es/">Infoelectoral</a>', el.AVISO_29N)
-        self.assertIn("<b>La noche del 29-N</b>, aquí no se publica el recuento.", el.AVISO_29N)
-        self.assertIn("su aplicación oficial (desconfía de apps con nombres parecidos)", el.AVISO_29N)
-        self.assertNotIn("Elecciones Generales 2026", el.AVISO_29N)   # sin el nombre exacto de la app
-        self.assertIn("Junta Electoral Central en el BOE", el.AVISO_29N)
-        self.assertEqual(re.findall(r'href="([^"]+)"', el.AVISO_29N), [el.INFOELECTORAL_URL])
+        # El aviso de la noche se conserva para el estado «disueltas».
+        self.assertIn('<a href="https://infoelectoral.interior.gob.es/">Infoelectoral</a>', el.AVISO_NOCHE_29N)
+        self.assertIn("<b>La noche del 29-N</b>, aquí no se publica el recuento.", el.AVISO_NOCHE_29N)
+        self.assertIn("su aplicación oficial (desconfía de apps con nombres parecidos)", el.AVISO_NOCHE_29N)
+        self.assertNotIn("Elecciones Generales 2026", el.AVISO_NOCHE_29N)   # sin el nombre exacto de la app
+        self.assertIn("Junta Electoral Central en el BOE", el.AVISO_NOCHE_29N)
+        self.assertEqual(re.findall(r'href="([^"]+)"', el.AVISO_NOCHE_29N), [el.INFOELECTORAL_URL])
+        # PR-U1: publicado hoy, con la XVI constituida.
+        self.assertEqual(el.AVISO_29N,
+                         '<p class="elec-aviso"><b>Resultados oficiales:</b> pendientes de la JEC en el BOE.</p>')
 
     def test_sin_cifras_propias(self):
         texto = re.sub(r"<[^>]+>", "", el.AVISO_29N)

@@ -23,6 +23,7 @@ resoluciones de convalidación o derogación que traigan las ediciones del sitio
 """
 from __future__ import annotations
 
+import legislatura  # estado único de legislatura (PR-U1)
 import html
 import json
 import pathlib
@@ -71,11 +72,10 @@ ETIQUETAS_RESOLUCION = {
 }
 SIN_VOTACION = "Aún sin votación publicada"
 
-ENTRADILLA = ("Qué ha pasado con cada decreto-ley que el Gobierno aprueba sin pasar antes por las Cortes: "
-              "el Congreso (con las Cortes disueltas, su Diputación Permanente) tiene que convalidarlo o "
-              "derogarlo. Desde el 14/2026 hasta el más reciente. El estado sale de la ficha del expediente "
-              "en el Congreso o, si aún no la hay, de la resolución publicada en el BOE; si no hay ninguna "
-              "de las dos, se dice.")
+# Desde PR-U1, el órgano que convalida sale del estado único de legislatura
+# (legislatura.py): la Diputación Permanente solo con las Cortes disueltas;
+# después, el Pleno del Congreso.
+ENTRADILLA = legislatura.entradilla_decretos_ley()
 
 
 def _esc(s) -> str:

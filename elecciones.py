@@ -45,6 +45,7 @@ distintas de la del RD. No se calcula ninguna fecha.
 
 from __future__ import annotations
 
+import legislatura  # estado único de legislatura (PR-U1)
 import json
 import pathlib
 import re
@@ -454,11 +455,28 @@ def circ_congreso(circ_rd: str) -> str:
 # lo primero; en las páginas de provincia, tras el índice de candidaturas, para
 # que las candidaturas sigan en la primera pantalla a 375×812.
 INFOELECTORAL_URL = "https://infoelectoral.interior.gob.es/"
-AVISO_29N = (
+AVISO_NOCHE_29N = (
     '<p class="elec-aviso"><b>La noche del 29-N</b>, aquí no se publica el recuento. '
     f'El escrutinio provisional lo difunde el Ministerio del Interior en <a href="{INFOELECTORAL_URL}">'
     'Infoelectoral</a> y en su aplicación oficial (desconfía de apps con nombres parecidos). '
     'Los resultados oficiales los publica la Junta Electoral Central en el BOE.</p>')
+# El aviso que se publica: el de la noche solo con las Cortes disueltas; después,
+# «Resultados oficiales: pendientes de la JEC en el BOE» (PR-U1).
+AVISO_29N = legislatura.aviso_elecciones(AVISO_NOCHE_29N)
+
+
+
+def _aviso_publicado() -> str:
+    """Aviso de resultados. Si la proclamación de la JEC ya está cargada
+    (curated/resultados_29n.json), no se dice que está pendiente."""
+    if legislatura.resultados_pendientes():
+        try:
+            import resultados_29n as rs
+            if rs.cargar():
+                return ""
+        except Exception:                                      # noqa: BLE001
+            pass
+    return AVISO_29N
 
 
 # --- imagen para redes por provincia (tanda E5) --------------------------------
@@ -952,7 +970,7 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
                   # índice: vacío mientras no exista curated/resultados_29n.json.
                   + _resultados(h, c["circunscripcion"], nombre)
                   # Tras el índice: las candidaturas, en la primera pantalla (informe 41).
-                  + AVISO_29N
+                  + _aviso_publicado()
                   + nota_np + bloques
                   + f'<p class="elec-mas"><a href="/diputados/provincia-{_esc(slug)}.html#prov-reparto">Reparto '
                     f'de escaños de {_esc(nombre)} en la legislatura disuelta&nbsp;→</a> · '
@@ -996,7 +1014,7 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
                if c.get("escanos_anterior") is not None and c["escanos_anterior"] != c["escanos"]]
     url = f"{site}{HUB}"
     titulo = "Elecciones generales del 29-N de 2026: candidaturas al Congreso por provincia"
-    cuerpo = (AVISO_29N + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> convoca '
+    cuerpo = (_aviso_publicado() + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> convoca '
               f'elecciones generales para el {_esc(datos["fecha_literal"])}. Se eligen <b>{total}</b> '
               f'diputados en {len(datos["circunscripciones"])} circunscripciones. Cada página tiene las '
               f'candidaturas proclamadas al Congreso, en el orden del BOE, y qué diputados de la '
