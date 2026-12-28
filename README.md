@@ -14,7 +14,10 @@ Todo ocurre dentro de GitHub, sin servidores:
 
 1. Cuatro veces al día (07:40, 08:40, 14:40 y 21:40 en verano; 06:40, 07:40, 13:40 y 20:40 en invierno: cron en UTC fijo, ver ARQUITECTURA.md §3), un Worker de Cloudflare
    (`disparador/`) lanza el workflow `.github/workflows/daily.yml`, que ejecuta
-   `build.py`. El workflow conserva sus propios cron como respaldo. Cada pase rehace
+   `build.py`. El workflow conserva tres cron propios como respaldo (05:37, 08:23 y
+   13:07 UTC: 06:37, 09:23 y 14:07 en invierno; 07:37, 10:23 y 15:07 en verano). El
+   pase de la noche no tiene respaldo a propósito, para no abrir la edición del día
+   siguiente pasada la medianoche UTC. Cada pase rehace
    la edición del día: por la mañana entra el BOE; a mediodía y por la noche, lo que
    haya publicado el Congreso (preguntas, tramitación, votaciones).
 2. `build.py` descarga el sumario del BOE del día y las últimas publicaciones oficiales del
@@ -138,17 +141,21 @@ en disco y lleva el registro en `state/ediciones.json`.
 
 ### IndexNow
 
-Tras cada publicación con cambios, el workflow avisa por
+Tras desplegar, el workflow «Publicar» (`publicar.yml`) avisa por
 [IndexNow](https://www.indexnow.org/) a Bing, Yandex, Seznam, Naver, Yep e
-Internet Archive de las URLs que han cambiado. No hace falta cuenta en ninguno:
-la clave se sirve desde el propio sitio (`<clave>.txt` en la raíz del
-repositorio) y su ubicación delimita lo que se puede enviar, que aquí es todo
-`/boe-digest/`. Si un buscador no responde, el paso no tumba la edición.
+Internet Archive de las URLs que han cambiado. `build.py` deja la lista en
+`indexnow.json` (host `terceracamara.es`, clave servida en
+`https://terceracamara.es/<clave>.txt`, hasta 1.000 URLs: portada, archivo,
+páginas cambiadas y fichas del día). El aviso solo sale en los modos `diario` y
+`archivo`, después de un despliegue correcto; un repintado (`render`, por
+ejemplo tras fusionar código en `main`) no avisa. No hace falta cuenta en
+ningún buscador, y si uno no responde, el paso no tumba la publicación
+(`continue-on-error`).
 
 Google no participa en IndexNow y retiró el ping de sitemaps en 2023, así que
-ahí hace falta Search Console. El sitio está dado de alta como propiedad de tipo
-*prefijo de URL* (`https://meowlermann.github.io/boe-digest/`) y verificado por
-dos vías a la vez, a propósito:
+ahí hace falta Search Console. El sitio está dado de alta como propiedad de
+**dominio** (`sc-domain:terceracamara.es`), que cubre todo el dominio, y la
+verificación sigue apoyada en dos vías a la vez, a propósito:
 
 - la etiqueta `<meta name="google-site-verification">` en `template.html`, y
 - el fichero `googlec4619d97b763e0b5.html` en la raíz.
@@ -175,10 +182,28 @@ Están en el `SYSTEM_PROMPT` de `build.py` y son innegociables:
 
 ## Puesta en marcha
 
-1. **Settings → Pages**: origen `Deploy from a branch`, rama `main`, carpeta `/ (root)`.
+1. **Settings → Pages**: origen **GitHub Actions** (despliegue por artefacto). El
+   workflow «Publicar» (`publicar.yml`) monta `_site/` con `tools/montar_sitio.py`
+   según `tools/publicables.txt`, lo sube con `actions/upload-pages-artifact` y lo
+   despliega con `actions/deploy-pages`. No se usa «Deploy from a branch»: el HTML
+   generado no está en ninguna rama. «Publicar» se lanza con un push a `main`
+   (modo `render`), desde «Edición diaria» y «Archivo histórico», o a mano.
 2. **Settings → Actions → General → Workflow permissions**: `Read and write permissions`.
 3. (Opcional) Configurar `LLM_BASE_URL`, `LLM_MODEL` y `LLM_API_KEY` como se indica arriba.
 4. **Actions → Edición diaria → Run workflow** para la primera ejecución.
+
+## Otros workflows
+
+Todos los cron están en UTC fijo y no siguen el cambio de hora.
+
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| Integración continua (`ci.yml`) | cada pull request hacia `main`, y a mano | renderiza sin red y pasa `tools/verificar.py` |
+| Compactar datos (`compactar-datos.yml`) | domingos 03:17 UTC (04:17 en invierno, 05:17 en verano) | mide la rama `datos` y la compacta si pasa de los umbrales |
+| Observabilidad de producción (`observabilidad.yml`) | cada día 09:50 UTC (10:50 en invierno, 11:50 en verano) | comprueba que la edición del día está publicada |
+| Vigilante de despliegues (`vigilante.yml`) | cada día 07:40, 14:40 y 21:40 UTC (08:40, 15:40 y 22:40 en invierno) | cancela ejecuciones atascadas más de 60 minutos en «waiting» |
+| Lighthouse (`lighthouse.yml`) | lunes 10:15 UTC (11:15 en invierno, 12:15 en verano), y en PR que toquen su configuración | mide rendimiento y accesibilidad de producción |
+| Archivo histórico (`archivo.yml`) | solo a mano | rellena ediciones pasadas por tramos |
 
 ## Ejecutar en local
 
@@ -218,4 +243,7 @@ llms.txt                    descripción del sitio para agentes/IA (estático, n
 <clave>.txt                 clave de IndexNow (estático, no tocar ni renombrar)
 robots.txt                  sin restricciones para ningún rastreador (estático)
 .github/workflows/daily.yml automatización diaria
+.github/workflows/publicar.yml  construye y despliega el artefacto de GitHub Pages
+.github/workflows/ci.yml    integración continua de cada pull request
+disparador/                 Worker de Cloudflare que lanza los pases diarios
 ```

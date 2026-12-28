@@ -30,7 +30,7 @@ import re
 
 REVISION = "2026-11-02"
 # El aviso legal cambió su texto sobre la IA el 12-11-2026; las otras dos no.
-REVISION_AVISO = "2026-11-12"
+REVISION_AVISO = "2026-12-28"
 CONTACTO = "contacto@terceracamara.es"
 
 
@@ -192,6 +192,11 @@ desnaturaliza su sentido, y se indica la fecha del documento.</li>
 </ul>
 <p>Este es un medio no oficial, sin relación con la Agencia Estatal Boletín Oficial del Estado ni con
 las Cortes Generales. Ninguna de estas instituciones participa en este proyecto, lo patrocina ni lo respalda.</p>
+<p>Elaboración propia: resúmenes, titulares, clasificaciones, cifras agregadas y rankings. Cada pieza
+enlaza al documento oficial e indica su fecha de publicación; la fecha de la página va en la cabecera.
+En las citas literales, entre comillas, la fuente de los datos es la Agencia Estatal Boletín Oficial del
+Estado. Solo es oficial lo publicado en boe.es; los textos consolidados de legislación tienen carácter
+meramente informativo. No es asesoramiento legal ni fiscal.</p>
 
 <h2 class="rotulo">Responsabilidad y enlaces</h2>
 <p>Ponemos cuidado en que la información sea fiel a la fuente y se corrige en cuanto se detecta
