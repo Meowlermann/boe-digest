@@ -41,7 +41,7 @@ class Reparto(unittest.TestCase):
 
     def test_html(self):
         h = el.reparto_html(GENTE, "Madrid", GRUPO)
-        self.assertIn("Reparto de escaños en la legislatura disuelta", h)
+        self.assertIn("Reparto de escaños en la XV Legislatura", h)
         self.assertIn("Los 6 escaños de Madrid", h)
         self.assertIn('<td><span class="grp">Grupo Mixto: 1</span><span class="grp">Grupo Sumar: 1</span></td>', h)
         self.assertIn('<td><span class="grp">Grupo PP</span></td>', h)               # un solo grupo: sin número
@@ -59,7 +59,7 @@ class Faq(unittest.TestCase):
     def test_preguntas(self):
         qs = [q for q, _ in self.p]
         self.assertEqual(len(qs), 5)
-        self.assertEqual(qs[0], "¿Cuántos diputados elige Madrid en las elecciones del domingo 29 de noviembre de 2026?")
+        self.assertEqual(qs[0], "¿Cuántos diputados eligió Madrid en las elecciones del domingo 29 de noviembre de 2026?")
         r = dict(self.p)
         self.assertIn("7 diputados, según el", r[qs[0]])
         self.assertIn("En las elecciones de 2023 fueron 6", r[qs[0]])
@@ -73,11 +73,11 @@ class Faq(unittest.TestCase):
 
     def test_sin_cambio_ni_salientes(self):
         r = dict(el.faq_provincia(DATOS, "Ceuta", "Ceuta", "ceuta", GENTE[:1], [], GRUPO))
-        q0 = "¿Cuántos diputados elige Ceuta en las elecciones del domingo 29 de noviembre de 2026?"
+        q0 = "¿Cuántos diputados eligió Ceuta en las elecciones del domingo 29 de noviembre de 2026?"
         self.assertIn("1 diputado, según", r[q0])
         self.assertNotIn("2023", r[q0])
-        self.assertIn("El diputado por Ceuta no figura", r["¿Qué diputados de la legislatura disuelta se presentan de nuevo por Ceuta?"])
-        self.assertIn("1 candidatura proclamada", r["¿Cuántas candidaturas se presentan al Congreso por Ceuta?"])
+        self.assertIn("El diputado por Ceuta no figura", r["¿Qué diputados de la XV Legislatura se presentaron de nuevo por Ceuta?"])
+        self.assertIn("1 candidatura proclamada", r["¿Cuántas candidaturas se presentaron al Congreso por Ceuta?"])
 
     def test_sin_fechas_calculadas(self):
         texto = " ".join(q + r for q, r in self.p)
@@ -101,7 +101,7 @@ class RepitenDeOtraProvincia(unittest.TestCase):
         r = el._repiten(sal, madrid, "Madrid", lambda x: x)
         self.assertIn("1 de los 2 diputados por Madrid figura", r)
         self.assertIn(": A.", r)
-        self.assertIn("Figura también 1 diputado de la legislatura disuelta que lo era por otra provincia: V (Málaga).", r)
+        self.assertIn("Figura también 1 diputado de la XV Legislatura que lo era por otra provincia: V (Málaga).", r)
         todos = el._repiten([{"ficha": f} for f in madrid], madrid, "Madrid", lambda x: x)
         self.assertTrue(todos.startswith("Los 2 diputados por Madrid figuran"), todos)
         r = el._repiten(sal[1:], madrid, "Madrid", lambda x: x)
@@ -126,7 +126,7 @@ class RepitenDeOtraProvincia(unittest.TestCase):
                 self.assertIn(f'{el._esc(s["ficha"]["natural"])} ({el._esc(s["ficha"]["circunscripcion"])})', r, cc)
             if cc == "Madrid":   # el caso del informe 34
                 self.assertTrue(r.startswith("22 de los 37 diputados por Madrid figuran"), r)
-                self.assertIn("Figuran también 2 diputados de la legislatura disuelta", r)
+                self.assertIn("Figuran también 2 diputados de la XV Legislatura", r)
             if ajenos:
                 self.assertIn("por otra provincia", r, cc)
             else:

@@ -311,6 +311,13 @@ Aprobada el 24 de diciembre de 2026 («si, vamos con la tanda 3»):
   de las fichas `/normas/` de materia laboral o que citan el EBEP hacia `/empleo/` y `/empleo/sueldos-funcionarios.html`
   (365 normas en `datos`, entre ellas `BOE-A-2026-24700`). Ajuste M1 del informe 76: «Datos al…» de las fichas por organismo con la fecha del catálogo de empleo. #137 (PR-E5) se fusionó primero (`8e5789bb`, 26-12-2026); esta rama trae `main` con un merge.
 
+## Tanda urgente (diciembre de 2026)
+
+Aprobada el 28 de diciembre de 2026:
+
+- **PR-U1 «Legislatura: estado único XVI constituida y fin de textos 29-N»** (rama `legislatura/estado-unico-xvi-constituida`, abierta sin fusionar): estado único en `legislatura.py` (`constituidas`), textos en pasado de la constitución del 23-12-2026, las 350 fichas como archivo de la XV, bloque de transición en la portada en lugar del escaparate del 30 de septiembre, campaña del 29-N apagada, «Resultados oficiales: pendientes de la JEC en el BOE», Pleno del Congreso en el panel de decretos-ley, tarjeta de Cortes que distingue «sin publicaciones oficiales hoy» de «fallo al leer la fuente» y chequeo determinista de `valido_hasta` en `tools/verificar.py`. Arreglos del informe 77: `/elecciones/2026/` menciona la XVI constituida y el archivo de la XV, y los textos de campaña del hub, de las circunscripciones y de las 52 fichas de provincia van en pasado; enlace del decreto sin repetir «en el BOE» y «Cobertura del Congreso». Cuando se publique la proclamación de electos, hay que actualizar esas frases antes del 31-01-2027 o el verificador dará un grave.
+- **PR-U2 «Sitio: pie limpio y README al día»**: pie, README e inventario de ramas (sin borrar ninguna).
+
 ## Aparcado
 
 - **Senado en automático.** El WAF de Akamai devuelve 403 desde la box

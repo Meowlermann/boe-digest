@@ -33,7 +33,8 @@ class Buscador(unittest.TestCase):
 
     def test_sin_js_y_legislatura(self):
         self.assertIn('href="#circunscripciones"', self.h)
-        self.assertIn("XV Legislatura (disuelta)", self.h)
+        self.assertIn("XV Legislatura (archivo) · XVI Legislatura constituida", self.h)
+        self.assertNotIn("(disuelta)", self.h)
         self.assertIn('href="https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742"', self.h)
         self.assertTrue((RAIZ / "assets" / "dip-busca.js").exists())
 

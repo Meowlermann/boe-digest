@@ -74,10 +74,10 @@ class AvisoSinRecuadro(unittest.TestCase):
 
     def test_mismo_texto(self):
         a = build.AVISO_LEGISLATURA
-        self.assertTrue(a.startswith('<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> '
-                                     'Estos datos son de los diputados de la XV Legislatura. '
-                                     'La sesión constitutiva de las Cortes de la XVI Legislatura está fijada '
-                                     'para el 23 de diciembre de 2026. '))
+        # PR-U1: XVI constituida; el texto de «Legislatura disuelta» queda para el estado disueltas.
+        self.assertTrue(a.startswith('<p class="aviso-leg" role="note"><b>XVI Legislatura constituida.</b> '
+                                     'Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026. '))
+        self.assertNotIn("está fijada", a)
         self.assertEqual(build.plantilla_con_aviso('<dl class="ficha">').count("aviso-leg"), 1)
 
 

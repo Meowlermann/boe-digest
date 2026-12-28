@@ -29,21 +29,24 @@ class Redireccion(unittest.TestCase):
 class Menu(unittest.TestCase):
     def test_hub_en_el_menu_sin_pasar_del_maximo(self):
         nav = build.render_nav()
-        self.assertEqual(nav.count('href="/elecciones/2026/"'), 1)
+        # PR-U1: campaña del 29-N apagada (XVI constituida): el hub no va en el menú.
+        self.assertEqual(nav.count('href="/elecciones/2026/"'), 0)
         for clave in ("hoy", "parlamento", "mas"):
             panel = re.search(rf'id="panel-{clave}".*?</ul>', nav, re.S).group(0)
             self.assertLessEqual(panel.count("<li>"), build.MENU_MAX_ENLACES, clave)
         hoy = re.search(r'id="panel-hoy".*?</ul>', nav, re.S).group(0)
         self.assertNotIn("/elecciones/2026/", hoy)           # informe 32: «Hoy» no es su sitio
         parl = re.search(r'id="panel-parlamento".*?</ul>', nav, re.S).group(0)
-        self.assertIn("/elecciones/2026/", parl)
-        self.assertNotIn('href="/diputados/todos/"', parl)   # ocupa su sitio durante la campaña
+        self.assertNotIn("/elecciones/2026/", parl)
+        self.assertIn('href="/diputados/todos/"', parl)
 
     def test_interruptor_campana(self):
-        self.assertTrue(build.CAMPANA_29N)
-        self.assertIn('href="/elecciones/2026/"', build.linea_campana_portada())
+        self.assertFalse(build.CAMPANA_29N)          # PR-U1: apagada
+        self.assertEqual(build.linea_campana_portada(), "")
         guardado, guardado_nav = build.CAMPANA_29N, build._NAV_HTML
         try:
+            build.CAMPANA_29N, build._NAV_HTML = True, None
+            self.assertIn('href="/elecciones/2026/"', build.linea_campana_portada())
             build.CAMPANA_29N, build._NAV_HTML = False, None
             nav = build.render_nav()
             self.assertNotIn("/elecciones/2026/", nav)

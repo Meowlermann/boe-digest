@@ -45,6 +45,7 @@ distintas de la del RD. No se calcula ninguna fecha.
 
 from __future__ import annotations
 
+import legislatura  # estado único de legislatura (PR-U1)
 import json
 import pathlib
 import re
@@ -454,11 +455,33 @@ def circ_congreso(circ_rd: str) -> str:
 # lo primero; en las páginas de provincia, tras el índice de candidaturas, para
 # que las candidaturas sigan en la primera pantalla a 375×812.
 INFOELECTORAL_URL = "https://infoelectoral.interior.gob.es/"
-AVISO_29N = (
+AVISO_NOCHE_29N = (
     '<p class="elec-aviso"><b>La noche del 29-N</b>, aquí no se publica el recuento. '
     f'El escrutinio provisional lo difunde el Ministerio del Interior en <a href="{INFOELECTORAL_URL}">'
     'Infoelectoral</a> y en su aplicación oficial (desconfía de apps con nombres parecidos). '
     'Los resultados oficiales los publica la Junta Electoral Central en el BOE.</p>')
+# El aviso que se publica: el de la noche solo con las Cortes disueltas; después,
+# «Resultados oficiales: pendientes de la JEC en el BOE» (PR-U1).
+AVISO_29N = legislatura.aviso_elecciones(AVISO_NOCHE_29N)
+
+
+
+def _leg_anterior() -> str:
+    """La legislatura anterior, nombrada por su número tras la constitución; antes, «la legislatura disuelta»."""
+    return f"la {LEG_NOMBRE}" if legislatura.despues() else "la legislatura disuelta"
+
+
+def _aviso_publicado() -> str:
+    """Aviso de resultados. Si la proclamación de la JEC ya está cargada
+    (curated/resultados_29n.json), no se dice que está pendiente."""
+    if legislatura.resultados_pendientes():
+        try:
+            import resultados_29n as rs
+            if rs.cargar():
+                return ""
+        except Exception:                                      # noqa: BLE001
+            pass
+    return AVISO_29N
 
 
 # --- imagen para redes por provincia (tanda E5) --------------------------------
@@ -586,12 +609,20 @@ def frase_escanos(c: dict, nombre: str, datos: dict) -> str:
     """«Madrid elige 38 diputados…» y, si cambia, el número de 2023, citado.
     Se dan las dos cifras oficiales; no se calcula ninguna diferencia."""
     n, a = c["escanos"], c.get("escanos_anterior")
-    base = (f'{_esc(nombre)} elige <b>{n}</b> {"diputado" if n == 1 else "diputados"} '
+    # PR-U1 (informe 77): tras la constitución, en pasado.
+    pasado = legislatura.despues()
+    verbo = "eligió" if pasado else "elige"
+    base = (f'{_esc(nombre)} {verbo} <b>{n}</b> {"diputado" if n == 1 else "diputados"} '
             f'(<a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a>)')
     if a is None or a == n:
         return base
+    frente = f"frente {'al' if a == 1 else 'a los'} {a}"
+    if pasado:
+        return (base + f'. <b class="elec-cambio">El reparto cambió:</b> el 29-N hubo {n} '
+                f'{"escaño" if n == 1 else "escaños"} en juego, {frente} de la {LEG_NOMBRE} '
+                f'(<a href="{url_boe(datos["fuentes"]["rd_anterior"])}">Real Decreto 400/2023</a>)')
     return (base + f'. <b class="elec-cambio">El reparto cambia:</b> el 29-N hay {n} '
-            f'{"escaño" if n == 1 else "escaños"} en juego, frente a los {a} de la legislatura que acaba '
+            f'{"escaño" if n == 1 else "escaños"} en juego, {frente} de la legislatura que acaba '
             f'(<a href="{url_boe(datos["fuentes"]["rd_anterior"])}">Real Decreto 400/2023</a>)')
 
 
@@ -641,14 +672,14 @@ def bloque_ficha(datos: dict, circ_rd: str, salientes: list, nombre: str, slug: 
         f'<section class="elec-29n" aria-labelledby="elec-29n">'
         f'<h2 id="elec-29n">Elecciones 29-N</h2>'
         f'<p class="elec-intro">Elecciones generales del {_esc(datos["fecha_literal"])}. '
-        f'{frase_escanos(c, nombre, datos)}. Concurren '
+        f'{frase_escanos(c, nombre, datos)}. {"Concurrieron" if legislatura.despues() else "Concurren"} '
         f'<b>{len(prof)}</b> {"candidatura" if len(prof) == 1 else "candidaturas"} al Congreso, '
         f'en el orden del BOE.</p>'
         f'<ol class="elec-lista">{items}</ol>'
         + nota_no_proclamadas(c)
         + f'<h3>Diputados salientes en las listas</h3>'
         + (f'<ul class="elec-rep">{rep}{fuera}</ul>' if rep or fuera else
-           f'<p class="elec-nota">Ningún diputado de la legislatura disuelta figura con el mismo nombre '
+           f'<p class="elec-nota">Ningún diputado de {_leg_anterior()} figura con el mismo nombre '
            f'en las candidaturas al Congreso por {_esc(nombre)}.</p>')
         + f'<p class="elec-nota">Se marca solo cuando el nombre completo coincide letra por letra con el '
           f'de la ficha del diputado; los parecidos no se marcan.</p>'
@@ -742,7 +773,7 @@ def reparto_html(gente: list, nombre: str, nombre_grupo) -> str:
         + "</td></tr>" for p, n, gs in filas)
     total = sum(n for _p, n, _g in filas)
     return (f'<section class="prov-reparto" aria-labelledby="prov-reparto">'
-            f'<h2 id="prov-reparto">Reparto de escaños en la legislatura disuelta</h2>'
+            f'<h2 id="prov-reparto">Reparto de escaños en {_leg_anterior()}</h2>'
             + (f'<p class="elec-intro">El escaño de {_esc(nombre)} en la {LEG_NOMBRE}, por la formación '
                f'con la que salió elegido su diputado y el grupo en el que estaba al disolverse las Cortes.</p>'
                if total == 1 else
@@ -779,14 +810,14 @@ def faq_provincia(datos: dict, circ_rd: str, nombre: str, slug: str, gente: list
     r3 = "; ".join(f"{_esc(p)}, {k}{_grupos_faq(gs)}" for p, k, gs in filas) + "." if filas else ""
     r4 = _repiten(salientes, gente, nombre, nombre_circ or (lambda x: x))
     preguntas = [
-        (f"¿Cuántos diputados elige {nombre} en las elecciones del {datos['fecha_literal']}?", r1),
-        (f"¿Cuántas candidaturas se presentan al Congreso por {nombre}?", r2),
+        (f"¿Cuántos diputados {'eligió' if legislatura.despues() else 'elige'} {nombre} en las elecciones del {datos['fecha_literal']}?", r1),
+        (f"¿Cuántas candidaturas {'se presentaron' if legislatura.despues() else 'se presentan'} al Congreso por {nombre}?", r2),
     ]
     if r3:
-        preguntas.append((f"¿Cómo se repartían los escaños de {nombre} en la legislatura disuelta?",
+        preguntas.append((f"¿Cómo se repartían los escaños de {nombre} en {_leg_anterior()}?",
                           f"Por formación: {r3}"))
     preguntas += [
-        (f"¿Qué diputados de la legislatura disuelta se presentan de nuevo por {nombre}?", r4),
+        (f"¿Qué diputados de {_leg_anterior()} {'se presentaron' if legislatura.despues() else 'se presentan'} de nuevo por {nombre}?", r4),
         (f"¿Dónde se consultan las listas completas de {nombre}, con los suplentes?",
          f'En <a href="/{HUB}{_esc(slug)}.html">la página de {_esc(nombre)} de las elecciones del 29-N</a>, '
          f'tal como las publica el BOE.'),
@@ -836,7 +867,7 @@ def _repiten(salientes: list, gente: list, nombre: str, nombre_circ) -> str:
             o = s["ficha"].get("circunscripcion") or ""
             return _esc(s["ficha"]["natural"]) + (f" ({_esc(nombre_circ(o))})" if o else "")
         r += (f' {"Figura" if len(otros) == 1 else "Figuran"} {"también" if propios else "en cambio"} {len(otros)} '
-              f'{"diputado" if len(otros) == 1 else "diputados"} de la legislatura disuelta que '
+              f'{"diputado" if len(otros) == 1 else "diputados"} de {_leg_anterior()} que '
               f'{"lo era" if len(otros) == 1 else "lo eran"} por otra provincia: '
               + _y([quien(s) for s in otros]) + '.')
     return r
@@ -952,12 +983,12 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
                   # índice: vacío mientras no exista curated/resultados_29n.json.
                   + _resultados(h, c["circunscripcion"], nombre)
                   # Tras el índice: las candidaturas, en la primera pantalla (informe 41).
-                  + AVISO_29N
+                  + _aviso_publicado()
                   + nota_np + bloques
                   + f'<p class="elec-mas"><a href="/diputados/provincia-{_esc(slug)}.html#prov-reparto">Reparto '
-                    f'de escaños de {_esc(nombre)} en la legislatura disuelta&nbsp;→</a> · '
+                    f'de escaños de {_esc(nombre)} en {_leg_anterior()}&nbsp;→</a> · '
                     f'<a href="/diputados/provincia-{_esc(slug)}.html">Los diputados por '
-                    f'{_esc(nombre)} en la legislatura disuelta&nbsp;→</a> · <a href="./">Las 52 circunscripciones&nbsp;→</a></p>'
+                    f'{_esc(nombre)} en {_leg_anterior()}&nbsp;→</a> · <a href="./">Las 52 circunscripciones&nbsp;→</a></p>'
                   + f'<p class="elec-fuente">{fuentes_html(datos, c.get("escanos_anterior") not in (None, n))}</p>')
         url = f"{site}{HUB}{slug}.html"
         titulo = f"Candidatos al Congreso por {nombre} en las elecciones del 29-N"
@@ -996,11 +1027,13 @@ def generar_paginas(h: dict, datos: dict, fichas: list) -> list:
                if c.get("escanos_anterior") is not None and c["escanos_anterior"] != c["escanos"]]
     url = f"{site}{HUB}"
     titulo = "Elecciones generales del 29-N de 2026: candidaturas al Congreso por provincia"
-    cuerpo = (AVISO_29N + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> convoca '
-              f'elecciones generales para el {_esc(datos["fecha_literal"])}. Se eligen <b>{total}</b> '
+    pasado = legislatura.despues()
+    cuerpo = (_aviso_publicado() + f'<p class="elec-intro">El <a href="{url_boe(ID_RD)}">Real Decreto 806/2026</a> '
+              f'{"convocó" if pasado else "convoca"} '
+              f'elecciones generales para el {_esc(datos["fecha_literal"])}. {"Se eligieron" if pasado else "Se eligen"} <b>{total}</b> '
               f'diputados en {len(datos["circunscripciones"])} circunscripciones. Cada página tiene las '
-              f'candidaturas proclamadas al Congreso, en el orden del BOE, y qué diputados de la '
-              f'legislatura disuelta repiten.</p>'
+              f'candidaturas proclamadas al Congreso, en el orden del BOE, y qué diputados de '
+              f'{_leg_anterior()} {"repitieron" if pasado else "repiten"}.</p>'
               + ('' if not cambian else
                  '<p class="elec-intro"><b class="elec-cambio">Dónde cambia el reparto respecto a 2023</b> '
                  f'(<a href="{url_boe(datos["fuentes"]["rd_anterior"])}">Real Decreto 400/2023</a>): '
