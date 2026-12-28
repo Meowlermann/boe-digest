@@ -1579,6 +1579,43 @@ def comprobar_assets(raiz: pathlib.Path, paginas: list[pathlib.Path] | None = No
                                   "regenera con build.py (versionar_assets)."))
     return hallazgos
 
+
+def comprobar_legislatura(raiz: pathlib.Path, hoy: dt.date | None = None) -> list[dict]:
+    """Frases temporales de la legislatura (PR-U1).
+
+    Cada frase de transición declara en legislatura.FRASES_TEMPORALES su fecha
+    límite `valido_hasta`. Si hoy es posterior y la frase se publica en el
+    estado actual (legislatura.ESTADO_LEGISLATURA), es grave. No se lee el
+    español de la frase: solo la fecha declarada. `hoy` se puede fijar en
+    los tests."""
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    import importlib
+    leg = importlib.import_module("legislatura")
+    importlib.reload(leg)
+    hoy = hoy or dt.date.today()
+    try:
+        caducadas = leg.frases_caducadas(hoy)
+        estado = leg.estado()
+    except ValueError as exc:
+        return [hallazgo(GRAVE, "legislatura", f"{exc}.", "legislatura.py",
+                         "usa uno de los estados de legislatura.ESTADOS.")]
+    salida = []
+    for f in caducadas:
+        salida.append(hallazgo(
+            GRAVE, "legislatura",
+            f"La frase temporal «{f.clave}» ({f.donde}) valía hasta el "
+            f"{f.valido_hasta.isoformat()} y hoy es {hoy.isoformat()} (estado: {estado}).",
+            "legislatura.py",
+            "actualiza el texto y su valido_hasta, o cambia el estado de la legislatura."))
+    for f in leg.FRASES_TEMPORALES:
+        if not isinstance(f.valido_hasta, dt.date) or not f.estados or any(e not in leg.ESTADOS for e in f.estados):
+            salida.append(hallazgo(GRAVE, "legislatura",
+                                   f"La frase temporal «{f.clave}» no declara bien su estado o su valido_hasta.",
+                                   "legislatura.py", "declara estados válidos y una fecha date(...)."))
+    return salida
+
+
 def ejecutar(raiz: pathlib.Path, modo: str, fecha: str | None = None) -> dict:
     """Corre todas las comprobaciones y devuelve el informe."""
     fecha = fecha or ultima_edicion(raiz)
@@ -1601,6 +1638,7 @@ def ejecutar(raiz: pathlib.Path, modo: str, fecha: str | None = None) -> dict:
         ("correcciones", lambda: comprobar_correcciones(raiz)),
         ("enlazado", lambda: comprobar_enlazado(raiz)),
         ("assets", lambda: comprobar_assets(raiz)),
+        ("legislatura", lambda: comprobar_legislatura(raiz)),
     ]
     if modo == "diario":
         comprobaciones.append(("semana", lambda: comprobar_semana(raiz, fecha)))

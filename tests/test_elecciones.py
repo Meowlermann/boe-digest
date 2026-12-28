@@ -268,7 +268,7 @@ class Render(unittest.TestCase):
         self.assertIn(el.url_boe(el.ID_RD), html)
         self.assertIn(el.url_boe(el.ID_CANDIDATURAS), html)
         self.assertIn(el.url_boe(el.ID_CORRECCION), html)
-        self.assertIn("elige <b>3</b> diputados", html)
+        self.assertIn("eligió <b>3</b> diputados", html)   # PR-U1: pasado tras la constitución
         self.assertNotIn("<b>FALANGE", html)                   # no proclamada: fuera de la lista, solo en la nota
         self.assertLess(html.index("PSOE"), html.index("SALF"))  # orden del BOE
         self.assertIn('href="ana.html"', html)
@@ -281,8 +281,8 @@ class Render(unittest.TestCase):
 
     def test_reparto_que_cambia_con_las_dos_cifras(self):
         html = el.bloque_ficha(self.d, "Palmas (Las)", [], "Las Palmas", "palmas-las")
-        self.assertIn("elige <b>1</b> diputado (", html)      # singular
-        self.assertIn("el 29-N hay 1 escaño en juego, frente a los 2 de la legislatura que acaba", html)
+        self.assertIn("eligió <b>1</b> diputado (", html)      # singular, en pasado      # singular
+        self.assertIn("el 29-N hubo 1 escaño en juego, frente a los 2 de la XV Legislatura", html)
         self.assertIn(el.url_boe(el.ID_RD_ANTERIOR), html)
 
     def test_hueco_de_numeracion_explicado_en_la_ficha(self):

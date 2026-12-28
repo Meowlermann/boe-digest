@@ -45,6 +45,7 @@ from bs4 import BeautifulSoup
 
 import robots_boe
 from congreso_datos import INICIO_LEG, LEG_NOMBRE, LEG_NUMERO, LEG_ROMANO
+import legislatura
 
 ROOT = pathlib.Path(__file__).parent
 DATA_DIR = ROOT / "data"
@@ -2876,6 +2877,11 @@ def render_chamber_cards_ssr(day: dict) -> str:
     un texto con la referencia del BOE y la Diputación Permanente."""
     dis = _disolucion()
     if dis and str(day.get("id") or "") >= dis["fecha"]:
+        nuevo = legislatura.bloque_cortes_transicion(
+            f'<a href="{esc_attr(dis["url"])}">{esc_html(TITULO_RD_DISOLUCION)}</a>',
+            esc_html(dis["literal"]))
+        if nuevo is not None:
+            return nuevo
         return (
             '<p class="cortes-disueltas"><b>Cortes disueltas.</b> '
             f'<a href="{esc_attr(dis["url"])}">{esc_html(TITULO_RD_DISOLUCION)}</a> '
@@ -2949,19 +2955,39 @@ def render_coverage_note_ssr(day: dict) -> tuple[bool, str]:
     nota = cov["nota"].replace(NOTA_SENADO_INACTIVO, "").strip()
     if not nota:
         return True, ""
-    return False, f'<b>Cobertura de hoy:</b> {esc_html(nota)}'
+    # PR-U1 (informe 77): tras la constitución, la nota habla de la última
+    # sesión de control de la XV; «de hoy» confundía con el estado de la XVI.
+    rotulo = "Cobertura de hoy:" if legislatura.disuelta() else "Cobertura del Congreso:"
+    return False, f'<b>{rotulo}</b> {esc_html(nota)}'
+
+
+def estado_cortes_sin_feed(day: dict) -> tuple[str, str, str]:
+    """Sin piezas de Cortes ese día: (clase, título, nota).
+
+    «sin publicaciones oficiales hoy» si la fuente del Congreso se leyó bien
+    (coverage.congreso cierto) y no trajo nada: festivo o día sin actividad.
+    «fallo al leer la fuente» si la fuente no se pudo leer."""
+    cortes = day.get("cortes", {}) or {}
+    cobertura = cortes.get("coverage") or {}
+    if cobertura.get("congreso") is True:
+        return ("sin-publicaciones", "Sin publicaciones oficiales hoy",
+                "Las fuentes oficiales del Congreso se han leído bien y hoy no recogen "
+                "publicaciones nuevas.")
+    nota = cortes.get("constructionNote") or (
+        "No se ha podido leer la fuente oficial del Congreso en esta edición. "
+        "Antes que rellenar con ruido, lo decimos.")
+    return "fallo-fuente", "Fallo al leer la fuente", nota
 
 
 def render_cortes_feed_ssr(day: dict) -> str:
     feed = (day.get("cortes", {}) or {}).get("feed") or []
     if not feed:
-        nota = (day.get("cortes", {}) or {}).get("constructionNote") or (
-            "La extracción del día no obtuvo publicaciones oficiales legibles. "
-            "Antes que rellenar con ruido, lo decimos.")
+        clase, titulo, nota = estado_cortes_sin_feed(day)
+        etiqueta = "Sin publicaciones hoy" if clase == "sin-publicaciones" else "Fallo al leer la fuente"
         return (
-            '<div class="acard" style="--cc:var(--otros);--ccsoft:var(--otros-soft)">'
-            '<div class="row1"><span class="tag-cc">Sin datos verificados</span></div>'
-            '<h3>Hoy no se ha podido verificar actividad en las fuentes oficiales</h3>'
+            f'<div class="acard cortes-{clase}" style="--cc:var(--otros);--ccsoft:var(--otros-soft)">'
+            f'<div class="row1"><span class="tag-cc">{etiqueta}</span></div>'
+            f'<h3>{titulo}</h3>'
             f'<p class="standfirst">{esc_html(nota)}</p></div>')
     out = []
     for n, f in enumerate(feed, start=1):
@@ -3150,10 +3176,9 @@ def render_boe_resto_ssr(day: dict, permalink: str) -> str:
 def render_cortes_lead_ssr(day: dict, permalink: str) -> str:
     feed = (day.get("cortes", {}) or {}).get("feed") or []
     if not feed:
-        nota = (day.get("cortes", {}) or {}).get("constructionNote") or (
-            "La extracción del día no obtuvo publicaciones oficiales legibles.")
-        return (f'<article class="tarjeta" style="--cat:var(--otros);--catsoft:var(--otros-soft)">'
-                f'<h3>Hoy no se ha podido verificar actividad</h3>'
+        clase, titulo, nota = estado_cortes_sin_feed(day)
+        return (f'<article class="tarjeta cortes-{clase}" style="--cat:var(--otros);--catsoft:var(--otros-soft)">'
+                f'<h3>{titulo}</h3>'
                 f'<p class="linea">{esc_html(nota)}</p></article>')
     f = feed[0]
     cc = "senado" if f.get("chamber") == "senado" else "congreso"
@@ -3890,7 +3915,9 @@ MENU_MAX_ENLACES = 9          # UX-4: ningún nivel del menú con más enlaces
 # el panel «Parlamento» enlaza al hub /elecciones/2026/ (en lugar de «Los 350
 # diputados») y la portada lleva una línea discreta hacia él. Tras el
 # escrutinio, ponerlo a False y volver a generar: todo vuelve a como estaba.
-CAMPANA_29N = True
+# Desde PR-U1 sale del estado único de legislatura (legislatura.py): solo con
+# las Cortes disueltas. Con la XVI constituida vale False.
+CAMPANA_29N = legislatura.campana_29n()
 
 
 def linea_campana_portada() -> str:
@@ -4185,12 +4212,11 @@ def render_parlamento_ssr() -> tuple[bool, str]:
 
     import congreso_datos as cd
     dp = cd.diputacion_permanente(CONGRESO_ESTADO)
-    pie = ("Cortes disueltas: en color, los miembros de la Diputación Permanente, que ejerce "
-           "las funciones del Congreso hasta que se constituya la nueva Cámara."
-           if dp else
-           f"{hablaron} intervinieron en la última sesión de la que tenemos constancia, "
-           f"la del {fecha}." if fecha and hablaron else
-           "Recuentos sobre las publicaciones oficiales del Congreso, sin adjetivos.")
+    pie = legislatura.pie_hemiciclo_portada(bool(dp))
+    if pie is None:
+        pie = (f"{hablaron} intervinieron en la última sesión de la que tenemos constancia, "
+               f"la del {fecha}." if fecha and hablaron else
+               "Recuentos sobre las publicaciones oficiales del Congreso, sin adjetivos.")
 
     # Los <title> se quitan (la ficha la pinta el script) pero los data-d se
     # quedan: son los que permiten ver quién ocupa cada escaño al pasar el
@@ -4202,6 +4228,7 @@ def render_parlamento_ssr() -> tuple[bool, str]:
     except Exception:                                         # noqa: BLE001
         ultimas = ""
     return False, (
+        legislatura.rotulo_archivo_portada() +
         (f'<div class="portada-vt"><h3 class="rotulo">Lo último que se ha votado</h3>{ultimas}</div>'
          if ultimas else "") +
         f'<div class="stats">{cifras}</div>'
@@ -4284,7 +4311,8 @@ def renderizar_index(dias: list[dict]) -> None:
         "FECHA_HOY": esc_html(fmt_date_es(day0["id"])),
         "PARLAMENTO_HIDDEN": "hidden" if parl_hidden else "",
         "PARLAMENTO": parl_html,
-        "VOTACIONES_BANNER": _leer_fragmento("votaciones-banner.html"),
+        "VOTACIONES_BANNER": (legislatura.bloque_portada()
+                              or _leer_fragmento("votaciones-banner.html")),
         "EMPLEO_HOY": render_empleo_portada_ssr(day0),
         "CAMPANA": linea_campana_portada(),
         "PIE_MATERIAS": pie_materias(),
@@ -6782,11 +6810,7 @@ def nota_diputacion_permanente(fichas: list, dp: set | None, prefijo: str = "") 
             corto = cd.GRUPO_CORTO.get(f.get("grupo", ""), "")
             por_grupo[corto] = por_grupo.get(corto, 0) + 1
     reparto = ", ".join(f"{g} {k}" for g, k in sorted(por_grupo.items(), key=lambda x: -x[1]) if g)
-    return (f'<p class="destacado nota-dp"><b>Cortes disueltas.</b> Desde el 6 de octubre de 2026 '
-            f'(Real Decreto 806/2026) no hay Pleno: hasta que se constituya la nueva Cámara, la '
-            f'<b>Diputación Permanente</b> ejerce sus funciones. En color, sus {n} miembros '
-            f'({esc_html(reparto)}); atenuados, el resto de los 350 diputados de la {LEG_NOMBRE}, '
-            f'cuyas fichas y votaciones se conservan.</p>')
+    return legislatura.nota_hemiciclo(n, esc_html(reparto))
 
 
 # Prueba de títulos (docs/pruebas-titulos.md): desde la tanda SEO 1b vive en
@@ -6825,14 +6849,9 @@ LEGISLATURA_DISUELTA = LEG_NOMBRE
 # cambiarlo solo. Vale antes y después del 23-12-2026: la sesión constitutiva
 # «está fijada» para ese día (RD 806/2026, art. 5, BOE-A-2026-20742, enlazado
 # justo después con RD_DISOLUCION_URL). Sin cálculo de fechas.
-FRASE_CONSTITUCION = (
-    f"Estos datos son de los diputados de la {LEG_NOMBRE}. "
-    "La sesión constitutiva de las Cortes de la XVI Legislatura está fijada "
-    "para el 23 de diciembre de 2026. ")
-AVISO_LEGISLATURA = (
-    '<p class="aviso-leg" role="note"><b>Legislatura disuelta.</b> '
-    + FRASE_CONSTITUCION +
-    f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>')
+# Desde PR-U1 el texto sale del estado único de legislatura (legislatura.py).
+FRASE_CONSTITUCION = legislatura.frase_constitucion()
+AVISO_LEGISLATURA = legislatura.aviso_legislatura()
 
 
 def _sin_tildes(t: str) -> str:
@@ -6859,8 +6878,8 @@ def buscador_diputados(fichas: list, por_prov: dict) -> str:
         for f in sorted(fichas, key=lambda f: _sin_tildes(f.get("nombre") or f["natural"])))
     return (
         '<section class="dip-busca" aria-labelledby="dip-busca-t">'
-        f'<p class="dip-busca-leg" id="dip-busca-t"><b>Busca a tus diputados</b> · <b>{LEGISLATURA_DISUELTA} (disuelta)</b> · '
-        f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">Real Decreto 806/2026 en el BOE</a></p>'
+        f'<p class="dip-busca-leg" id="dip-busca-t"><b>Busca a tus diputados</b> · <b>{legislatura.etiqueta_buscador()}</b> · '
+        f'<a href="{RD_DISOLUCION_URL}" rel="noopener" target="_blank">{legislatura.etiqueta_decreto_aviso()}</a></p>'
         '<form id="dip-busca-prov" class="dip-busca-f" action="#circunscripciones" role="search" aria-label="Por circunscripción">'
         '<label for="dip-prov">Provincia</label>'
         f'<span class="dip-busca-c"><select id="dip-prov" name="p"><option value="">Elige una…</option>{provs}</select>'

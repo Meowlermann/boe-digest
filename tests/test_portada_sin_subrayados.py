@@ -30,6 +30,11 @@ def contraste(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+def legislatura_bloque():
+    import legislatura
+    return legislatura.bloque_portada() or ""
+
+
 class Portada(unittest.TestCase):
     def test_body_marca_la_portada(self):
         self.assertIn('<body class="portada">', (RAIZ / "template.html").read_text(encoding="utf-8"))
@@ -59,7 +64,7 @@ class Portada(unittest.TestCase):
             self.assertTrue(3.0 <= contraste(bg, f) <= 3.5, (bg, f, contraste(bg, f)))
 
     def test_flechas_con_espacio_duro(self):
-        self.assertIn("&nbsp;→</a>", build.linea_campana_portada())
+        self.assertIn("&nbsp;→</a>", build.linea_campana_portada() or legislatura_bloque())
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         self.assertIn("votaciones&nbsp;→</a></p>'", src)            # «Todas las votaciones», con flecha
         el = (RAIZ / "elecciones.py").read_text(encoding="utf-8")

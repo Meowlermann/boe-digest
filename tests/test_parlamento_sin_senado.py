@@ -53,8 +53,11 @@ class Disolucion(unittest.TestCase):
         self.assertIn("Real Decreto 806/2026, de 5 de octubre", h)
         self.assertIn("BOE núm. 248, de 6 de octubre de 2026", h)
         self.assertIn("txt.php?id=BOE-A-2026-20742", h)
-        self.assertIn("Diputación Permanente", h)
-        self.assertIn("artículo 78 de la Constitución", h)
+        # PR-U1: con la XVI constituida, el bloque ya no habla de la Diputación Permanente.
+        self.assertIn("XVI Legislatura constituida", h)
+        self.assertIn("se constituyeron el 23 de diciembre de 2026", h)
+        self.assertNotIn("Diputación Permanente", h)
+        self.assertNotIn("Hasta que se constituyan", h)
         self.assertNotRegex(h, r"\bplazo\b|\bd[ií]as\b")
 
 
