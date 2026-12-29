@@ -7613,7 +7613,6 @@ def renderizar_diputados(fichas: list) -> list:
     # añaden la capa interactiva encima. Si el script no carga, lo de debajo
     # sigue siendo una página completa.
     cuerpo = (
-        legislatura.ENLACE_INVESTIDURA +
         nota_diputacion_permanente(fichas, dp) +
         f'<div class="hemi-caja">{hemi}<ul class="leyenda-grupos">{leyenda}</ul></div>'
         f'<div id="hemiciclo-app" data-src="../datos/parlamento.json"></div>'
@@ -7630,11 +7629,15 @@ def renderizar_diputados(fichas: list) -> list:
         f'<ul class="provincias">{provincias}</ul>'
         + f'<script src="../assets/parlamento.js" defer></script>')
     url = f"{SITE_URL}diputados/"
-    # Tanda 3-A v2: SOLO en el índice, el buscador va bajo la entradilla y
-    # antes del aviso de legislatura y de la tabla (fichas de provincia y
-    # grupo intactas: prueba #75).
-    plantilla_indice = plantilla.replace(aviso_leg, buscador_diputados(fichas, por_prov)
-                                         + aviso_leg, 1)
+    # SOLO en el índice: el aviso de legislatura y el único acceso a
+    # /investidura/ van bajo la entradilla, antes del buscador y de la tabla
+    # (fichas de provincia y grupo intactas: prueba #75).
+    plantilla_indice = plantilla.replace(
+        aviso_leg, aviso_leg + legislatura.ENLACE_INVESTIDURA
+        + buscador_diputados(fichas, por_prov), 1)
+    # Los mismos grupos que dibujan el hemiciclo y su leyenda; «Sin grupo» no
+    # es un grupo parlamentario.
+    grupos_archivo = sum(1 for largo, _c, _s, _col in cd.GRUPOS if conteo.get(largo))
     _pagina_suelta(plantilla_indice, DIPUTADOS_DIR, "index.html", {
         "TITLE": "Así vota y así trabaja cada diputado | La Tercera Cámara",
         "META_DESC": esc_attr("Los 350 diputados del Congreso, uno a uno: intervenciones, "
@@ -7651,7 +7654,7 @@ def renderizar_diputados(fichas: list) -> list:
                        "cuántas veces se aparta de su grupo. Recuentos sobre las "
                        "publicaciones oficiales del Congreso, sin adjetivos."),
         "FICHA": f"<dt>Diputados con ficha</dt><dd>{len(fichas)}</dd>"
-                 f"<dt>Grupos</dt><dd>{len(conteo)}</dd>"
+                 f"<dt>Grupos</dt><dd>{grupos_archivo} (archivo {esc_html(cd.LEG_NOMBRE)})</dd>"
                  f"<dt>Circunscripciones</dt><dd>{len(por_prov)}</dd>"
                  f"<dt>Actualizado</dt><dd>{esc_html(fmt_date_es(hoy))}</dd>",
         "CUERPO": cuerpo,

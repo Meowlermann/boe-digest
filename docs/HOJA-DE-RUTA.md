@@ -277,6 +277,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 - **«Cortes: investidura y Gobierno en funciones»** (rama `cortes/investidura-y-funciones`, pendiente de revisión y fusión): nueva página `/investidura/` con el artículo 99 de la Constitución, la cronología de la XVI Legislatura, los límites del Gobierno en funciones (artículo 21 de la Ley 50/1997) y los reales decretos y reales decretos-leyes guardados desde el 29-11-2026. Debe estar lista antes del 11–12 de enero de 2027.
 
+- **«UX: contraste en /investidura/ y grupos archivados en /diputados/»** (rama `ux/contraste-investidura-y-grupos-archivo`, pendiente de revisión y fusión): ruta con contraste WCAG AA en claro y oscuro en todo el sitio; en `/diputados/`, recuento de grupos rotulado como archivo de la XV Legislatura y único enlace a `/investidura/` junto al aviso de transición, bajo la entradilla (informe 81).
+
 ## Tanda F (empleo)
 
 Aprobada por Dirección el 22 de noviembre de 2026.
