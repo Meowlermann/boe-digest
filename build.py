@@ -36,6 +36,7 @@ import json
 import os
 import pathlib
 import re
+from collections import Counter
 import sys
 import time
 from zoneinfo import ZoneInfo
@@ -45,6 +46,7 @@ from bs4 import BeautifulSoup
 
 import robots_boe
 import referencias_boe
+import titulos_norma
 from congreso_datos import INICIO_LEG, LEG_NOMBRE, LEG_NUMERO, LEG_ROMANO
 import legislatura
 
@@ -816,7 +818,13 @@ def completar_referencias(dia: dict, boe_raw: dict | None = None, descargar: boo
                 continue
             refs = obtener(ref)
             if refs is not None:
+                refs = dict(refs)
+                materias = refs.pop("materias", None)
                 st["referencias"] = refs
+                # Materias oficiales del análisis del BOE, leídas de la misma
+                # página que las referencias (sin peticiones nuevas).
+                if isinstance(materias, list) and not isinstance(st.get("materias_boe"), list):
+                    st["materias_boe"] = [str(m) for m in materias]
 
         # Las convalidaciones y correcciones que no entran entre las piezas de
         # la edición también actualizan la ficha de la norma original.
@@ -4171,6 +4179,9 @@ def _replace_placeholders(html: str, frag: dict) -> str:
     # páginas que reutilizan template_norma sin texto de Gemini).
     frag.setdefault("IA_ETIQUETA", "")
     frag.setdefault("IA_MARCA", "")
+    if not frag.get("MATERIAS_BOE"):
+        html = re.sub(r"\n[ 	]*__SSR_MATERIAS_BOE__[ 	]*", "", html)
+    frag.setdefault("MATERIAS_BOE", "")
     if not frag.get("HISTORIAL"):
         html = re.sub(r"\n[ \t]*__SSR_HISTORIAL__[ \t]*", "", html)
     frag.setdefault("HISTORIAL", "")
@@ -4821,6 +4832,51 @@ def _historial_norma(s: dict, idx: dict, existentes: set[str]) -> str:
         return ""
 
 
+def titulos_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dict:
+    """ref -> <title> de su ficha, con la materia del título oficial.
+
+    El desempate mira todas las ediciones guardadas (todos), no solo las que
+    se pintan en este pase, para que el título de una ficha no dependa de la
+    ventana. Reglas en titulos_norma.py."""
+    normas: dict[str, tuple[str, str]] = {}
+    fuente = list(todos) if todos is not None else []
+    vistos = {str(d.get("id")) for d in fuente}
+    fuente += [d for d in dias if str(d.get("id")) not in vistos]
+    for d in fuente:
+        for s in (d.get("boe", {}) or {}).get("stories") or []:
+            ref = ref_norma(s)
+            if ref and ref not in normas:
+                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""))
+    return titulos_norma.titulos_finales(normas)
+
+
+def descripciones_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dict:
+    """ref -> meta description, con desempate sobre todas las ediciones guardadas."""
+    normas: dict[str, tuple[str, str]] = {}
+    fuente = list(todos) if todos is not None else []
+    vistos = {str(d.get("id")) for d in fuente}
+    fuente += [d for d in dias if str(d.get("id")) not in vistos]
+    for d in fuente:
+        for s in (d.get("boe", {}) or {}).get("stories") or []:
+            ref = ref_norma(s)
+            if ref and ref not in normas:
+                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""))
+    return titulos_norma.descripciones_finales(normas)
+
+
+def linea_materias_boe(s: dict) -> str:
+    """Línea «Materias de la norma: …» con las materias oficiales del análisis
+    del BOE. Vacía si la norma no las tiene guardadas."""
+    try:
+        ms = referencias_boe.materias_de_story(s)
+    except Exception:                                         # noqa: BLE001
+        return ""
+    if not ms:
+        return ""
+    return ('<p class="materias-boe"><span class="materias-boe-rotulo">Materias de la norma:</span> '
+            + esc_html(" · ".join(ms)) + "</p>")
+
+
 def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list[dict]:
     """Una página por disposición del BOE.
 
@@ -4852,6 +4908,8 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
             if ref_norma(x):
                 existentes_refs.add(ref_norma(x))
 
+    titulos_seo = titulos_seo_normas(dias, todos)
+    descripciones_seo = descripciones_seo_normas(dias, todos)
     for day in sorted(dias, key=lambda d: d["id"]):
         stories = (day.get("boe", {}) or {}).get("stories") or []
         conocidas = [x for x in stories if ref_norma(x)]
@@ -4859,6 +4917,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
             ref = ref_norma(s)
             page_url = f"{SITE_URL}normas/{ref}.html"
             oficial = titulo_oficial_de(s)
+            titulo_seo = titulos_seo.get(ref) or titulos_norma.titulo_base(oficial, s.get("headline", ""))
             try:
                 relacionadas = "".join(
                     f'<li><a href="{esc_attr(ref_norma(o))}.html">{esc_html(o.get("headline",""))}</a>'
@@ -4866,11 +4925,9 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     + '</li>'
                     for o in conocidas if ref_norma(o) != ref)[:12000]
                 frag = {
-                    "TITLE": esc_html(cerrar(primera_mayuscula(oficial) or s.get("headline", ""), 88)
-                                      + " | La Tercera Cámara"),
-                    "META_DESC": esc_attr(recortar(
-                        (frase_datos_clave(s.get("datos") or {}) + " " +
-                         primera_mayuscula(objeto_de(oficial) or oficial)).strip(), 155)),
+                    "TITLE": esc_html(titulo_seo),
+                    "META_DESC": esc_attr(descripciones_seo.get(ref) or titulos_norma.descripcion(
+                        oficial, "", s.get("headline", ""))),
                     "CANONICAL": page_url,
                     "JSONLD": jsonld_for_norma(s, day, page_url),
                     "EDITION_DATE": esc_html(fmt_date_es(day["id"])),
@@ -4878,10 +4935,11 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                              f'<a href="../ediciones/{day["id"]}.html">{esc_html(fmt_date_es(day["id"]))}</a>'
                              f' › <span aria-current="page">{esc_html(s.get("ref",""))}</span>'),
                     "KICKER": esc_html(CAT_LABEL.get(s.get("cat") or "otros", "Varios")),
-                    "HEADLINE": esc_html(s.get("headline", "")),
+                    "HEADLINE": esc_html(titulos_norma.encabezado(s.get("headline", ""), oficial)),
                     "IA_ETIQUETA": "",
                     "IA_MARCA": (f'<p class="ia-pieza-wrap">{marca_ia_html(s)}</p>' if s.get("redaccion_ia") else ""),
                     "STANDFIRST": esc_html(primera_mayuscula(oficial)),
+                    "MATERIAS_BOE": linea_materias_boe(s),
                     "FICHA": _ficha_filas(s, day) + materias_enlaces(s),
                     # PR-E6: enlace discreto a /empleo/ tras el texto, solo en
                     # normas de materia laboral o que citan el EBEP.

@@ -105,7 +105,11 @@ def ejecutar(data_dir: pathlib.Path, limite: int = LIMITE_PREDETERMINADO,
                         res["errores"] += 1
                         log(f"{ref}: error ({exc}); queda pendiente")
                         continue
-                s["referencias"] = copy.deepcopy(cache[ref])
+                refs = copy.deepcopy(cache[ref])
+                materias = refs.pop("materias", None) if isinstance(refs, dict) else None
+                s["referencias"] = refs
+                if isinstance(materias, list) and not isinstance(s.get("materias_boe"), list):
+                    s["materias_boe"] = materias
                 res["completadas"] += 1
                 cambiado = True
         finally:

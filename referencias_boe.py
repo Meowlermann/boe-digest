@@ -39,6 +39,24 @@ def vacias() -> dict:
     return {"anteriores": [], "posteriores": []}
 
 
+def materias_de_story(story: dict) -> list[str]:
+    """Materias oficiales guardadas con la norma, si las hay."""
+    if not isinstance(story, dict):
+        return []
+    xs = story.get("materias_boe")
+    if not isinstance(xs, list):
+        refs = story.get("referencias")
+        xs = refs.get("materias") if isinstance(refs, dict) else None
+    if not isinstance(xs, list):
+        return []
+    out = []
+    for x in xs:
+        t = limpiar(x)
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
 def _clave(x: str) -> str:
     s = unicodedata.normalize("NFD", limpiar(x).casefold())
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
@@ -169,6 +187,7 @@ def extraer_xml(contenido) -> dict:
     else:
         raise ValueError(f"XML del BOE no reconocido: <{root.tag}>")
     out = vacias()
+    out["materias"] = materias_xml(analisis)
     if analisis is None:
         return out
     for grupo, singular in (("anteriores", "anterior"), ("posteriores", "posterior")):
@@ -231,6 +250,38 @@ def _quitar_ref(texto: str, ref: str) -> str:
     return limpiar(t)
 
 
+def materias_html(soup) -> list[str]:
+    """Materias oficiales del bloque «Análisis» de txt.php o buscar/doc.php:
+    el <h5>Materias</h5> y la lista que le sigue. Literales, sin repetir."""
+    analisis = soup.find(id="analisis")
+    if analisis is None:
+        return []
+    for h in analisis.find_all("h5"):
+        if limpiar(h.get_text()).casefold() != "materias":
+            continue
+        ul = h.find_next_sibling(["ul", "ol"])
+        if ul is None:
+            return []
+        out = []
+        for li in ul.find_all("li", recursive=False):
+            t = limpiar(li.get_text(" "))
+            if t and t not in out:
+                out.append(t)
+        return out
+    return []
+
+
+def materias_xml(analisis) -> list[str]:
+    if analisis is None:
+        return []
+    out = []
+    for e in analisis.findall("materias/materia"):
+        t = limpiar("".join(e.itertext()))
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
 def extraer_html(contenido, ident: str = "") -> dict:
     """Extrae el análisis de txt.php o buscar/doc.php. Solo lee una de las dos
     vistas de «Referencias posteriores» (por fecha o por contenido)."""
@@ -242,8 +293,10 @@ def extraer_html(contenido, ident: str = "") -> dict:
     out = vacias()
     if analisis is None:
         if soup.find(id="textoxslt") is not None and (not ident or titulo.startswith(ident)):
+            out["materias"] = []
             return out
         raise ValueError("la página del BOE no contiene el documento esperado")
+    out["materias"] = materias_html(soup)
 
     grupo = ""
     for nodo in analisis.children:
