@@ -43,6 +43,11 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **Normas: historial de cambios y convalidaciones desde el BOE** (rama `normas/historial-referencias-boe`, pendiente de fusión):
+  bloque «Historial y relaciones en el BOE» en `/normas/BOE-A-….html`, con referencias anteriores, posteriores y cruce inverso.
+  Las ediciones nuevas guardan sus referencias. El backfill de las normas anteriores (`tools/backfill_referencias_boe.py`)
+  está preparado y no se ha ejecutado: requiere el OK de Xavi tras la fusión.
+
 - **#142 «Elecciones: comparativa XV vs XVI y puente JEC listo»** (rama elecciones/comparativa-xv-xvi-y-jec,
   fusionada el 28-12-2026 (15:38 CET), `80ea85ad`): comparativa determinista de escaños XV vs XVI por partido en /elecciones/2026/,
   sus 52 páginas por circunscripción y las 52 fichas /diputados/provincia-*.html, solo cuando exista
