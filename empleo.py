@@ -1112,6 +1112,25 @@ def portada_ultimas(regs: list[dict], total: int = PORTADA_ULTIMAS,
     return sorted(elegidas, key=lambda r: (r["fecha"], r.get("id", ""), r["titulo"]), reverse=True)
 
 
+
+def titulos_ficha_unicos(bases: dict, organismos: dict) -> dict:
+    # {id: titulo} sin repetidos. bases es {id: titulo base} y organismos
+    # {id: organismo convocante}. Si un titulo base lo comparten varias fichas,
+    # se anade el organismo; si aun se repite, el identificador BOE-A.
+    # Determinista: solo depende del contenido de los registros, no del orden.
+    from collections import Counter
+    cuenta = Counter(bases.values())
+    paso = {}
+    for ident, base in bases.items():
+        org = (organismos.get(ident) or "").strip()
+        if cuenta[base] > 1 and org and org.lower() not in base.lower():
+            paso[ident] = f"{base} · {org}"
+        else:
+            paso[ident] = base
+    cuenta2 = Counter(paso.values())
+    return {ident: (f"{t} ({ident})" if cuenta2[t] > 1 else t) for ident, t in paso.items()}
+
+
 def generar_paginas(h: dict, estado: dict | None = None) -> list:
     """/empleo/index.html, una ficha por departamento y una por provincia."""
     estado = estado or cargar()
@@ -1656,6 +1675,16 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             partes.append(f"Sistema: {sis}.")
         return " ".join(partes)
 
+    # PR B: títulos únicos de las fichas. Si el título base se repite, se añade
+    # el organismo convocante; si sigue repetido, el identificador BOE-A.
+    # Solo datos del propio registro.
+    _base_tit = {}
+    for r in regs:
+        if tiene_ficha(r):
+            _base_tit[r["id"]] = _titulo_ficha(r, empleo_campos.activos(r))
+    _org_por_id = {r["id"]: nombre_organismo(r) for r in regs if r["id"] in _base_tit}
+    titulos_unicos = titulos_ficha_unicos(_base_tit, _org_por_id)
+
     n_fichas = 0
     for r in regs:
         if not tiene_ficha(r):
@@ -1674,7 +1703,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
             turnos = {r["turno"]: None}
         pl_txt = plazo_tarjeta(r)
         h1_txt = f"{empleo_campos._plural(plazas, 'plaza')} · {cu}" if plazas else cu
-        tit_f = _titulo_ficha(r, c)
+        tit_f = titulos_unicos.get(r["id"]) or _titulo_ficha(r, c)
         desc_f = _desc_ficha(r, c)
         boe_href = r.get("url") or url_boe(r["id"])
         pdf_href = url_pdf(r)

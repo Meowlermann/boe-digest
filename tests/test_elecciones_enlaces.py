@@ -84,7 +84,7 @@ class Diputados(unittest.TestCase):
 
     def test_codigo_enlaza_el_hub_y_todo_sobre_sin_srclink(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
-        self.assertIn('<a href="../elecciones/2026/">Elecciones 29-N: candidaturas por provincia →</a>', src)
+        self.assertIn('<a href="../elecciones/2026/">Elecciones del 29-N: candidaturas al Congreso por provincia →</a>', src)
         self.assertNotIn('<a class="srclink" href="../provincias/{esc_attr(ps)}.html">', src)
         css = (RAIZ / "assets" / "style.css").read_text(encoding="utf-8")
         regla = re.search(r"\.destacado-a\{[^}]*\}", css).group(0)

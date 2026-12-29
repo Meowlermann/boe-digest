@@ -136,10 +136,10 @@ class RepitenDeOtraProvincia(unittest.TestCase):
 class Integracion(unittest.TestCase):
     def test_build_usa_reparto_y_faq_sin_tocar_metas(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
-        self.assertIn('bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)', src)
+        self.assertIn('_bloque_propio_provincia(prov, ps, gente, escanos_circ)\n            + bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)', src)
         self.assertIn("FAQ_ELECCIONES.get(prov, \"\")", src)
         # title, description y H1 de la prueba #75 no cambian
-        self.assertIn('textos_prueba_dip(prov, reparto)', src)
+        self.assertIn('textos_prueba_dip(nombre_p, reparto)', src)
         self.assertTrue(re.search(r'meta_desc=desc_p or \(f"Los \{len\(gente\)\} diputados que representan', src))
 
 

@@ -323,6 +323,8 @@ def _otros_hubs(actual: str, grupos: list[str], esc) -> str:
     return ('<nav class="em-hub-otros" aria-labelledby="em-hub-otros-t">'
             '<h2 id="em-hub-otros-t">Otras páginas de empleo público</h2>'
             f'<ul class="ix-lista tr-ix-em-lista em-hub-accesos">{"".join(items)}</ul>'
+            '<p><a href="sueldos-funcionarios.html">Sueldos de funcionarios por grupo (A1–C2): '
+            'cifras oficiales →</a></p>'
             '<p><a href="./">Todas las oposiciones y concursos del BOE →</a></p></nav>')
 
 

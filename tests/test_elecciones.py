@@ -349,7 +349,7 @@ class PieFicha(unittest.TestCase):
 class Singular(unittest.TestCase):
     def test_entradilla_de_ficha_con_un_diputado(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
-        self.assertIn('f"El diputado por {prov} en la {LEGISLATURA_DISUELTA}, con su actividad y sus votos."', src)
+        self.assertIn('f"El diputado por {nombre_p} en la {LEGISLATURA_DISUELTA}, con su actividad y sus votos."', src)
 
 
 if __name__ == "__main__":

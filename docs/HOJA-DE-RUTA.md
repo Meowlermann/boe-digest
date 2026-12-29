@@ -43,6 +43,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **PR B «Indexación: provincias, elecciones, investidura y empleo»** (rama `seo/indexacion-provincias-elecciones`, pendiente de fusión y de revisión de Cliente misterioso): bloque propio arriba de las 52 fichas de provincia con nombre escrito, escaños de la XV y del 29-N, diputados del archivo y enlaces a su página de elecciones y a `/investidura/`; aviso común breve; enlace descriptivo al hub de elecciones en `/diputados/`; enlace a sueldos en los hubs de grupo de empleo; títulos únicos en las fichas de empleo; IndexNow también en los repintados. Sale del diagnóstico de visitas en Search Console del 29-12-2026.
+
 - **Normas: historial de cambios y convalidaciones desde el BOE** (rama `normas/historial-referencias-boe`, pendiente de fusión):
   bloque «Historial y relaciones en el BOE» en `/normas/BOE-A-….html`, con referencias anteriores, posteriores y cruce inverso.
   Las ediciones nuevas guardan sus referencias. El backfill de las normas anteriores (`tools/backfill_referencias_boe.py`)
