@@ -33,7 +33,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9263",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9263.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9263.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -56,7 +60,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-9264",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9264.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9264.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -73,7 +81,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-9265",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9265.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9265.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2025-8159",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 6.5 del Real Decreto 345/2025, de 22 de abril"
+            },
+            {
+              "referencia": "BOE-A-2019-2637",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 69/2019, de 15 de febrero"
+            },
+            {
+              "referencia": "BOE-A-2017-12902",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "la disposición adicional 24 de la Ley 9/2017, de 8 de noviembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -91,7 +119,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-9266",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9266.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9266.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -112,7 +144,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-9267",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9267.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9267.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -133,7 +169,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-9268",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9268.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9268.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -153,7 +193,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-9269",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9269.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9269.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -170,7 +214,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-9270",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9270.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9270.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -191,7 +239,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-9271",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9271.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9271.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -212,7 +264,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INDUSTRIA Y TURISMO",
         "ref": "BOE-A-2026-9273",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9273.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9273.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -229,7 +285,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-9274",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9274.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9274.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -250,7 +310,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE VIVIENDA Y AGENDA URBANA",
         "ref": "BOE-A-2026-9276",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9276.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9276.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -267,7 +331,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE ECONOMÍA, COMERCIO Y EMPRESA",
         "ref": "BOE-A-2026-9277",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9277.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9277.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -284,7 +352,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE CIENCIA, INNOVACIÓN Y UNIVERSIDADES",
         "ref": "BOE-A-2026-9278",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9278.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9278.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -304,7 +376,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE CIENCIA, INNOVACIÓN Y UNIVERSIDADES",
         "ref": "BOE-A-2026-9279",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9279.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9279.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -326,7 +402,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE IGUALDAD",
         "ref": "BOE-A-2026-9280",
-        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9280.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/04/28/pdfs/BOE-A-2026-9280.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2024-4060",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 3.1, 5.1, 7.2, 8 y 9.2 de la Orden IGD/183/2024, de 28 de febrero"
+            },
+            {
+              "referencia": "BOE-A-2003-20977",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 17 de la Ley 38/2003, de 17 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-2022-14630",
+              "palabra": "CITA",
+              "texto": "Ley Orgánica 10/2022, de 6 de septiembre"
+            }
+          ],
+          "posteriores": []
+        }
       }
     ]
   },

@@ -31,7 +31,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-10042",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10042.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10042.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-1998-10407",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 4 de la Ley 13/1998, de 4 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -49,7 +59,28 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DERECHOS SOCIALES, CONSUMO Y AGENDA 2030",
         "ref": "BOE-A-2026-10043",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10043.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10043.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2024-3795",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 4.1.h) del Real Decreto 209/2024, de 27 de febrero"
+            },
+            {
+              "referencia": "BOE-A-2006-21990",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "los arts. 8 y 37 de la Ley 39/2006, de 14 de diciembre"
+            }
+          ],
+          "posteriores": [
+            {
+              "referencia": "BOE-A-2026-15460",
+              "palabra": "SE MODIFICA",
+              "texto": "la disposición final 2, con cambio de la entrada en vigor a 28 de agosto de 2026, por Real Decreto 592/2026, de 15 de julio"
+            }
+          ]
+        }
       },
       {
         "cat": "laboral",
@@ -71,7 +102,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INCLUSIÓN, SEGURIDAD SOCIAL Y MIGRACIONES",
         "ref": "BOE-A-2026-10044",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10044.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10044.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2014-9469",
+              "palabra": "MODIFICA",
+              "texto": "las reglas 6, 15, 23, 26 a 30, 43, el título II, el anexo I y SUPRIME la sección 7 del capítulo V del título I de la Instrucción aprobada por Resolución de 3 de julio de 2014"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -92,7 +133,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10083",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10083.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10083.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -112,7 +157,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10084",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10084.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10084.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -132,7 +181,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10085",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10085.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10085.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -152,7 +205,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10086",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10086.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10086.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -174,7 +231,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10087",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10087.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10087.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -195,7 +256,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10088",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10088.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10088.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -218,7 +283,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10089",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10089.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10089.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -236,7 +305,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10090",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10090.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10090.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -258,7 +331,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10091",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10091.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10091.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -280,7 +357,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10092",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10092.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10092.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -301,7 +382,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10093",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10093.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10093.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -322,7 +407,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10094",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10094.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10094.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -343,7 +432,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-10095",
-        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10095.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/09/pdfs/BOE-A-2026-10095.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

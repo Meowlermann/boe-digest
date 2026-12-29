@@ -34,7 +34,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE ASUNTOS EXTERIORES, UNIÓN EUROPEA Y COOPERACIÓN",
         "ref": "BOE-A-2026-9783",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9783.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9783.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -55,7 +59,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-9784",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9784.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9784.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -76,7 +84,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-9785",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9785.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9785.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -96,7 +108,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INDUSTRIA Y TURISMO",
         "ref": "BOE-A-2026-9786",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9786.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9786.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -116,7 +132,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INDUSTRIA Y TURISMO",
         "ref": "BOE-A-2026-9787",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9787.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9787.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -133,7 +153,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-9788",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9788.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9788.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -153,7 +177,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-9789",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9789.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9789.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2013-11461",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "la disposición transitoria 1 de la Orden IET/2013/2013, de 31 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2007-14798",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 6 de la Orden ITC/2370/2007, de 26 de julio"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -176,7 +215,32 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-9790",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9790.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9790.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2023-1759",
+              "palabra": "DEROGA",
+              "texto": "la Orden TED/1379/2022, de 28 de diciembre"
+            },
+            {
+              "referencia": "BOE-A-2006-13371",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Reglamento aprobado por Real Decreto 887/2006, de 21 de julio"
+            },
+            {
+              "referencia": "BOE-A-2003-20988",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 9.2 de la Ley 38/2003, de 17 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-2023-3511",
+              "palabra": "CITA",
+              "texto": "Real Decreto 35/2023, de 24 de enero"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -193,7 +257,11 @@
         "materia_v": 2,
         "dept": "BANCO DE ESPAÑA",
         "ref": "BOE-A-2026-9791",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9791.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9791.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -210,7 +278,11 @@
         "materia_v": 2,
         "dept": "BANCO DE ESPAÑA",
         "ref": "BOE-A-2026-9792",
-        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9792.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/05/pdfs/BOE-A-2026-9792.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

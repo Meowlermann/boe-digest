@@ -30,7 +30,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE ASUNTOS EXTERIORES, UNIÓN EUROPEA Y COOPERACIÓN",
         "ref": "BOE-A-2026-23264",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23264.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23264.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -49,7 +53,32 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23265",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23265.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23265.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2025-7659",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 2 a 4, 9 y AÑADE los arts. 9 bis, ter y quater al Real Decreto 315/2025, de 15 de abril"
+            },
+            {
+              "referencia": "BOE-A-2011-11604",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "la Ley 17/2011, de 5 de julio"
+            },
+            {
+              "referencia": "BOE-A-2011-15623",
+              "palabra": "CITA",
+              "texto": "Ley 33/2011, de 4 de octubre"
+            },
+            {
+              "referencia": "BOE-A-1986-10499",
+              "palabra": "CITA",
+              "texto": "Ley 14/1986, de 25 de abril"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -72,7 +101,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23266",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23266.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23266.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2006-17498",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 4, 11.5, la disposición adicional 3; con efectos desde el 1 de septiembre de 2027, el art. 5 y, con efectos desde el 1 de enero de 2027, el art. 7.1 y AÑADE el art. 4 bis y las disposiciones adicional 9, 10 y 11 al Real Decreto 1146/2006, de 6 de octubre"
+            },
+            {
+              "referencia": "BOE-A-1995-24292",
+              "palabra": "CITA",
+              "texto": "Ley 31/1995, de 8 de noviembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -94,7 +138,57 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23267",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23267.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23267.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2013-10580",
+              "palabra": "DEROGA",
+              "texto": "con efectos desde el 7 de noviembre de 2026, la disposición adicional 3 del Real Decreto 742/2013, de 27 de septiembre"
+            },
+            {
+              "referencia": "BOE-A-1984-2215",
+              "palabra": "DEROGA",
+              "texto": "el Real Decreto 3360/1983, de 30 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-1965-15233",
+              "palabra": "DEROGA",
+              "texto": "el Decreto 2274/1965, de 15 de julio"
+            },
+            {
+              "referencia": "BOE-A-2003-3501",
+              "palabra": "DEROGA",
+              "texto": "en la forma indicada, la Orden SCO/317/2003, de 7 de febrero"
+            },
+            {
+              "referencia": "BOE-A-2002-19923",
+              "palabra": "DEROGA",
+              "texto": "en la forma indicada, el Real Decreto 1054/2002, de 11 de octubre"
+            },
+            {
+              "referencia": "BOE-A-1993-5986",
+              "palabra": "DEROGA",
+              "texto": "de forma reiterada la Orden de 24 de febrero de 1993"
+            },
+            {
+              "referencia": "BOE-A-2010-11157",
+              "palabra": "DEROGA",
+              "texto": "excepto la disposición final 4 que seguirá en vigor hasta que se cumpla la condición establecida en la disposición derogatoria única, el Real Decreto 830/2010, de 25 de junio"
+            },
+            {
+              "referencia": "BOE-A-1984-1791",
+              "palabra": "DEROGA",
+              "texto": "excepto los arts. 1, 2, 4, 7 y 13 de la Reglamentación que seguirán en vigor hasta que se cumpla la condición establecida en la disposición derogatoria única, el Real Decreto 3349/1983, de 30 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-1986-10499",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 25 de la Ley 14/1986, de 25 de abril"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -113,7 +207,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23268",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23268.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23268.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2022-22689",
+              "palabra": "MODIFICA",
+              "texto": "el art. 10.3 del Real Decreto 1052/2022, de 27 de diciembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -138,7 +242,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-23269",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23269.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23269.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2006-13371",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Reglamento aprobado por Real Decreto 887/2006, de 21 de julio"
+            },
+            {
+              "referencia": "BOE-A-2003-20977",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "los arts. 22.2.c) y 28.2 y 3 de la Ley 38/2003, de 17 de noviembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -160,7 +279,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE VIVIENDA Y AGENDA URBANA",
         "ref": "BOE-A-2026-23270",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23270.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23270.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2026-8872",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "los arts. 154 y 156 del Real Decreto 326/2026, de 22 de abril"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -182,7 +311,17 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DEL PRINCIPADO DE ASTURIAS",
         "ref": "BOE-A-2026-23271",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23271.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23271.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-1982-634",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 31.2 del Estatuto aprobado por Ley Orgánica 7/1981, de 30 de diciembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -204,7 +343,27 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DEL PRINCIPADO DE ASTURIAS",
         "ref": "BOE-A-2026-23272",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23272.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23272.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-1995-9683",
+              "palabra": "DEROGA",
+              "texto": "la Ley 1/1995, de 27 de enero"
+            },
+            {
+              "referencia": "BOE-A-1984-15211",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 1 y 7 de la Ley 4/1984, de 5 de junio"
+            },
+            {
+              "referencia": "BOE-A-1982-634",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 31.2 del Estatuto aprobado por Ley Orgánica 7/1981, de 30 de diciembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -226,7 +385,22 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE CANTABRIA",
         "ref": "BOE-A-2026-23273",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23273.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23273.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2022-13844",
+              "palabra": "MODIFICA",
+              "texto": "el art. 61.3 de la Ley 5/2022, de 15 de julio"
+            },
+            {
+              "referencia": "BOE-A-1982-635",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 15.2 del Estatuto aprobado por Ley Orgánica 8/1981, de 30 de diciembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -247,7 +421,22 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE LA REGIÓN DE MURCIA",
         "ref": "BOE-A-2026-23274",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23274.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23274.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2014-750",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 40, 48 y AÑADE la disposición final 2 bis a la Ley 12/2013, de 20 de diciembre"
+            },
+            {
+              "referencia": "BOE-A-1982-15031",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 30.2 del Estatuto aprobado por Ley Orgánica 4/1982, de 9 de junio"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -264,7 +453,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23314",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23314.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23314.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -281,7 +474,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23315",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23315.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23315.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -298,7 +495,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23316",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23316.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23316.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -315,7 +516,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23317",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23317.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23317.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -332,7 +537,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-23318",
-        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23318.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/11/06/pdfs/BOE-A-2026-23318.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

@@ -30,7 +30,23 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE CATALUÑA",
         "ref": "BOE-A-2026-12301",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12301.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12301.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2006-13087",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 67.6.a del Estatuto aprobado por Ley Orgánica 6/2006, de 19 de julio"
+            }
+          ],
+          "posteriores": [
+            {
+              "referencia": "BOE-A-2026-24007",
+              "palabra": "SE MODIFICA",
+              "texto": "el art. 6, por Ley 11/2026, de 9 de julio"
+            }
+          ]
+        }
       },
       {
         "cat": "otros",
@@ -54,7 +70,22 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE CANARIAS",
         "ref": "BOE-A-2026-12302",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12302.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12302.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2018-15138",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 47.1 del Estatuto aprobado por Ley Orgánica 1/2018, de 5 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-1986-24334",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el art. 12 bis.3 de la Ley 5/1986, de 28 de julio"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -74,7 +105,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE ASUNTOS EXTERIORES, UNIÓN EUROPEA Y COOPERACIÓN",
         "ref": "BOE-A-2026-12386",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12386.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12386.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -95,7 +130,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-12387",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12387.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12387.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -115,7 +154,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-12388",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12388.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12388.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -136,7 +179,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-12389",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12389.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12389.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -157,7 +204,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-12390",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12390.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12390.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -178,7 +229,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-12393",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12393.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12393.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -198,7 +253,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-12394",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12394.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12394.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -218,7 +277,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-12395",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12395.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12395.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -238,7 +301,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-12396",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12396.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12396.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -258,7 +325,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-12397",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12397.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12397.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -278,7 +349,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INDUSTRIA Y TURISMO",
         "ref": "BOE-A-2026-12398",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12398.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12398.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -300,7 +375,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE AGRICULTURA, PESCA Y ALIMENTACIÓN",
         "ref": "BOE-A-2026-12399",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12399.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12399.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -317,7 +396,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-12400",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12400.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12400.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -337,7 +420,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-12401",
-        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12401.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/06/08/pdfs/BOE-A-2026-12401.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

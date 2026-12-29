@@ -30,7 +30,22 @@
         "materia_v": 2,
         "dept": "PRESIDENCIA DEL GOBIERNO",
         "ref": "BOE-A-2026-20384",
-        "url": "https://www.boe.es/boe/dias/2026/09/30/pdfs/BOE-A-2026-20384.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/09/30/pdfs/BOE-A-2026-20384.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2026-18203",
+              "palabra": "MODIFICA",
+              "texto": "el anexo del Real Decreto 705/2026, de 26 de agosto"
+            },
+            {
+              "referencia": "BOE-A-2015-10389",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 29 de la Ley 36/2015, de 28 de septiembre"
+            }
+          ],
+          "posteriores": []
+        }
       }
     ]
   },

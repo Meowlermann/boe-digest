@@ -31,7 +31,23 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-16247",
-        "url": "https://www.boe.es/boe/dias/2026/07/26/pdfs/BOE-A-2026-16247.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/07/26/pdfs/BOE-A-2026-16247.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2026-16093",
+              "palabra": "AMPLÍA",
+              "texto": "la declaración de emergencia de interés nacional de la Orden INT/748/2026, de 23 de julio"
+            }
+          ],
+          "posteriores": [
+            {
+              "referencia": "BOE-A-2026-16439",
+              "palabra": "SE DECLARA",
+              "texto": "el cese de los efectos, por Orden INT/777/2026, de 28 de julio"
+            }
+          ]
+        }
       }
     ]
   },

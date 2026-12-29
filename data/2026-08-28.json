@@ -34,7 +34,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-18261",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18261.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18261.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2011-14252",
+              "palabra": "MODIFICA",
+              "texto": "el anexo II del Real Decreto 1205/2011, de 26 de agosto"
+            },
+            {
+              "referencia": "DOUE-L-2026-80114",
+              "palabra": "TRANSPONE",
+              "texto": "parcialmente la Directiva (UE) 2026/192, de 28 de enero"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -56,7 +71,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-18275",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18275.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18275.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -77,7 +96,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE EDUCACIÓN, FORMACIÓN PROFESIONAL Y DEPORTES",
         "ref": "BOE-A-2026-18276",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18276.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18276.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -98,7 +121,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-18277",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18277.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18277.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": [
+            {
+              "referencia": "BOE-A-2026-20137",
+              "palabra": "CORRECCIÓN de errores",
+              "texto": "en BOE núm. 239 de 2 de septiembre de 2026"
+            }
+          ]
+        }
       },
       {
         "cat": "otros",
@@ -120,7 +153,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE CULTURA",
         "ref": "BOE-A-2026-18278",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18278.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18278.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -137,7 +174,11 @@
         "materia_v": 2,
         "dept": "BANCO DE ESPAÑA",
         "ref": "BOE-A-2026-18279",
-        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18279.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/08/28/pdfs/BOE-A-2026-18279.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

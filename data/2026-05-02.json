@@ -31,7 +31,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-9523",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9523.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9523.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-1998-10407",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 4 de la Ley 13/1998, de 4 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -54,7 +64,22 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE GALICIA",
         "ref": "BOE-A-2026-9524",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9524.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9524.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2008-14134",
+              "palabra": "MODIFICA",
+              "texto": "y AÑADE determinados preceptos de la Ley 8/2008, de 10 de julio"
+            },
+            {
+              "referencia": "BOE-A-1981-9564",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 13.2 del Estatuto aprobado por Ley Orgánica 1/1981, de 6 de abril"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -76,7 +101,27 @@
         "materia_v": 2,
         "dept": "COMUNIDAD AUTÓNOMA DE LAS ILLES BALEARS",
         "ref": "BOE-A-2026-9525",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9525.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9525.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2025-22028",
+              "palabra": "MODIFICA",
+              "texto": "el art. 7 y la disposición adicional 1 de la Ley 6/2025, de 23 de julio"
+            },
+            {
+              "referencia": "BOE-A-2014-6925",
+              "palabra": "MODIFICA",
+              "texto": "los arts. 3 quater y 3 quinquies del texto refundido aprobado por Decreto Legislativo 1/2014, de 6 de junio"
+            },
+            {
+              "referencia": "BOE-A-2007-4233",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Estatuto aprobado Ley Orgánica 1/2007, de 28 de febrero"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -93,7 +138,22 @@
         "materia_v": 2,
         "dept": "CONSEJO GENERAL DEL PODER JUDICIAL",
         "ref": "BOE-A-2026-9564",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9564.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9564.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2025-76",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "la disposición transitoria 7 de la Ley Orgánica 1/2025, de 2 de enero"
+            },
+            {
+              "referencia": "BOE-A-1985-12666",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 86.5 de la Ley Orgánica 6/1985, de 1 de julio"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -115,7 +175,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-9565",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9565.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9565.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -136,7 +200,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-9566",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9566.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9566.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -157,7 +225,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9567",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9567.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9567.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -178,7 +250,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9568",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9568.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9568.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -199,7 +275,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9569",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9569.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9569.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -220,7 +300,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9570",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9570.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9570.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -241,7 +325,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-9571",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9571.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9571.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -262,7 +350,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-9572",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9572.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9572.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -282,7 +374,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-9573",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9573.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9573.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -299,7 +395,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-9574",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9574.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9574.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -321,7 +421,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-9575",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9575.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9575.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -339,7 +443,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-9576",
-        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9576.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/05/02/pdfs/BOE-A-2026-9576.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },

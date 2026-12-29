@@ -29,7 +29,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE ASUNTOS EXTERIORES, UNIÓN EUROPEA Y COOPERACIÓN",
         "ref": "BOE-A-2026-6375",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6375.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6375.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -50,7 +54,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE DEFENSA",
         "ref": "BOE-A-2026-6376",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6376.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6376.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -67,7 +75,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-6377",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6377.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6377.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -84,7 +96,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-6378",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6378.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6378.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -105,7 +121,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-6379",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6379.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6379.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -126,7 +146,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-6380",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6380.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6380.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -143,7 +167,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-6381",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6381.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6381.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-10566",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 9.3 de la Ley 40/2015, de 1 de octubre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -164,7 +198,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6382",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6382.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6382.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 de texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2016-4703",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 3 de mayo de 2016"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -182,7 +236,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6383",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6383.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6383.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2021-20792",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 12 de noviembre de 2021"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -200,7 +274,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6384",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6384.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6384.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2022-15745",
+              "palabra": "AÑADE",
+              "texto": "los anexos 4 y 5 al Convenio publicado por Resolución de 14 de septiembre de 2022"
+            },
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -221,7 +315,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6385",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6385.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6385.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2024-5969",
+              "palabra": "MODIFICA",
+              "texto": "lo indicado y PRORROGA el Convenio publicado por Resolución de 14 de marzo de 2024"
+            },
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -242,7 +356,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6387",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6387.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6387.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2008-13303",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 17 de julio de 2008"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -260,7 +394,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6388",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6388.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6388.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 de texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2022-13568",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 28 de julio de 2022"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -284,7 +438,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6389",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6389.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6389.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -307,7 +476,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6390",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6390.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6390.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2023-2145",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 16 de enero de 2023"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -330,7 +519,27 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-6391",
-        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6391.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/03/18/pdfs/BOE-A-2026-6391.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            },
+            {
+              "referencia": "BOE-A-2024-3855",
+              "palabra": "EN RELACIÓN con",
+              "texto": "el Convenio publicado por Resolución de 16 de febrero de 2024"
+            }
+          ],
+          "posteriores": []
+        }
       }
     ]
   },
