@@ -43,6 +43,12 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **Normas: títulos y descripciones que dicen la materia** (rama `normas/titulos-con-materia`, pendiente de fusión):
+  `<title>` y meta description de las fichas `/normas/` con la materia literal del título oficial del BOE, desempate con el
+  identificador BOE-A y línea «Materias de la norma» cuando la norma tiene guardadas las materias oficiales del análisis.
+  Sin backfill de materias: solo las ediciones nuevas (o una descarga posterior de referencias) las guardan.
+  Sale del diagnóstico de visitas en Search Console del 29-12-2026.
+
 - **Normas: historial de cambios y convalidaciones desde el BOE** (rama `normas/historial-referencias-boe`, pendiente de fusión):
   bloque «Historial y relaciones en el BOE» en `/normas/BOE-A-….html`, con referencias anteriores, posteriores y cruce inverso.
   Las ediciones nuevas guardan sus referencias. El backfill de las normas anteriores (`tools/backfill_referencias_boe.py`)

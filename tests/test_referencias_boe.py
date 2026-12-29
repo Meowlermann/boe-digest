@@ -28,7 +28,11 @@ def fixture(ref):
 
 
 def refs(ref):
-    return rb.extraer(fixture(ref), ref)
+    r = rb.extraer(fixture(ref), ref)
+    # Las materias van aparte (story["materias_boe"]); las referencias guardadas
+    # solo llevan anteriores y posteriores.
+    r.pop("materias", None)
+    return r
 
 
 def ediciones(con_referencias=True):
@@ -127,9 +131,9 @@ class Extraccion(Base):
                          ["BOE-A-2022-22128", "BOE-A-2003-21614", "BOE-A-1997-25336"])
 
     def test_documento_vacio_y_error(self):
-        self.assertEqual(rb.extraer_xml("<documento><analisis/></documento>"), rb.vacias())
+        self.assertEqual(rb.extraer_xml("<documento><analisis/></documento>"), {**rb.vacias(), "materias": []})
         vacio = f"<html><head><title>{A} Título</title></head><body><div id='textoxslt'>Texto</div></body></html>"
-        self.assertEqual(rb.extraer(vacio, A), rb.vacias())
+        self.assertEqual(rb.extraer(vacio, A), {**rb.vacias(), "materias": []})
         with self.assertRaises(ValueError):
             rb.extraer("<html><title>Error</title><body>No disponible</body></html>", A)
         with self.assertRaises(ValueError):
@@ -307,7 +311,9 @@ class Backfill(Base):
         sesion.get.side_effect = get
         pausas = []
         d = rb.Descargador(sesion=sesion, dormir=pausas.append, log=lambda *_: None)
-        self.assertEqual(d(B), refs(B))
+        obtenido = d(B)
+        self.assertEqual(obtenido.pop("materias", None), rb.materias_html(BeautifulSoup(fixture(B), "html.parser")))
+        self.assertEqual(obtenido, refs(B))
         self.assertEqual(pedidas, [robots_boe.URL_ROBOTS, rb.URL_HTML.format(ident=B)])
         self.assertEqual(pausas, [rb.PAUSA])
 
