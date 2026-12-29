@@ -4830,22 +4830,16 @@ def titulos_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dic
     El desempate mira todas las ediciones guardadas (todos), no solo las que
     se pintan en este pase, para que el título de una ficha no dependa de la
     ventana. Reglas en titulos_norma.py."""
-    base: dict[str, str] = {}
+    normas: dict[str, tuple[str, str]] = {}
     fuente = list(todos) if todos is not None else []
     vistos = {str(d.get("id")) for d in fuente}
     fuente += [d for d in dias if str(d.get("id")) not in vistos]
     for d in fuente:
         for s in (d.get("boe", {}) or {}).get("stories") or []:
             ref = ref_norma(s)
-            if ref and ref not in base:
-                base[ref] = titulos_norma.titulo_base(titulo_oficial_de(s), s.get("headline", ""))
-    cuenta = Counter(base.values())
-    salida = {}
-    for ref, t in base.items():
-        if cuenta[t] > 1:
-            t = f"{t} ({ref})"
-        salida[ref] = t + titulos_norma.MARCA
-    return salida
+            if ref and ref not in normas:
+                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""))
+    return titulos_norma.titulos_finales(normas)
 
 
 def linea_materias_boe(s: dict) -> str:
@@ -4900,8 +4894,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
             ref = ref_norma(s)
             page_url = f"{SITE_URL}normas/{ref}.html"
             oficial = titulo_oficial_de(s)
-            titulo_seo = titulos_seo.get(ref) or (
-                cerrar(primera_mayuscula(oficial) or s.get("headline", ""), 88) + titulos_norma.MARCA)
+            titulo_seo = titulos_seo.get(ref) or titulos_norma.titulo_base(oficial, s.get("headline", ""))
             try:
                 relacionadas = "".join(
                     f'<li><a href="{esc_attr(ref_norma(o))}.html">{esc_html(o.get("headline",""))}</a>'
@@ -4920,7 +4913,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                              f'<a href="../ediciones/{day["id"]}.html">{esc_html(fmt_date_es(day["id"]))}</a>'
                              f' › <span aria-current="page">{esc_html(s.get("ref",""))}</span>'),
                     "KICKER": esc_html(CAT_LABEL.get(s.get("cat") or "otros", "Varios")),
-                    "HEADLINE": esc_html(s.get("headline", "")),
+                    "HEADLINE": esc_html(titulos_norma.encabezado(s.get("headline", ""), oficial)),
                     "IA_ETIQUETA": "",
                     "IA_MARCA": (f'<p class="ia-pieza-wrap">{marca_ia_html(s)}</p>' if s.get("redaccion_ia") else ""),
                     "STANDFIRST": esc_html(primera_mayuscula(oficial)),

@@ -44,7 +44,10 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 ## En curso
 
 - **Normas: títulos y descripciones que dicen la materia** (rama `normas/titulos-con-materia`, pendiente de fusión):
-  `<title>` y meta description de las fichas `/normas/` con la materia literal del título oficial del BOE, desempate con el
+  `<title>` (60 caracteres como máximo) y meta description (155 como máximo) de las fichas `/normas/` con la materia literal del título oficial del BOE.
+  El `<title>` empieza por la materia y termina con el tipo abreviado y el número, según la tabla de `docs/DECISIONES.md`.
+  Recorte en límites de segmento, corrección de encabezados visibles cortados y excepción manual opcional en
+  `curated/titulos_seo.json` (solo BOE-A-2026-24700). Desempate con el
   identificador BOE-A y línea «Materias de la norma» cuando la norma tiene guardadas las materias oficiales del análisis.
   Sin backfill de materias: solo las ediciones nuevas (o una descarga posterior de referencias) las guardan.
   Sale del diagnóstico de visitas en Search Console del 29-12-2026.
