@@ -852,8 +852,11 @@ def _condensar(elemento: str) -> list[str]:
     return out
 
 
-def descripcion(titulo_oficial: str, datos_clave: str, respaldo: str = "", limite: int = LIMITE_DESC) -> str:
-    """Meta description: primero el objeto literal y después los «Datos clave»."""
+def descripcion(titulo_oficial: str, datos_clave: str = "", respaldo: str = "", limite: int = LIMITE_DESC) -> str:
+    """Meta description: solo la materia del título oficial del BOE.
+
+    datos_clave se conserva por compatibilidad y se ignora: los «Datos clave»,
+    sus importes y sus fechas solo se muestran dentro de la ficha."""
     t = _limpio(titulo_oficial)
     m = materia_en_materia(t)
     principal = RE_PRINCIPAL.match(sin_inicio(objeto(t))) if t else None
@@ -895,25 +898,7 @@ def descripcion(titulo_oficial: str, datos_clave: str, respaldo: str = "", limit
         obj = _limpio(respaldo)
 
     completo = _punto(obj)
-    datos = _limpio(datos_clave)
-    texto = _limpio(f"{completo} {datos}")
-    if len(texto) <= limite:
-        return texto
     if len(completo) <= limite:
-        # Solo se añaden datos clave que quepan enteros.
-        if datos.startswith("Datos clave:"):
-            partes = [p.strip().rstrip(".") for p in datos[len("Datos clave:"):].split(";")]
-            elegidas = []
-            for p in partes:
-                if not p:
-                    continue
-                prueba = "Datos clave: " + "; ".join(elegidas + [p]) + "."
-                if len(completo) + 1 + len(prueba) <= limite:
-                    elegidas.append(p)
-                else:
-                    break
-            if elegidas:
-                return completo + " Datos clave: " + "; ".join(elegidas) + "."
         return completo
 
     if len(enums) > 1:
@@ -955,6 +940,22 @@ def descripcion(titulo_oficial: str, datos_clave: str, respaldo: str = "", limit
             palabras.pop()
         c = " ".join(palabras)
     return _punto(c)
+
+
+def descripciones_finales(normas: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """ref -> meta description. Las descripciones repetidas llevan el
+    identificador BOE-A cuando cabe sin recortar la materia."""
+    salida = {ref: descripcion(of, "", resp) for ref, (of, resp) in normas.items()}
+    cuenta = Counter(salida.values())
+    for ref in sorted(salida):
+        d = salida[ref]
+        if d and cuenta[d] > 1:
+            cierre = d[-1] if d[-1] in ".!?" else "."
+            cuerpo = d[:-1] if d[-1] in ".!?" else d
+            candidata = f"{cuerpo} ({ref}){cierre}"
+            if len(candidata) <= LIMITE_DESC:
+                salida[ref] = candidata
+    return salida
 
 
 def encabezado(headline: str, oficial: str) -> str:

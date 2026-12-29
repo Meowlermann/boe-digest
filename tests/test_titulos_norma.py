@@ -194,13 +194,93 @@ class Descripciones(unittest.TestCase):
                             "prestación de ayuda para morir y nacimiento y cuidado del menor.")
         self.assertLessEqual(len(d), 155)
 
-    def test_objeto_antes_de_datos_clave(self):
-        d = tn.descripcion("Orden SND/1562/2025, de 22 de diciembre, por la que se regula la composición, funciones y régimen de funcionamiento del Comité.",
-                           "Datos clave: entra en vigor al día siguiente de publicarse.")
+    def test_objeto_sin_datos_clave(self):
+        oficial = ("Orden SND/1562/2025, de 22 de diciembre, por la que se regula la composición, funciones "
+                   "y régimen de funcionamiento del Comité.")
+        d = tn.descripcion(oficial, "Datos clave: entra en vigor al día siguiente de publicarse.")
         self.assertTrue(d.startswith("Regula la composición"), d)
-        self.assertIn("Datos clave:", d)
-        self.assertLess(d.index("Regula"), d.index("Datos clave:"))
+        self.assertEqual(d, tn.descripcion(oficial))
+        self.assertNotIn("Datos clave", d)
         self.assertLessEqual(len(d), 155)
+
+    def test_26373_sin_importes_ni_cifras_sueltas(self):
+        datos = {"desde": "1 de enero de 2027", "importe": "1.015.170.000,00 euros",
+                 "plazo": "5 días"}
+        d = tn.descripcion(RDL_46, build.frase_datos_clave(datos))
+        self.assertEqual(d, "Revalorización de las pensiones públicas y otras medidas urgentes en materia de Seguridad Social.")
+        self.assertNotRegex(d.lower(), r"datos clave|euros?|€|importe")
+        self.assertNotRegex(d, r"\d")
+        self.assertLessEqual(len(d), 155)
+        self.assertTrue(d.endswith("."))
+        for oficial in ("Resolución de 1 de diciembre de 2026, por la que se conceden ayudas a entidades locales.",
+                        RDL_42, RDL_46):
+            with self.subTest(oficial=oficial):
+                actual = tn.descripcion(oficial, build.frase_datos_clave(datos))
+                self.assertEqual(actual, tn.descripcion(oficial))
+                self.assertNotRegex(actual.lower(), r"datos clave|euros|€")
+                self.assertNotRegex(actual, r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d{2}|1 de enero de 2027|5 días")
+
+    def test_descripciones_repetidas_se_desempatan(self):
+        normas = {
+            "BOE-A-2026-2548": (RDL_46.replace("46/2026", "40/2026"), ""),
+            "BOE-A-2026-26373": (RDL_46, ""),
+            "BOE-A-2026-24700": (RDL_42, ""),
+        }
+        finales = tn.descripciones_finales(normas)
+        self.assertEqual(len(set(finales.values())), 3)
+        for ref in ("BOE-A-2026-2548", "BOE-A-2026-26373"):
+            self.assertTrue(finales[ref].endswith(f" ({ref})."), finales[ref])
+            self.assertLessEqual(len(finales[ref]), 155)
+        self.assertEqual(finales["BOE-A-2026-24700"], tn.descripcion(RDL_42))
+        self.assertEqual(finales, tn.descripciones_finales(dict(reversed(list(normas.items())))))
+        larga = tn.descripcion(RDL_42)
+        par = tn.descripciones_finales({"BOE-A-2026-1": (RDL_42, ""), "BOE-A-2026-2": (RDL_42, "")})
+        for ref, d in par.items():
+            self.assertEqual(d, larga)  # No se recortan materias para añadir el identificador.
+
+    def test_ficha_renderizada_conserva_datos_clave_solo_en_la_pagina(self):
+        import tempfile
+        from unittest import mock
+        dias = [
+            {"id": "2026-12-15", "boe": {"stories": [{
+                "ref": "BOE-A-2026-2548",
+                "titulo_oficial": RDL_46.replace("46/2026", "40/2026"),
+                "headline": "PENSIONES", "datos": {}}]}},
+            {"id": "2026-12-16", "boe": {"stories": [{
+                "ref": "BOE-A-2026-26373", "titulo_oficial": RDL_46,
+                "headline": "PENSIONES",
+                "datos": {"desde": "1 de enero de 2027", "importe": "1.015.170.000,00 euros"},
+                "body": ["Datos clave: importe: 1.015.170.000,00 euros."]}]}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "data").mkdir()
+            with mock.patch.object(build, "DATA_DIR", root / "data"), \
+                 mock.patch.object(build, "NORMAS_DIR", root / "normas"), \
+                 mock.patch.object(build, "_indice_normas", lambda *a, **k: None), \
+                 mock.patch("requests.sessions.Session.request", side_effect=AssertionError("red prohibida en tests")):
+                build.renderizar_normas([dias[1]], todos=[dias[1]])
+                pagina = (root / "normas" / "BOE-A-2026-26373.html").read_text(encoding="utf-8")
+                soup = BeautifulSoup(pagina, "html.parser")
+                esperado = tn.descripcion(RDL_46)
+                self.assertEqual(soup.find("meta", attrs={"name": "description"})["content"], esperado)
+                for attrs in ({"property": "og:description"}, {"name": "twitter:description"}):
+                    self.assertEqual(soup.find("meta", attrs=attrs)["content"], esperado)
+                self.assertNotRegex(esperado.lower(), r"datos clave|euros|€")
+                self.assertNotRegex(esperado, r"\d")
+                body = soup.body.get_text(" ", strip=True)
+                self.assertIn("Datos clave: importe: 1.015.170.000,00 euros.", body)
+
+                # El desempate también ve las ediciones que no se repintan.
+                build.renderizar_normas([dias[1]], todos=dias)
+                soup = BeautifulSoup((root / "normas" / "BOE-A-2026-26373.html").read_text(encoding="utf-8"),
+                                     "html.parser")
+                d = soup.find("meta", attrs={"name": "description"})["content"]
+                self.assertEqual(d, "Revalorización de las pensiones públicas y otras medidas urgentes "
+                                    "en materia de Seguridad Social (BOE-A-2026-26373).")
+                self.assertNotRegex(d.lower(), r"datos clave|euros|€")
+                self.assertNotRegex(d.replace("(BOE-A-2026-26373)", ""), r"\d")
+                self.assertLessEqual(len(d), 155)
 
 
 class Encabezados(unittest.TestCase):

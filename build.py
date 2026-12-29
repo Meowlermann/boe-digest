@@ -4842,6 +4842,20 @@ def titulos_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dic
     return titulos_norma.titulos_finales(normas)
 
 
+def descripciones_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dict:
+    """ref -> meta description, con desempate sobre todas las ediciones guardadas."""
+    normas: dict[str, tuple[str, str]] = {}
+    fuente = list(todos) if todos is not None else []
+    vistos = {str(d.get("id")) for d in fuente}
+    fuente += [d for d in dias if str(d.get("id")) not in vistos]
+    for d in fuente:
+        for s in (d.get("boe", {}) or {}).get("stories") or []:
+            ref = ref_norma(s)
+            if ref and ref not in normas:
+                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""))
+    return titulos_norma.descripciones_finales(normas)
+
+
 def linea_materias_boe(s: dict) -> str:
     """Línea «Materias de la norma: …» con las materias oficiales del análisis
     del BOE. Vacía si la norma no las tiene guardadas."""
@@ -4887,6 +4901,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                 existentes_refs.add(ref_norma(x))
 
     titulos_seo = titulos_seo_normas(dias, todos)
+    descripciones_seo = descripciones_seo_normas(dias, todos)
     for day in sorted(dias, key=lambda d: d["id"]):
         stories = (day.get("boe", {}) or {}).get("stories") or []
         conocidas = [x for x in stories if ref_norma(x)]
@@ -4903,9 +4918,8 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     for o in conocidas if ref_norma(o) != ref)[:12000]
                 frag = {
                     "TITLE": esc_html(titulo_seo),
-                    "META_DESC": esc_attr(titulos_norma.descripcion(
-                        oficial, frase_datos_clave(s.get("datos") or {}),
-                        s.get("headline", ""))),
+                    "META_DESC": esc_attr(descripciones_seo.get(ref) or titulos_norma.descripcion(
+                        oficial, "", s.get("headline", ""))),
                     "CANONICAL": page_url,
                     "JSONLD": jsonld_for_norma(s, day, page_url),
                     "EDITION_DATE": esc_html(fmt_date_es(day["id"])),
