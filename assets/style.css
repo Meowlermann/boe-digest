@@ -2340,3 +2340,7 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 .norma .historial-boe a:focus-visible,.norma .historial-boe summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .norma .historial-boe details.historial-otras{margin-top:12px;color:var(--ink-soft)}
 .norma .historial-boe details>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink-soft);text-decoration:none}
+
+/* Ficha de norma: materias oficiales del análisis del BOE (PR «Normas: títulos y descripciones que dicen la materia»). */
+.norma .materias-boe{margin:-8px 0 18px;font:400 14px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.norma .materias-boe .materias-boe-rotulo{font-weight:700}

@@ -43,6 +43,17 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **Normas: títulos y descripciones que dicen la materia** (rama `normas/titulos-con-materia`, pendiente de fusión):
+  `<title>` (60 caracteres como máximo) y meta description (155 como máximo) de las fichas `/normas/` con la materia literal del título oficial del BOE.
+  El `<title>` empieza por la materia y termina con el tipo abreviado y el número, según la tabla de `docs/DECISIONES.md`.
+  Recorte en límites de segmento, corrección de encabezados visibles cortados y excepción manual opcional en
+  `curated/titulos_seo.json` (solo BOE-A-2026-24700). Desempate con el
+  identificador BOE-A y línea «Materias de la norma» cuando la norma tiene guardadas las materias oficiales del análisis.
+  La meta description solo recoge la materia oficial: sin «Datos clave», importes ni cifras sueltas; las descripciones repetidas llevan el identificador BOE-A si cabe. Los «Datos clave» se mantienen en la ficha.
+  Próxima tanda (pendiente): regla determinista para títulos pobres, como «Concesión» (BOE-A-2026-14470) o la Ley 2/2026 sin «La Rioja», tomando el segmento con contenido y la comunidad autónoma emisora; y mantener «PsdeG-PSOE» y su cifra en la misma línea.
+  Sin backfill de materias: solo las ediciones nuevas (o una descarga posterior de referencias) las guardan.
+  Sale del diagnóstico de visitas en Search Console del 29-12-2026.
+
 - **Normas: historial de cambios y convalidaciones desde el BOE** (rama `normas/historial-referencias-boe`, pendiente de fusión):
   bloque «Historial y relaciones en el BOE» en `/normas/BOE-A-….html`, con referencias anteriores, posteriores y cruce inverso.
   Las ediciones nuevas guardan sus referencias. El backfill de las normas anteriores (`tools/backfill_referencias_boe.py`)
