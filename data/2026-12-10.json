@@ -33,7 +33,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE LA PRESIDENCIA, JUSTICIA Y RELACIONES CON LAS CORTES",
         "ref": "BOE-A-2026-25966",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25966.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25966.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -54,7 +58,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE HACIENDA",
         "ref": "BOE-A-2026-25968",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25968.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25968.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-1999-15197",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "la Resolución de 24 de junio de 1999"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -75,7 +89,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DEL INTERIOR",
         "ref": "BOE-A-2026-25969",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25969.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25969.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -92,7 +110,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-25970",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25970.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25970.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-10566",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 9.3 de la Ley 40/2015, de 1 de octubre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -109,7 +137,17 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRANSPORTES Y MOVILIDAD SOSTENIBLE",
         "ref": "BOE-A-2026-25971",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25971.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25971.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-10566",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 9.3 de la Ley 40/2015, de 1 de octubre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -132,7 +170,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-25972",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25972.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25972.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2015-11430",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 90.2 y 3 del texto refundido aprobado por Real Decreto Legislativo 2/2015, de 23 de octubre"
+            },
+            {
+              "referencia": "BOE-A-2010-9274",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 713/2010, de 28 de mayo"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -149,7 +202,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE TRABAJO Y ECONOMÍA SOCIAL",
         "ref": "BOE-A-2026-25973",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25973.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25973.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2023-5365",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 33 de la Ley 3/2023, de 28 de febrero"
+            },
+            {
+              "referencia": "BOE-A-2015-9734",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el art. 24.2 de la Ley 30/2015, de 9 de septiembre"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "mercantil",
@@ -172,7 +240,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE INDUSTRIA Y TURISMO",
         "ref": "BOE-A-2026-25974",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25974.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25974.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "laboral",
@@ -194,7 +266,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE AGRICULTURA, PESCA Y ALIMENTACIÓN",
         "ref": "BOE-A-2026-25975",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25975.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25975.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -215,7 +291,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25976",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25976.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25976.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -236,7 +316,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25977",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25977.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25977.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -257,7 +341,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25978",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25978.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25978.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -278,7 +366,22 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25979",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25979.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25979.pdf",
+        "referencias": {
+          "anteriores": [
+            {
+              "referencia": "BOE-A-2007-20635",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "los arts. 70 y 76 del Estatuto aprobado por Ley Orgánica 14/2007, de 30 de noviembre"
+            },
+            {
+              "referencia": "BOE-A-1983-19998",
+              "palabra": "DE CONFORMIDAD con",
+              "texto": "el Real Decreto 1956/1983, de 29 de junio"
+            }
+          ],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -301,7 +404,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25980",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25980.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25980.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "fiscal",
@@ -324,7 +431,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO DE POLÍTICA TERRITORIAL Y MEMORIA DEMOCRÁTICA",
         "ref": "BOE-A-2026-25981",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25981.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25981.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       },
       {
         "cat": "otros",
@@ -341,7 +452,11 @@
         "materia_v": 2,
         "dept": "MINISTERIO PARA LA TRANSICIÓN ECOLÓGICA Y EL RETO DEMOGRÁFICO",
         "ref": "BOE-A-2026-25982",
-        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25982.pdf"
+        "url": "https://www.boe.es/boe/dias/2026/12/10/pdfs/BOE-A-2026-25982.pdf",
+        "referencias": {
+          "anteriores": [],
+          "posteriores": []
+        }
       }
     ]
   },
