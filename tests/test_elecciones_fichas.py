@@ -138,9 +138,10 @@ class Integracion(unittest.TestCase):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         self.assertIn('_bloque_propio_provincia(prov, ps, gente, escanos_circ)\n            + bloque_elecciones.get(prov, "") + _reparto_provincia(gente, prov)', src)
         self.assertIn("FAQ_ELECCIONES.get(prov, \"\")", src)
-        # title, description y H1 de la prueba #75 no cambian
-        self.assertIn('textos_prueba_dip(nombre_p, reparto)', src)
-        self.assertTrue(re.search(r'meta_desc=desc_p or \(f"Los \{len\(gente\)\} diputados que representan', src))
+        # La prueba #75 conserva el H1; title y description son comunes a las 52.
+        self.assertIn('_t, _d, h1_p = textos_prueba_dip(nombre_p, reparto)', src)
+        self.assertIn('titulo_p, desc_p = meta_provincia(prov, gente, escanos_circ)', src)
+        self.assertIn("meta_desc=desc_p,", src)
 
 
 if __name__ == "__main__":

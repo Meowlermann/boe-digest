@@ -4301,7 +4301,7 @@ def render_parlamento_ssr() -> tuple[bool, str]:
     filas = "".join(
         f'<li><a href="diputados/{esc_attr(d["s"])}.html">'
         f'<span class="dip-nombre">{esc_html(d["n"])}</span>'
-        f'<span class="dip-meta">{esc_html(d.get("g",""))} · {esc_html(d.get("c",""))}</span>'
+        f'<span class="dip-meta">{esc_html(d.get("g",""))} · {esc_html(nombre_circunscripcion(d.get("c","")))}</span>'
         f'<span class="dip-cifras">{d.get("iv",0)} intervenciones</span></a></li>'
         for d in destacados)
 
@@ -5696,7 +5696,7 @@ def _datos_parlamento(orden: list, cd) -> None:
             "n": f["natural"],
             "g": cd.GRUPO_CORTO.get(f.get("grupo", ""), f.get("partido", "")),
             "gs": cd.GRUPO_SLUG.get(f.get("grupo", ""), ""),
-            "c": f.get("circunscripcion", ""),
+            "c": nombre_circunscripcion(f.get("circunscripcion", "")),
             "p": f.get("partido", ""),
             "iv": f.get("intervenciones", 0),
             "vt": f.get("votaciones", 0),
@@ -6713,6 +6713,61 @@ def aviso_provincia_breve(aviso: str) -> str:
             f'{frase} <a href="/diputados/">Detalle en Parlamentarios</a></p>')
 
 
+TITULO_PROV_MAX = 60
+DESC_PROV_MAX = 155
+
+
+def meta_provincia(prov: str, gente: list, escanos: dict) -> tuple:
+    """(title, description) de /diputados/provincia-*.html para las 52 fichas.
+
+    Dicen que la ficha es el archivo de la XV y dan los escaños oficiales del
+    29-N (curated/elecciones_2026.json). Se elige la primera variante que cabe
+    en 60 y 155 caracteres, en un orden fijo; nunca se corta el nombre de la
+    provincia ni una frase. Sin el sufijo « | La Tercera Cámara»: no cabe."""
+    nombre = nombre_circunscripcion(prov)
+    e16, e15 = escanos.get(prov, (None, None))
+    xv = e15 if e15 is not None else len(gente)
+
+    def cuenta(n, uno, varios):
+        return f"{n} {uno if n == 1 else varios}"
+
+    dip = "Diputado" if xv == 1 else "Diputados"
+    if e16 is not None:
+        esc16 = cuenta(e16, "escaño", "escaños")
+        titulos = [
+            f"{dip} por {nombre}: archivo XV y {esc16} el 29-N",
+            f"{dip} por {nombre}: archivo XV y {esc16} 29-N",
+            f"{nombre}: {dip.lower()}, archivo XV y {esc16} 29-N",
+            f"{nombre}: {dip.lower()}, archivo XV; 29-N, {esc16}",
+            f"{nombre}: archivo XV y {esc16} el 29-N",
+            f"{nombre}: archivo XV y {e16} el 29-N",
+        ]
+        e29 = f" El 29-N eligió {cuenta(e16, 'diputado', 'diputados')}."
+    else:
+        titulos = [f"{dip} por {nombre}: archivo de la {LEGISLATURA_DISUELTA}",
+                   f"{nombre}: archivo de la {LEGISLATURA_DISUELTA}"]
+        e29 = ""
+    titulo = next((t for t in titulos if len(t) <= TITULO_PROV_MAX), None)
+
+    escanos_xv = cuenta(xv, "escaño", "escaños")
+    bases = [
+        f"Archivo de la {LEGISLATURA_DISUELTA}: {nombre} tenía {escanos_xv} en el Congreso.{e29}",
+        f"Archivo de la {LEGISLATURA_DISUELTA}: {nombre} tenía {escanos_xv}.{e29}",
+        f"Archivo XV: {nombre} tenía {escanos_xv}.{e29}",
+    ]
+    desc = None
+    base = next((x for x in bases if len(x) <= DESC_PROV_MAX), None)
+    if base is not None:
+        desc = base
+        for cola in (" Candidaturas, actividad y votos.", " Candidaturas y votos."):
+            if len(base + cola) <= DESC_PROV_MAX:
+                desc = base + cola
+                break
+    if titulo is None or desc is None:
+        raise ValueError(f"title o description demasiado largos para {nombre}")
+    return titulo, desc
+
+
 def _bloque_propio_provincia(prov: str, ps: str, gente: list, escanos: dict) -> str:
     """Lo propio de cada provincia, arriba de /diputados/provincia-<ps>.html:
     nombre escrito de la provincia, escaños de la XV y del 29-N (cifras
@@ -6736,9 +6791,15 @@ def _bloque_propio_provincia(prov: str, ps: str, gente: list, escanos: dict) -> 
     orden = sorted(gente, key=lambda f: _sin_tildes(f.get("nombre") or f["natural"]))
     lista = ", ".join(f'<a href="{esc_attr(f["slug"])}.html">{esc_html(f["natural"])}</a>'
                       for f in orden)
+    import elecciones as el
+    partidos = el.reparto_xv(gente, nombre_grupo)
+    reparto = " · ".join(f"{esc_html(partido)} {n}" for partido, n, _gs in partidos)
     rotulo = "Diputado" if n_xv == 1 else "Diputados"
+    ver = (f"Ver el {rotulo.lower()}" if n_xv == 1 else f"Ver los {n_xv} diputados")
     filas.append(f'<li><b>{rotulo} por {esc_html(nombre)} en el archivo de la '
-                 f'{esc_html(LEGISLATURA_DISUELTA)} ({n_xv}):</b> {lista}.</li>')
+                 f'{esc_html(LEGISLATURA_DISUELTA)} ({n_xv}), por partido:</b> {reparto}.'
+                 f'<details class="prov-propia-nombres"><summary>{ver}</summary>'
+                 f'<p>{lista}.</p></details></li>')
     filas.append(f'<li><a href="/elecciones/2026/{esc_attr(ps)}.html">Candidaturas al Congreso '
                  f'por {esc_html(nombre)} en las elecciones del 29-N</a></li>')
     filas.append('<li><a href="/elecciones/2026/">Elecciones del 29-N: candidaturas por provincia</a>'
@@ -6990,6 +7051,7 @@ def renderizar_rankings(fichas_dip: list) -> list:
         "plantilla": TEMPLATE_NORMA.read_text(encoding="utf-8"),
         "site_url": SITE_URL, "slug_txt": _slug_txt, "pagina_votacion": pagina_votacion,
         "carpeta": RANKINGS_DIR,
+        "nombre_circunscripcion": nombre_circunscripcion,
     })
     log(f"rankings/: {len(salidas)} páginas")
     return salidas
@@ -7172,7 +7234,7 @@ def frase_grupo(largo: str, gente: list, oficial: str = "") -> str:
     for f in gente:
         if f.get("circunscripcion"):
             cuenta[f["circunscripcion"]] = cuenta.get(f["circunscripcion"], 0) + 1
-    reparto = " · ".join(f"{esc_html(p)} {n}" for p, n in
+    reparto = " · ".join(f"{esc_html(nombre_circunscripcion(p))} {n}" for p, n in
                          sorted(cuenta.items(), key=lambda x: (-x[1], _sin_tildes(x[0]))))
     n = len(gente)
     # `largo` es el nombre visible del grupo en la ficha («Grupo PSOE»).
@@ -7532,7 +7594,7 @@ def renderizar_diputados(fichas: list) -> list:
         _pagina_suelta(plantilla, DIPUTADOS_DIR, f"{f['slug']}.html", {
             "TITLE": esc_html(f"{f['natural']} — cómo vota y qué hace | La Tercera Cámara"),
             "META_DESC": esc_attr(
-                f"{f['natural']} ({f['sigla'] or f['partido']}, {f['circunscripcion']}): "
+                f"{f['natural']} ({f['sigla'] or f['partido']}, {nombre_circunscripcion(f['circunscripcion'])}): "
                 f"{f['intervenciones']} intervenciones y {f['votaciones']} votaciones "
                 f"registradas, con enlace a la fuente oficial."),
             "CANONICAL": url,
@@ -7543,7 +7605,7 @@ def renderizar_diputados(fichas: list) -> list:
                                 "jobTitle": "Diputado del Congreso de los Diputados",
                                 "affiliation": {"@type": "Organization",
                                                 "name": f["grupo"] or f["partido"]},
-                                "workLocation": f["circunscripcion"]}},
+                                "workLocation": nombre_circunscripcion(f["circunscripcion"])}},
                 {"@type": "BreadcrumbList", "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "Portada", "item": SITE_URL},
                     {"@type": "ListItem", "position": 2, "name": "Parlamentarios",
@@ -7555,7 +7617,7 @@ def renderizar_diputados(fichas: list) -> list:
             "KICKER": esc_html(nombre_grupo(f["grupo"]) or f["partido"] or "Congreso"),
             "HEADLINE": esc_html(f["natural"]),
             "STANDFIRST": esc_html(
-                f"Diputado por {f['circunscripcion']} en la {LEGISLATURA_DISUELTA}, con lo que "
+                f"Diputado por {nombre_circunscripcion(f['circunscripcion'])} en la {LEGISLATURA_DISUELTA}, con lo que "
                 f"consta de su actividad en las publicaciones oficiales del Congreso."),
             "FICHA": ficha,
             "CUERPO": "".join(cuerpo),
@@ -7618,8 +7680,7 @@ def renderizar_diputados(fichas: list) -> list:
         ps = _slug_txt(prov)
         url = f"{SITE_URL}diputados/provincia-{ps}.html"
         nombre_p = nombre_circunscripcion(prov)
-        titulo_p, h1_p, desc_p = (f"Diputados por {nombre_p} — quiénes son y cómo votan | La Tercera Cámara",
-                                  f"Diputados por {nombre_p}", None)
+        h1_p = f"Diputados por {nombre_p}"
         if ps in PRUEBA_TITULOS_DIP:
             cortos = {largo: corto for largo, corto, _s, _c in cd.GRUPOS}
             cuenta = {}
@@ -7627,7 +7688,9 @@ def renderizar_diputados(fichas: list) -> list:
                 g = cortos.get(f["grupo"], f["grupo"] or "sin grupo")
                 cuenta[g] = cuenta.get(g, 0) + 1
             reparto = sorted(((k, g) for g, k in cuenta.items()), key=lambda x: (-x[0], x[1]))
-            titulo_p, desc_p, h1_p = textos_prueba_dip(nombre_p, reparto)
+            # La prueba #75 conserva solo su H1; title y description son comunes a las 52.
+            _t, _d, h1_p = textos_prueba_dip(nombre_p, reparto)
+        titulo_p, desc_p = meta_provincia(prov, gente, escanos_circ)
         # Con bloque electoral, el pie precisa que ese bloque no usa IA (informe 30).
         plantilla_p = plantilla_ficha_provincia(plantilla, ps, bool(bloque_elecciones.get(prov)),
                                                 og_elecciones)
@@ -7663,8 +7726,7 @@ def renderizar_diputados(fichas: list) -> list:
                           f'Todo sobre {esc_html(nombre_provincia(ps, prov))}: qué se pregunta, qué se '
                           f'tramita, cómo votan y qué publica el BOE&nbsp;→</a></p>'),
             # Description desacoplada de la entradilla: el texto de main (prueba de #75).
-            meta_desc=desc_p or (f"Los {len(gente)} diputados que representan a {prov} en el Congreso, "
-                                 f"con su actividad y sus votos."),
+            meta_desc=desc_p,
             lastmod=lastmod_listado_diputados(gente, resumen_preguntas),
             # Tanda E4: ItemList con los diputados de la ficha, en el orden de la página.
             jsonld_extra=_lista_diputados_jsonld(prov, gente)))
@@ -8104,7 +8166,7 @@ def renderizar_mapa(dias: list, fichas_dip: list) -> list:
             por_prov[c] = por_prov.get(c, 0) + 1
     grupos = [(f"/diputados/grupo-{slug}.html", largo, por_grupo.get(largo, ""))
               for largo, _c, slug, _col in cd.GRUPOS if por_grupo.get(largo)]
-    provs = [(f"/diputados/provincia-{_slug_txt(p)}.html", p, n)
+    provs = [(f"/diputados/provincia-{_slug_txt(p)}.html", nombre_circunscripcion(p), n)
              for p, n in sorted(por_prov.items())]
     n_normas = len(list(NORMAS_DIR.glob("BOE-*.html"))) if NORMAS_DIR.exists() else ""
     materias = [(f"/temas/{slug}.html", et, "") for slug, et, _k in MATERIAS

@@ -55,8 +55,9 @@ class Ajustes(unittest.TestCase):
 
     def test_entradillas_atadas_a_la_xv(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
-        # La entradilla ya no usa el presente; la description de main sí (desacoplada).
-        self.assertEqual(src.count("diputados que representan a {prov} en el Congreso"), 1)
-        self.assertIn("meta_desc=desc_p or (", src)
+        # Ni la entradilla ni la description usan el presente para la XV (archivo).
+        self.assertNotIn("diputados que representan a {prov} en el Congreso", src)
+        self.assertIn("meta_desc=desc_p,", src)
+        self.assertIn("titulo_p, desc_p = meta_provincia(prov, gente, escanos_circ)", src)
         self.assertIn('f"Ficha de cada uno de los {len(gente)} diputados del {largo}: sus "', src)
         self.assertIn("en la {LEGISLATURA_DISUELTA}, con su actividad y sus votos.", src)

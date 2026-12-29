@@ -2,6 +2,33 @@
 
 **Fechas:** tanda 1 (#70) el 2026-11-02. Tanda 1b: preparada el 2026-11-03, **pendiente de fusión**; en vigor desde el despliegue tras fusionar (anotar aquí la fecha real).
 
+## Revisión del 2026-12-30: las 52 fichas de provincia
+
+La función `build.meta_provincia()` genera el title y la meta description (también para Open Graph y Twitter) de las 52 páginas `/diputados/provincia-*.html`. Sustituye a los títulos y descripciones de la prueba 1b; los H1 de esa prueba se conservan. Como ya no hay dos variantes de título y descripción, la comparación de la prueba 1b deja de ser válida cuando se publique este cambio.
+
+Los nombres salen de `curated/provincias.json` (`circunscripcion` → `nombre`): «A Coruña», «Illes Balears», «La Rioja», «Las Palmas» y «Santa Cruz de Tenerife». Las URL no cambian. Los escaños salen de `curated/elecciones_2026.json` (Real Decreto 400/2023 para la XV y Real Decreto 806/2026 para el 29-N).
+
+Se cuenta el texto completo y se elige la primera variante que cabe, en este orden. Nunca se corta el nombre de la provincia ni se deja una frase a medias. Con un solo escaño se usa el singular. No se añade « | La Tercera Cámara», porque no cabe en 60 caracteres junto con el resto.
+
+Title, 60 caracteres como máximo:
+1. `Diputados por {provincia}: archivo XV y {n} escaños el 29-N`
+2. `Diputados por {provincia}: archivo XV y {n} escaños 29-N`
+3. `{provincia}: diputados, archivo XV y {n} escaños 29-N`
+4. `{provincia}: diputados, archivo XV; 29-N, {n} escaños`
+5. `{provincia}: archivo XV y {n} escaños el 29-N`
+6. `{provincia}: archivo XV y {n} el 29-N`
+
+Description, 155 caracteres como máximo. Se elige la primera base que cabe:
+1. `Archivo de la XV Legislatura: {provincia} tenía {n} escaños en el Congreso. El 29-N eligió {m} diputados.`
+2. `Archivo de la XV Legislatura: {provincia} tenía {n} escaños. El 29-N eligió {m} diputados.`
+3. `Archivo XV: {provincia} tenía {n} escaños. El 29-N eligió {m} diputados.`
+
+Después se añade la primera frase final que cabe: « Candidaturas, actividad y votos.» o « Candidaturas y votos.». Si ninguna cabe, queda la base sola. Si falta la copia de las elecciones, no se da ninguna cifra del 29-N. Si ninguna variante cabe, el build falla en lugar de publicar un texto cortado.
+
+En la página, el bloque superior muestra el resumen por partidos del archivo de la XV y después un `<details>` cerrado, con `<summary>`, que contiene los nombres enlazados. Funciona sin JavaScript y con teclado. Los enlaces de ese bloque van en negrita (700) y sin subrayado.
+
+**Historial de la prueba 1b:** a continuación se conserva su documentación original.
+
 **Tanda 1b — cambio de URL:** la prueba de provincias pasa de /provincias/X.html a /diputados/provincia-X.html, que es la URL que recibe impresiones y clics en Search Console (línea base del 02-11). Las 7 /provincias/X.html de prueba vuelven a su título, descripción y H1 anteriores a #70, para que no compartan título con la ficha de diputados. Los 9 grupos parlamentarios de #70 siguen igual.
 
 Solo cambian `<title>`, meta description y H1. No cambian canonical, noindex, sitemap, feeds ni el texto visible (la entradilla visible se mantiene; la meta description va aparte). Las cifras salen de las fichas que ya lista la página: número de diputados y reparto por grupo. Con 1 diputado, en singular. Si la descripción supera 155 caracteres, se omite el reparto.

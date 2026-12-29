@@ -548,7 +548,7 @@ class Render(unittest.TestCase):
         i = src.index("+ _bloque_senadores(datos_sen, prov)")
         # Dentro de cuerpo_extra, tras «¿Quién votó qué?»; meta_desc va después.
         self.assertLess(src.index("cuerpo_extra=_bloque_propio_provincia(prov,"), i)
-        self.assertLess(i, src.index("meta_desc=desc_p or"))
+        self.assertLess(i, src.index("meta_desc=desc_p,"))
 
     def test_css_sin_subrayado_ni_tarjeta(self):
         css = (RAIZ / "assets" / "style.css").read_text(encoding="utf-8")

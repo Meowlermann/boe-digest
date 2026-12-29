@@ -1363,8 +1363,13 @@ table.rk td.rk-nom{ box-shadow:inset 4px 0 0 var(--g); padding-left:14px; }
 .prov-propia h2{font-size:1.15rem;margin:0 0 .4rem}
 .prov-propia-l{margin:0;padding:0 0 0 1.2em;font-size:15px;line-height:1.5}
 .prov-propia-l li{padding:.15rem 0}
-.prov-propia-l a{font-weight:600;color:var(--red-ink,var(--red));text-decoration:none}
+.prov-propia .prov-propia-l a,.prov-propia .prov-propia-l a:visited{font-weight:700;color:var(--red-ink,var(--red));text-decoration:none;border-bottom:0}
 .prov-propia-l a:hover,.prov-propia-l a:focus-visible{text-decoration:none}
+.prov-propia-l a:focus-visible,.prov-propia-nombres>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.prov-propia-nombres{margin-top:.1rem}
+.prov-propia-nombres>summary{cursor:pointer;padding:.6rem 0;min-height:44px;box-sizing:border-box;font-weight:600;color:var(--ink);text-decoration:none;list-style:revert;display:list-item;list-style-position:inside}
+.prov-propia-nombres>summary:hover{text-decoration:none}
+.prov-propia-nombres>p{margin:0 0 .4rem;overflow-wrap:break-word}
 .frase-grupo{margin:0 0 1.2rem;font-size:16px;line-height:1.55;color:var(--ink)}
 .destacado{margin:0 0 1.2rem;padding:.7rem .9rem;background:var(--congreso-soft);border-left:3px solid var(--congreso)}
 /* «Todo sobre X…» en las fichas de provincia: sin subrayado (antes .srclink). */
