@@ -118,6 +118,8 @@ class Provincias(unittest.TestCase):
             self.assertIn("XV Legislatura (archivo)", texto, f)
 
 
+@unittest.skipUnless((RAIZ / "index.html").exists() and (RAIZ / "empleo" / "index.html").exists(),
+                    "sitio sin pintar (build.py --render)")
 class Enlaces(unittest.TestCase):
     def test_hub_elecciones_desde_portada_y_diputados(self):
         self.assertTrue(enlaza(leer("index.html"), "/elecciones/2026/"))
