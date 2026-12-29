@@ -44,6 +44,7 @@ import requests
 from bs4 import BeautifulSoup
 
 import robots_boe
+import referencias_boe
 from congreso_datos import INICIO_LEG, LEG_NOMBRE, LEG_NUMERO, LEG_ROMANO
 import legislatura
 
@@ -757,6 +758,86 @@ MESES_RE = ("enero|febrero|marzo|abril|mayo|junio|julio|agosto|"
 _PAUSA_BOE = 0.0
 
 
+_REFERENCIAS_LEIDAS: dict[str, dict] = {}
+
+
+def completar_referencias(dia: dict, boe_raw: dict | None = None, descargar: bool = True) -> dict:
+    """Añade referencias a una edición nueva. Nunca impide guardar la edición."""
+    try:
+        boe = dia.get("boe") or {}
+        stories = boe.get("stories") or []
+        previo = {}
+        ruta = DATA_DIR / f"{dia.get('id', '')}.json"
+        if ruta.exists():
+            try:
+                anterior = json.loads(ruta.read_text(encoding="utf-8"))
+                ab = anterior.get("boe") or {}
+                for x in list(ab.get("stories") or []) + list(ab.get("referencias_adicionales") or []):
+                    if isinstance(x, dict) and isinstance(x.get("referencias"), dict):
+                        previo[x.get("ref")] = x["referencias"]
+                if ab.get("referencias_adicionales") and not boe.get("referencias_adicionales"):
+                    boe["referencias_adicionales"] = ab["referencias_adicionales"]
+            except Exception as exc:                          # noqa: BLE001
+                log(f"  referencias anteriores de {ruta.name}: {exc}")
+
+        descargador = referencias_boe.Descargador(log=log)
+        pedidas = 0
+        parado = not descargar or SIN_RED
+
+        def obtener(ref):
+            nonlocal pedidas, parado
+            if ref in _REFERENCIAS_LEIDAS:
+                return _REFERENCIAS_LEIDAS[ref]
+            if ref in previo:
+                return previo[ref]
+            if parado or pedidas >= referencias_boe.MAX_DIARIO:
+                return None
+            pedidas += 1
+            try:
+                return descargador(ref)
+            except referencias_boe.Bloqueo as exc:
+                parado = True
+                log(f"  referencias {ref}: {exc}")
+            except Exception as exc:                          # noqa: BLE001
+                log(f"  referencias {ref}: {exc}")
+            return None
+
+        for st in stories:
+            ref = ref_norma(st)
+            if not ref or isinstance(st.get("referencias"), dict):
+                continue
+            refs = obtener(ref)
+            if refs is not None:
+                st["referencias"] = refs
+
+        # Las convalidaciones y correcciones que no entran entre las piezas de
+        # la edición también actualizan la ficha de la norma original.
+        if boe_raw:
+            vistas = {ref_norma(st) for st in stories}
+            adicionales = list(boe.get("referencias_adicionales") or [])
+            vistas.update(x.get("ref") for x in adicionales if isinstance(x, dict))
+            n = 0
+            for e in boe_raw.get("entradas") or []:
+                ref = str(e.get("ident") or "")
+                titulo = str(e.get("titulo") or "")
+                if (ref in vistas or not referencias_boe.RE_BOE.fullmatch(ref)
+                        or not referencias_boe.RE_ADICIONAL.search(titulo)):
+                    continue
+                if n >= referencias_boe.MAX_ADICIONALES:
+                    log("  referencias adicionales: alcanzado el máximo de la edición")
+                    break
+                n += 1
+                vistas.add(ref)
+                refs = obtener(ref)
+                if refs is not None:
+                    adicionales.append({"ref": ref, "titulo_oficial": titulo, "referencias": refs})
+            if adicionales:
+                boe["referencias_adicionales"] = adicionales
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"referencias: no se pudieron completar ({exc})")
+    return dia
+
+
 def texto_disposicion(ident: str) -> str:
     """Texto íntegro de una disposición, desde su versión consolidada en HTML."""
     if not re.fullmatch(r"BOE-[A-Z]-\d{4}-\d+", ident or ""):
@@ -768,6 +849,12 @@ def texto_disposicion(ident: str) -> str:
         return ""
     try:
         soup = BeautifulSoup(r.text, "html.parser")
+        # La misma página ya descargada trae el análisis del BOE: se guardan
+        # sus referencias sin hacer otra petición.
+        try:
+            _REFERENCIAS_LEIDAS[ident] = referencias_boe.extraer_html(soup, ident)
+        except Exception as exc:                              # noqa: BLE001
+            log(f"  no se pudieron leer las referencias de {ident}: {exc}")
         cuerpo = soup.find("div", id="textoxslt")
         if not cuerpo:
             return ""
@@ -3776,7 +3863,7 @@ def construir_dia(fecha: dt.date) -> dict | None:
         "boe": redactar_boe(boe_raw, nombramientos=nombres) if boe_raw else boe_vacio(fecha, boe_ajeno),
         "cortes": redactar_cortes(congreso, senado, anterior),
     }
-    return fusionar_curado(dia)
+    return completar_referencias(fusionar_curado(dia), boe_raw)
 
 
 # ---------------------------------------------------------------------------
@@ -3816,13 +3903,16 @@ def construir_dia_archivo(fecha: dt.date) -> dict | None:
     nombres = capturar_nombramientos(boe_raw)
     capturar_provincias(boe_raw)
     capturar_empleo(boe_raw)
-    return {
+    dia = {
         "id": fecha.isoformat(),
         "label": f"{fecha.day} {MES_ABBR[fecha.month-1]}",
         "boe": redactar_boe(boe_raw, determinista=True, nombramientos=nombres),
         "cortes": cortes_de_archivo(),
         "archivo": True,
     }
+    # El archivo solo aprovecha las páginas que ya ha leído. El resto queda
+    # para el backfill manual, que requiere aprobación.
+    return completar_referencias(dia, descargar=False)
 
 
 def _es_edicion_archivo(ruta: pathlib.Path) -> bool:
@@ -4073,6 +4163,9 @@ def _replace_placeholders(html: str, frag: dict) -> str:
     # páginas que reutilizan template_norma sin texto de Gemini).
     frag.setdefault("IA_ETIQUETA", "")
     frag.setdefault("IA_MARCA", "")
+    if not frag.get("HISTORIAL"):
+        html = re.sub(r"\n[ \t]*__SSR_HISTORIAL__[ \t]*", "", html)
+    frag.setdefault("HISTORIAL", "")
     if not frag.get("IA_MARCA"):
         html = re.sub(r"\n[ \t]*__SSR_IA_MARCA__[ \t]*", "", html)
     if not frag.get("IA_ETIQUETA"):
@@ -4712,7 +4805,15 @@ def bloque_empleo_norma(s: dict) -> str:
             f'<a href="{ENLACE_SUELDOS_NORMA}">sueldos oficiales de funcionarios por grupo</a></p>')
 
 
-def renderizar_normas(dias: list[dict]) -> list[dict]:
+def _historial_norma(s: dict, idx: dict, existentes: set[str]) -> str:
+    try:
+        return referencias_boe.render(s, idx, existentes)
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"  historial de {s.get('ref', '')}: {exc}")
+        return ""
+
+
+def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list[dict]:
     """Una página por disposición del BOE.
 
     Es la palanca de posicionamiento que faltaba: nadie busca «BOE del 19 de
@@ -4727,6 +4828,21 @@ def renderizar_normas(dias: list[dict]) -> list[dict]:
     NORMAS_DIR.mkdir(exist_ok=True)
     plantilla = TEMPLATE_NORMA.read_text(encoding="utf-8")
     fichas, escritas = [], 0
+    try:
+        fuente_refs = list(todos) if todos is not None else referencias_boe.leer_dias(DATA_DIR, log)
+        # Las ediciones que se están pintando mandan sobre las del disco.
+        por_id = {str(d.get("id")): d for d in fuente_refs}
+        for d in dias:
+            por_id[str(d.get("id"))] = d
+        idx_refs = referencias_boe.indice(list(por_id.values()))
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"  referencias: no se pudo construir el índice: {exc}")
+        idx_refs = {"normas": {}, "inversas": {}}
+    existentes_refs = {p.stem for p in NORMAS_DIR.glob("BOE-*.html")}
+    for d in dias:
+        for x in (d.get("boe", {}) or {}).get("stories") or []:
+            if ref_norma(x):
+                existentes_refs.add(ref_norma(x))
 
     for day in sorted(dias, key=lambda d: d["id"]):
         stories = (day.get("boe", {}) or {}).get("stories") or []
@@ -4762,6 +4878,7 @@ def renderizar_normas(dias: list[dict]) -> list[dict]:
                     # PR-E6: enlace discreto a /empleo/ tras el texto, solo en
                     # normas de materia laboral o que citan el EBEP.
                     "CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s),
+                    "HISTORIAL": _historial_norma(s, idx_refs, existentes_refs),
                     "FUENTE": (f'Texto oficial: <a class="srclink" href="{esc_attr(s.get("url",""))}" '
                                f'target="_blank" rel="noopener">{esc_html(s.get("ref",""))} en el BOE ↗</a>'
                                if s.get("url") else "Fuente: Boletín Oficial del Estado."),
@@ -8490,7 +8607,7 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
 
     renderizar_index(dias)
     entradas = renderizar_ediciones(sorted(a_pintar, key=lambda d: d["id"], reverse=True))
-    renderizar_normas(a_pintar)
+    renderizar_normas(a_pintar, todos=todos)
     try:
         extras += renderizar_investidura(todos)
     except Exception as exc:                                  # noqa: BLE001

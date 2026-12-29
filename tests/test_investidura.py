@@ -263,7 +263,7 @@ class Integracion(unittest.TestCase):
         self.assertIn("legislatura.ENLACE_INVESTIDURA", src[inicio:fin])
         self.assertIn('href="/investidura/"', leg.ENLACE_INVESTIDURA)
         self.assertIn("extras += renderizar_investidura(todos)", src)
-        self.assertLess(src.index("    renderizar_normas(a_pintar)\n"),
+        self.assertLess(src.index("    renderizar_normas(a_pintar, todos=todos)\n"),
                         src.index("extras += renderizar_investidura(todos)"))
 
     def test_wrapper_build(self):

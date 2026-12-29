@@ -413,3 +413,49 @@ investidura, añadir el hito en `legislatura.HITOS_INVESTIDURA` como tupla
 `valido_hasta` el 31-01-2027: es una fecha de revisión editorial, no un plazo
 constitucional, y no se publica. Nunca calcular ni publicar fechas límite de la
 investidura.
+
+## Normas: historial de cambios y backfill de referencias del BOE
+
+`referencias_boe.py` extrae las referencias anteriores y posteriores del
+análisis oficial del BOE y las guarda en `referencias` de cada pieza de
+`data/AAAA-MM-DD.json`. La edición diaria reutiliza la página `txt.php` que ya
+descarga para leer cada norma. Si falta alguna, hace como máximo 40 descargas
+adicionales por edición. También guarda en `boe.referencias_adicionales` las
+referencias de hasta 20 convalidaciones, derogaciones o correcciones del
+sumario que no entran entre las piezas de la edición, sin crearles ficha.
+Las ediciones de archivo solo aprovechan las páginas que ya han leído.
+Un render (`--render --sin-red`) no descarga nada.
+
+El robots.txt del BOE excluye `/diario_boe/xml.php?` (comprobado el
+28-12-2026). Por eso las descargas usan `buscar/doc.php`, que muestra el mismo
+análisis y está permitida. Si robots.txt vuelve a permitir el XML, el
+descargador usa el XML. La API de legislación consolidada también trae este
+análisis, pero no cubre todas las disposiciones. No se esquiva el robots.txt.
+
+### Backfill manual
+
+Solo después de fusionar y con el **OK explícito de Xavi**. No está programado
+en ningún workflow. Trabajar fuera de las ventanas sin push y cuando no haya
+otro pase escribiendo en `datos`.
+
+```bash
+bash tools/datos.sh traer
+python tools/backfill_referencias_boe.py --dry-run
+python tools/backfill_referencias_boe.py --limit 100
+```
+
+- `--dry-run` cuenta las piezas pendientes sin red y sin escribir.
+- `--limit N` limita las normas por ejecución (100 por defecto). Empieza por
+  las ediciones más recientes. `--pausa` fija los segundos entre peticiones
+  (1,5 por defecto; mínimo 1). `--data-dir` permite usar otra carpeta.
+- Solo añade `referencias` a las piezas que no tienen ese campo. Guarda listas
+  vacías si el BOE no indica referencias, para no repetir la descarga. Los
+  errores quedan pendientes y el script termina con código 1. Ante un 401,
+  403 o 429 se detiene.
+- Es idempotente: se puede repetir por lotes hasta que `--dry-run` indique
+  cero pendientes. Guarda cada edición al terminarla, también si se interrumpe.
+- El script solo escribe en la carpeta local: no hace commits ni push. La rama
+  `datos` solo la escribe `publicar.yml`; hoy ese workflow no tiene un modo
+  para lanzar este backfill. Para persistir el resultado hará falta, tras el
+  OK de Xavi, añadir ese paso manual a `publicar.yml` mediante una PR, sin
+  editar `datos` a mano.
