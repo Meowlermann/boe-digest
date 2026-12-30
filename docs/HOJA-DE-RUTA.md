@@ -15,6 +15,8 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 ## En curso
 
+- **Portada: puerta de entrada a lo que la gente busca** (PR en curso, rama `portada/puerta-de-entrada`): primera pantalla con buscador, accesos directos sin tarjetas, tres cifras clave (`cifras_clave.py`), lista estática «Ahora en el BOE» en lugar de la cinta animada, bloque curado «Lo más consultado» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y corrección de contrastes (A1, A3 y M5 del informe 89).
+
 ### Estrategia de tráfico (desde el 30-12-2026)
 
 1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por **#149 «Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`): guía en `/pensiones/` sobre la plantilla reutilizable `temas.py` + `curated/temas/pensiones.json`.

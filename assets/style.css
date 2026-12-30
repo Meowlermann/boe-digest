@@ -88,7 +88,8 @@
   #buscar-recientes .ia-pieza, .indice .ia-pieza, .res .ia-pieza, .res-lista .ia-pieza{
     white-space:nowrap; }
   .foot .ia-pieza{ display:inline; margin-right:10px; }
-  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); text-align:right; }
+  /* Fecha de cabecera: --ink para que el trazo fino de 12 px llegue a 4,5:1 tambien en los pixeles suavizados (claro y oscuro). */
+  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-align:right; }
   .tabs{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   .tab{
     font-family:'Anton',sans-serif; text-transform:uppercase; font-size:14px; padding:9px 16px;
@@ -383,7 +384,7 @@ blockquote.pull p{ font-family:'Lora',Georgia,serif; }
   display:flex; flex-wrap:wrap; gap:8px; align-items:baseline;
 }
 .dateline b{ color:var(--ink); }
-.dateline a{ color:var(--red); font-weight:600; text-decoration:none; }
+.dateline a{ color:var(--red-ink); font-weight:600; text-decoration:none; }
 .dateline .sep{ opacity:.4; }
 
 /* --- "Sigue en la edición": sustituye al listado de titulares --- */
@@ -1164,8 +1165,15 @@ h1.display{
 .vt-resumen{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:12px 0 8px; }
 .vt-res{ display:inline-block; font:700 12px/1 'Work Sans',sans-serif; text-transform:uppercase;
   letter-spacing:.04em; padding:6px 9px; border-radius:6px; color:#fff; white-space:nowrap; }
-.vt-res.aprobada{ background:var(--v-si); } .vt-res.rechazada{ background:var(--v-no); }
-.vt-res.empate{ background:var(--v-abs); }
+.vt-res.aprobada{ background:#1f733c; color:#fff; }
+.vt-res.rechazada{ background:var(--v-no); color:#fff; }
+.vt-res.empate{ background:#8a5d00; color:#fff; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .vt-res.aprobada{ background:var(--v-si); color:#14171c; }
+  :root:not([data-theme="light"]) .vt-res.rechazada{ background:var(--v-no); color:#14171c; }
+  :root:not([data-theme="light"]) .vt-res.empate{ background:var(--v-abs); color:#14171c; } }
+:root[data-theme="dark"] .vt-res.aprobada{ background:var(--v-si); color:#14171c; }
+:root[data-theme="dark"] .vt-res.rechazada{ background:var(--v-no); color:#14171c; }
+:root[data-theme="dark"] .vt-res.empate{ background:var(--v-abs); color:#14171c; }
 .vt-cifras{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:14px; color:var(--ink-soft); }
 .vt-c b{ font-size:16px; } .vt-si b{ color:var(--v-si); } .vt-no b{ color:var(--v-no); }
 .vt-abs b{ color:var(--v-abs); }
@@ -2357,3 +2365,79 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 /* Ficha de norma: materias oficiales del análisis del BOE (PR «Normas: títulos y descripciones que dicen la materia»). */
 .norma .materias-boe{margin:-8px 0 18px;font:400 14px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
 .norma .materias-boe .materias-boe-rotulo{font-weight:700}
+
+
+/* Cifras clave (cifras_clave.py): fila de 2-3 cifras destacadas, sin cajas ni subrayados. */
+.cifras-clave{list-style:none;margin:6px 0 16px;padding:10px 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--border)}
+.cifras-clave .cifra{display:flex;flex-direction:column;gap:2px;padding:0 10px;border-left:1px solid var(--border);min-width:0}
+.cifras-clave .cifra:first-child{border-left:0;padding-left:0}
+.cifra-valor{font:600 clamp(26px,7.2vw,40px)/1.02 'Oswald','Arial Narrow',sans-serif;color:var(--red-ink,var(--red));overflow-wrap:anywhere}
+.cifras-clave[data-n="3"] .cifra:last-child .cifra-valor{font-size:clamp(19px,5.2vw,30px);line-height:1.1}
+.cifra-etiqueta{font:500 13px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.cifra-nota{font:400 12px/1.3 'IBM Plex Mono',monospace;color:var(--ink-soft)}
+.cifra-nota a,.cifra-nota a:hover,.cifra-nota a:focus{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+@media (max-width:480px){
+  .cifras-clave .cifra{padding:0 6px}
+}
+
+/* Portada: puerta de entrada, ahora en el BOE, lo más consultado y banda fina de legislatura. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.portada .cifras-clave[data-n="3"] .cifra:last-child .cifra-valor{font-size:clamp(26px,7.2vw,40px);line-height:1.02}
+.portada-entrada{margin:10px 0 12px;padding:0}
+.portada-intro{margin:0 0 10px;font:500 15.5px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink);max-width:68ch}
+.portada-buscar{display:flex;gap:8px;margin:0 0 12px;max-width:540px}
+.portada-buscar input{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--ink);font:400 15px/1.3 "Work Sans",system-ui,sans-serif}
+.portada-buscar input::placeholder{color:var(--ink-soft);opacity:1}
+.portada-buscar button{flex:0 0 auto;min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--bg);font:600 14px/1 "Work Sans",system-ui,sans-serif;cursor:pointer}
+.portada-buscar button:hover{background:var(--red-ink);border-color:var(--red-ink);color:#fff}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .portada-buscar button:hover{color:#14171c} }
+:root[data-theme="dark"] .portada-buscar button:hover{color:#14171c}
+.portada-buscar input:focus-visible,.portada-buscar button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+.pa-lista{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.pa-lista li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.pa-k{font:700 14px/1.35 "Work Sans",system-ui,sans-serif;color:var(--ink);min-width:140px}
+.pa-k a{color:var(--ink);font-weight:700}
+.pa-k a:hover{color:var(--red-ink)}
+.pa-v{font:400 14px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.pa-v a{color:var(--red-ink);font-weight:600;display:inline-block;padding:4px 0}
+.pa-v a:hover{color:var(--red)}
+.pa-prox{color:var(--ink-soft);font-style:italic}
+
+.ahora-boe{margin:10px 0 16px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ahora-t{margin:0 0 6px;font:600 12.5px/1.2 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--red-ink)}
+.ahora-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ahora-l li{margin:0;padding:0}
+.ahora-l a{display:block;padding:4px 0;font:500 14.5px/1.38 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.ahora-l a:hover{color:var(--red-ink)}
+
+.portada-destacados{margin:14px 0 16px}
+.pd-h{margin:0 0 6px;font:600 13px/1.2 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.pd-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--border)}
+.pd-l li{border-bottom:1px solid var(--border)}
+.pd-l a{display:block;padding:9px 0;color:var(--ink)}
+.pd-l a:hover .pd-t{color:var(--red-ink)}
+.pd-t{display:block;font:600 15px/1.35 "Work Sans",system-ui,sans-serif;color:var(--red-ink)}
+.pd-d{display:block;margin-top:2px;font:400 13.5px/1.4 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+
+.leg-portada.leg-banda{margin:12px 0 18px;padding:8px 12px;border-left:3px solid var(--ink);border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:transparent;font:400 13.5px/1.4 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.leg-portada.leg-banda a{color:var(--red-ink);font-weight:600}
+.leg-portada.leg-banda a:hover{color:var(--red)}
+
+.boe-meta{margin:4px 0 12px}
+.daystrip-compacto{padding:4px 0 6px;gap:8px}
+.boe-lista-portada{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--border)}
+.boe-lista-portada li{border-bottom:1px solid var(--border)}
+.boe-lista-portada a{display:block;padding:10px 0;color:var(--ink)}
+.boe-lista-portada a:hover .blp-t{color:var(--red-ink)}
+.blp-k{display:inline-block;margin-right:8px;font:600 11.5px/1.2 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--red-ink)}
+.blp-t{display:block;margin-top:2px;font:600 16px/1.35 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.blp-s{display:block;margin-top:3px;font:400 14px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+
+.nomb-portada{margin:14px 0 0;padding:10px 0;border-top:1px solid var(--border);font:400 14px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.nomb-portada a{color:var(--red-ink);font-weight:600}
+.nomb-portada a:hover{color:var(--red)}
+@media (max-width:600px){
+  .pa-lista li{flex-direction:column;gap:2px;padding:7px 0}
+  .pa-k{min-width:0}
+}

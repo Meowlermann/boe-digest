@@ -61,7 +61,9 @@ class TestEmpleoPortada(unittest.TestCase):
         self.assertIn("<b>1 convocatoria</b>", h1)
 
     def test_plantilla_lleva_el_hueco(self):
-        self.assertIn("__SSR_EMPLEO_HOY__", (RAIZ_REPO / "template.html").read_text(encoding="utf-8"))
+        tpl = (RAIZ_REPO / "template.html").read_text(encoding="utf-8")
+        self.assertIn("__SSR_PUERTA_ENTRADA__", tpl)
+        self.assertIn("__SSR_CIFRAS_PORTADA__", tpl)
 
 
 if __name__ == "__main__":

@@ -86,9 +86,10 @@ class Portada(unittest.TestCase):
     def test_identidad_y_edicion(self):
         day, _ = _dia(TITULOS[0], fecha="2026-12-22", cortes=2)
         d = build.build_portada_description(day)
-        self.assertEqual(d, "Fiscalización ciudadana del BOE y el Congreso, con la fuente "
-                            "oficial. Edición del 22 de diciembre: 16 disposiciones del BOE y 2 "
-                            "piezas de las Cortes.")
+        self.assertEqual(d, "BOE, oposiciones, empleo público y Cortes en lenguaje claro, con "
+                            "la fuente oficial. 22 de diciembre: 16 normas del BOE y 2 piezas de "
+                            "las Cortes.")
+        self.assertLessEqual(len(d), 155)
         _sin_recorte(self, d)
 
     def test_website_usa_la_descripcion_del_sitio(self):

@@ -112,7 +112,7 @@ class TestPlazoLlano(unittest.TestCase):
                 self.assertIsNone(ec.plazo_llano(f))
 
     def test_flag_encendida_por_defecto(self):
-        # Encendida el 01-11-2026 (OK de Xavi); se revierte poniendo False.
+        # Encendida el 01-11-2026 (aprobación del dueño); se revierte poniendo False.
         self.assertTrue(ec.MOSTRAR_PLAZO_LLANO)
         r = {"tipo": "convocatoria", "plazo": f"El plazo de presentación de solicitudes será de veinte días hábiles a contar desde el siguiente al de la publicación en el {self.BOE}."}
         self.assertEqual(em.plazo_tarjeta(r), "20 días hábiles desde el día siguiente a su publicación en el BOE")

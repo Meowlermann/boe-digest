@@ -145,3 +145,14 @@ Van al final del `<title>`, entre paréntesis y seguidas del número oficial: «
 | Acuerdo | Acuerdo |
 
 La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones llevan delante «Corrección de errores» o «Corrección».
+
+## Portada como puerta de entrada (2026-12-30)
+
+- **Objetivo:** redistribuir las visitas desde la portada hacia las secciones con mayor demanda de búsqueda (empleo público, páginas temáticas, Cortes y BOE del día) y reducir el peso y las franjas previas al contenido (informe 89, hallazgos A1, A3 y M5).
+- **Primera pantalla (360 px):** frase corta de qué es la web, buscador interno hacia `/buscar/`, accesos directos sin tarjetas ni subrayados (Empleo público, Lo que te cambia, Cortes, El BOE de hoy) y tres cifras clave reales mediante `cifras_clave.py` (normas del BOE del día, convocatorias de empleo del día y 350 escaños del Congreso, con enlace oficial).
+- **Cinta animada sustituida:** se retira `.ticker` / `.ticker-inner` (animación y corte de palabras) y se sustituye por la lista estática «Ahora en el BOE» con hasta 3 titulares completos enlazados.
+- **Aviso de legislatura:** `legislatura.bloque_portada()` pasa a ser una banda fina de una línea (`.leg-banda`) con enlace a `/investidura/`.
+- **«Lo más consultado»:** lista curada en `curated/portada_destacados.json` (4–6 entradas) con fecha de caducidad (`caduca: AAAA-MM-DD`). Las entradas caducadas no se pintan.
+- **«Lo que te cambia» e interacción con #149:** `portada.temas_disponibles()` consulta `temas.cargar_temas()` cuando el módulo existe; en `main` sin #149 no genera enlaces rotos y al fusionarse #149 muestra Pensiones 2027 automáticamente.
+- **Medición de clics desde portada:** Cloudflare Web Analytics (sin cookies, gratis) no admite eventos personalizados ni lectura de atributos `data-*`, y añadir parámetros `?desde=portada-...` introduciría variantes de URL. No se añaden parámetros; el reparto se mide en Cloudflare Web Analytics filtrando por referente `https://terceracamara.es/` y ruta de destino (`/empleo/`, `/investidura/`, `/elecciones/2026/`, `/diputados/`, `/pensiones/`, `/normas/`) junto con Search Console.
+- **Contrastes (A3):** `.edition-date` usa `var(--ink)`, `.dateline a` usa `var(--red-ink)`, y `.vt-res` (`aprobada`, `rechazada`, `empate`) garantiza ≥4,5:1 en claro y oscuro.

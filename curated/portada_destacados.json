@@ -1,0 +1,36 @@
+{
+  "esquema": 1,
+  "nota": "Lista curada para «Lo más consultado» en la portada (4-6 enlaces). Cada entrada lleva fecha de caducidad (caduca: AAAA-MM-DD); las caducadas no se muestran.",
+  "entradas": [
+    {
+      "titulo": "Investidura y Gobierno en funciones",
+      "href": "/investidura/",
+      "descripcion": "Estado constitucional, pasos oficiales y fuentes del BOE.",
+      "caduca": "2027-03-31"
+    },
+    {
+      "titulo": "Elecciones del 29-N: escaños y candidaturas por provincia",
+      "href": "/elecciones/2026/",
+      "descripcion": "Reparto provincial y candidaturas publicadas en el BOE.",
+      "caduca": "2027-03-31"
+    },
+    {
+      "titulo": "Empleo público: convocatorias y oposiciones del BOE",
+      "href": "/empleo/",
+      "descripcion": "Procesos selectivos por grupo, organismo y provincia.",
+      "caduca": "2027-06-30"
+    },
+    {
+      "titulo": "Sueldos de funcionarios: tablas oficiales",
+      "href": "/empleo/sueldos-funcionarios.html",
+      "descripcion": "Retribuciones básicas y complementos publicados en el BOE.",
+      "caduca": "2027-06-30"
+    },
+    {
+      "titulo": "Diputados por provincia y votaciones",
+      "href": "/diputados/",
+      "descripcion": "Las 350 fichas de la XV Legislatura (archivo) por circunscripción.",
+      "caduca": "2027-03-31"
+    }
+  ]
+}

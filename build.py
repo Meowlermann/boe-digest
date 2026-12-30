@@ -3439,10 +3439,10 @@ def build_title(day: dict, edicion: bool = False) -> str:
                 f"y a quién afecta")
     if edicion:
         return f"Edición del {fecha} — La Tercera Cámara"
-    return f"La Tercera Cámara — {fecha}"
+    return "La Tercera Cámara: BOE, oposiciones y Cortes en claro"
 
 
-SITE_DESC = "Fiscalización ciudadana del BOE y el Congreso, con la fuente oficial."
+SITE_DESC = "BOE, oposiciones, empleo público y Cortes en lenguaje claro, con la fuente oficial."
 
 _CAT_PLURAL = {"fiscal": ("fiscal", "fiscales"), "laboral": ("laboral", "laborales"),
                "mercantil": ("mercantil", "mercantiles")}
@@ -3457,15 +3457,18 @@ def _cifras_dia(day: dict):
 
 
 def build_portada_description(day: dict) -> str:
-    """Portada y JSON-LD WebSite: qué es el sitio y qué trae la edición. Solo
-    cifras contadas en los datos; nunca una disposición suelta."""
+    """Portada y JSON-LD WebSite: marca, secciones clave y cifras del día (≤155 car.)."""
     _, n, m, _, fecha_corta = _cifras_dia(day)
     if n:
-        ed = f" Edición del {fecha_corta}: {n} disposiciones del BOE"
+        ed = f" {fecha_corta.capitalize()}: {n} normas del BOE"
         ed += f" y {m} piezas de las Cortes." if m else "."
     else:
         ed = f" Edición del {fecha_corta}."
-    return f"{SITE_DESC}{ed}"
+    cand = f"{SITE_DESC}{ed}"
+    if len(cand) <= 155:
+        return cand
+    corto = f"{SITE_DESC} {fecha_corta.capitalize()}: {n} normas del BOE." if n else SITE_DESC
+    return corto if len(corto) <= 155 else SITE_DESC
 
 
 def _resumen_edicion(day: dict) -> str:
@@ -4392,25 +4395,47 @@ def renderizar_index(dias: list[dict]) -> None:
 
     No lleva JavaScript: todo el contenido está en el HTML servido y cada día
     se alcanza por un enlace real, no por estado de una SPA."""
+    import portada as _portada
     day0 = dias[0]
     permalink = f"ediciones/{day0['id']}.html"
     cov_hidden, cov_html = render_coverage_note_ssr(day0)
     sb_hidden, sb_html = render_scoreboard_ssr(day0)
     parl_hidden, parl_html = render_parlamento_ssr()
 
+    emp_hoy = 0
+    emp_total = 0
+    try:
+        import empleo as _em
+        _est = _em.cargar()
+        _f_boe = str((day0.get("boe") or {}).get("fechaISO") or "")[:10]
+        emp_hoy = _em.convocatorias_del_dia(_est, _f_boe)
+        emp_total = len((_est.get("registros") or {}))
+    except Exception:                                         # noqa: BLE001
+        pass
+    _, _, _, _, _fecha_corta = _cifras_dia(day0)
+    _f_nomb = (day0.get("boe") or {}).get("fechaISO") or ""
+    _nomb_regs = render_nombramientos_ssr_regs(_f_nomb) if _f_nomb else []
+
     frag = {
         "TITLE": esc_html(build_title(day0)),
         "META_DESC": esc_attr(build_portada_description(day0)),
         "JSONLD": jsonld_portada(day0, f"{SITE_URL}{permalink}"),
         "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
-        "TICKER": render_ticker_ssr(day0),
-        "DAYSTRIP": render_daystrip_ssr(dias, day0["id"]),
+        "PUERTA_ENTRADA": _portada.render_puerta_entrada(),
+        "CIFRAS_PORTADA": _portada.render_cifras_portada(
+            day0, empleo_hoy=emp_hoy, empleo_total=emp_total, fecha_corta=_fecha_corta
+        ),
+        "AHORA_BOE": _portada.render_ahora_boe(day0, permalink, ancla_fn=ancla_de),
+        "DESTACADOS_PORTADA": _portada.render_destacados(hoy=day0["id"]),
+        "DAYSTRIP": _portada.render_daystrip_compacto(dias, day0["id"]),
         "DATELINE": render_dateline_ssr(day0, permalink),
         "BOE_LEAD": render_boe_lead_ssr(day0, permalink),
-        "BOE_DESTACADOS": render_boe_destacados_ssr(day0, permalink),
+        "BOE_DESTACADOS": _portada.render_boe_destacados_portada(
+            day0, permalink, cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de
+        ),
         "BOE_RESTO": render_boe_resto_ssr(day0, permalink),
         "BOE_NOTE": render_boe_note_ssr(day0),
-        "NOMBRAMIENTOS": render_nombramientos_ssr(day0),
+        "NOMBRAMIENTOS": _portada.render_nombramientos_portada(day0, permalink, _nomb_regs),
         "COVERAGE_HIDDEN": "hidden" if cov_hidden else "",
         "COVERAGE_NOTE": cov_html,
         "CHAMBER_CARDS": render_chamber_cards_ssr(day0),
@@ -4425,7 +4450,6 @@ def renderizar_index(dias: list[dict]) -> None:
         "PARLAMENTO": parl_html,
         "VOTACIONES_BANNER": (legislatura.bloque_portada()
                               or _leer_fragmento("votaciones-banner.html")),
-        "EMPLEO_HOY": render_empleo_portada_ssr(day0),
         "CAMPANA": linea_campana_portada(),
         "PIE_MATERIAS": pie_materias(),
         "IA_ETIQUETA": "",
