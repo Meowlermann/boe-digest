@@ -37,7 +37,7 @@ Son decisiones tomadas y no están abiertas a discusión en cada tarea.
 - **Nada corre en el equipo del mantenedor** salvo que él lo pida. Todo pasa
   en GitHub Actions.
 - **Ningún correo personal en el sitio.** El contacto público es
-  datos@terceracamara.es.
+  contacto@terceracamara.es.
 - **Las credenciales son del mantenedor.** Un agente no inicia sesión por él,
   no crea tokens ni pega secretos. Los secretos viven en Settings › Secrets
   del repositorio.

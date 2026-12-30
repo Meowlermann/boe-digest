@@ -450,7 +450,7 @@ análisis, pero no cubre todas las disposiciones. No se esquiva el robots.txt.
 
 ### Backfill manual
 
-Solo después de fusionar y con el **OK explícito de Xavi**. No está programado
+Solo después de fusionar y con el **OK explícito del dueño**. No está programado
 en ningún workflow. Trabajar fuera de las ventanas sin push y cuando no haya
 otro pase escribiendo en `datos`.
 
@@ -473,7 +473,7 @@ python tools/backfill_referencias_boe.py --limit 100
 - El script solo escribe en la carpeta local: no hace commits ni push. La rama
   `datos` solo la escribe `publicar.yml`; hoy ese workflow no tiene un modo
   para lanzar este backfill. Para persistir el resultado hará falta, tras el
-  OK de Xavi, añadir ese paso manual a `publicar.yml` mediante una PR, sin
+  OK del dueño, añadir ese paso manual a `publicar.yml` mediante una PR, sin
   editar `datos` a mano.
 
 ## IndexNow

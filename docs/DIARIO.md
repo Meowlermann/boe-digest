@@ -14,6 +14,7 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 - **Buscadores:** el dueño pidió la indexación de 6 URLs en Search Console. Según el dueño, Cloudflare marca unas 700 personas reales al mes; el sitio se dio de alta en Bing Webmaster Tools importándolo desde Search Console y lee `sitemap.xml` sin errores.
 - **Incidente (según el dueño):** hacia las 16:38–16:40 se probó en Cloudflare el SSL **Full (strict)**; la web dio el error 526 «Invalid SSL certificate» durante 1–2 minutos y se volvió a **Full**, que es el modo que se mantiene.
 - **Decisión:** se inicia este diario y [LEEME-PRIMERO.md](LEEME-PRIMERO.md) con la PR «Docs: LEEME-PRIMERO y diario del proyecto», para que otra IA o una persona nueva se sitúe rápido. Cada PR actualiza el diario.
+- **Nuevo objetivo (#148 «Docs: LEEME-PRIMERO y diario del proyecto»):** desde hoy la prioridad es generar tráfico significativo, con una estrategia de captación de ocho pasos que empieza por #149 «Pensiones 2027: cuánto suben, según el BOE». Se resumió lo ya fusionado en la hoja de ruta, se anotó la futura PR «Diseño: sistema común» y se retiró el apodo del dueño de los documentos.
 - **Pendiente:** los cuatro títulos de prioridad media anotados en [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) (10042, 11392, 9793 y 10117), la proclamación de la JEC y la investidura.
 
 ## 2026-12-29

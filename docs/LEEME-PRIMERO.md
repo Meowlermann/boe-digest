@@ -4,6 +4,19 @@ La Tercera Cámara ([terceracamara.es](https://terceracamara.es/)) es una web es
 las Cortes Generales. Publica una edición diaria y fichas que enlazan siempre al documento oficial. No es una web oficial del
 Estado. Este documento es el punto de entrada para una IA o una persona nueva.
 
+## Objetivo actual
+
+Desde el 30-12-2026, la prioridad del proyecto es generar un tráfico significativo, con apuestas atrevidas y diferenciadoras dentro de las reglas. Estrategia de captación, por orden:
+
+1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por #149 «Pensiones 2027: cuánto suben, según el BOE».
+2. **Una portada que reparta las visitas.**
+3. **Empleo público por oposición.**
+4. **Poda con `noindex`** de las páginas sin demanda.
+5. **Picos de noticias:** proclamación de la JEC e investidura en directo.
+6. **Un marcador público del Gobierno en funciones.**
+7. **Imágenes para compartir.**
+8. **Distribución automática en los canales propios de la web** (Telegram, Bluesky), con cuentas abiertas por el dueño, nunca por un agente.
+
 ## Si eres un agente que entra al proyecto, lee esto en este orden
 
 1. `docs/LEEME-PRIMERO.md`: da la visión general, las reglas y el estado actual. **Obligatorio entero.**
@@ -17,7 +30,7 @@ Estado. Este documento es el punto de entrada para una IA o una persona nueva.
 7. `README.md` y los documentos temáticos `docs/empleo-lenguaje-llano.md`, `docs/pruebas-titulos.md` y
    `docs/solicitud-acceso-senado.md`: **solo si la tarea toca ese tema.**
 
-Tiempo de lectura estimado de los puntos obligatorios 1–5: **unos 46 minutos** (estimación: unas 9.144 palabras a unas 200 por minuto).
+Tiempo de lectura estimado de los puntos obligatorios 1–5: **unos 31 minutos** (estimación: unas 6.239 palabras a unas 200 por minuto).
 
 ## Arquitectura
 
@@ -126,18 +139,33 @@ Los cron están en **UTC fijo** y no cambian con el horario de verano. Horas de 
 
 ## Próximos pasos
 
-1. Cargar la proclamación de la JEC y los datos de la investidura cuando se publiquen, y revisar todas las frases temporales antes del 31-01-2027.
-2. Seguir la indexación y las visitas tras #145 «Normas: títulos y descripciones que dicen la materia», #146 «Indexación:
-   provincias, elecciones, investidura y empleo» y #147 «Normas: títulos pobres y descripciones únicas».
-3. **Prioridad media, títulos de normas:**
+Por orden de la estrategia de captación:
+
+1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por #149 «Pensiones 2027: cuánto suben, según el BOE».
+2. **Una portada que reparta las visitas.**
+3. **Empleo público por oposición.**
+4. **Poda con `noindex`** de las páginas sin demanda.
+5. **Picos de noticias:** proclamación de la JEC e investidura en directo.
+6. **Un marcador público del Gobierno en funciones.**
+7. **Imágenes para compartir.**
+8. **Distribución automática en los canales propios de la web** (Telegram, Bluesky), con cuentas abiertas por el dueño, nunca por un agente.
+
+Otros pendientes, dentro de lo que permita la prioridad:
+
+- **Diseño:** futura PR «Diseño: sistema común» (informe 89 del cliente misterioso).
+- Revisar todas las frases temporales antes del 31-01-2027.
+- **Prioridad media, títulos de normas:**
    - BOE-A-2026-10042: el título debe decir «tabaco» y el ámbito.
    - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.
    - BOE-A-2026-9793: el título debe conservar «transporte».
    - BOE-A-2026-10117: en el encabezado visible, «900.000 euros» sale sin contexto.
-4. Empleo: revisar en enero de 2027 las tablas salariales de 2027; tanda F (indexar fichas por organismo y añadir
+- Empleo: revisar en enero de 2027 las tablas salariales de 2027; tanda F (indexar fichas por organismo y añadir
    convocatorias de la comunidad a las provincias).
-5. Más adelante: enlazado interno (ediciones y normas por meses) y las tandas de «Qué cambia» y explicación de la jerga.
-6. **Aparcado o sin aprobar:** la XVI en las mismas URLs, el Senado en automático, la newsletter y el cobro, y el plan B de Cloudflare Pages.
+- Más adelante: enlazado interno (ediciones y normas por meses) y las tandas de «Qué cambia» y explicación de la jerga.
+- Seguir la indexación y las visitas tras #145 «Normas: títulos y descripciones que dicen la materia»,
+  #146 «Indexación: provincias, elecciones, investidura y empleo» y #147 «Normas: títulos pobres y descripciones únicas».
+- **Aparcado o sin aprobar:** la XVI en las mismas URLs, el Senado en automático, la newsletter y el cobro,
+  y el plan B de Cloudflare Pages.
 
 ## Mapa de documentos
 
