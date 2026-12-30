@@ -30,7 +30,7 @@ Desde el 30-12-2026, la prioridad del proyecto es generar un tráfico significat
 7. `README.md` y los documentos temáticos `docs/empleo-lenguaje-llano.md`, `docs/pruebas-titulos.md` y
    `docs/solicitud-acceso-senado.md`: **solo si la tarea toca ese tema.**
 
-Tiempo de lectura estimado de los puntos obligatorios 1–5: **unos 31 minutos** (estimación: unas 6.239 palabras a unas 200 por minuto).
+Tiempo de lectura estimado de los puntos obligatorios 1–5: **unos 31 minutos** (estimación: unas 6.261 palabras a unas 200 por minuto).
 
 ## Arquitectura
 
