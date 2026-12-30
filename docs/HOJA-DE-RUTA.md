@@ -18,7 +18,7 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 ### Estrategia de tráfico (desde el 30-12-2026)
 
 1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por **#149 «Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`): guía en `/pensiones/` sobre la plantilla reutilizable `temas.py` + `curated/temas/pensiones.json`.
-2. **Portada que reparta las visitas.** La PR de la portada incluirá, del informe 89 del cliente misterioso, A1 (subir la noticia principal y reducir las franjas anteriores al contenido), A3 (contraste en modo oscuro), M5 (cinta que corta palabras) y las tres cifras clave.
+2. **Portada que reparta las visitas.** La PR de la portada incluirá, del informe 89 del cliente misterioso, A1 (noticia o accesos como protagonistas, aviso de legislatura en una banda fina, lista estática «Ahora en el BOE» en lugar de la cinta y menos franjas antes del contenido), A3 (contrastes de la portada), M5 (cinta que corta palabras) y las tres cifras clave con números grandes.
 3. **Empleo público por oposición.**
 4. **Poda con `noindex`** de las páginas sin demanda.
 5. **Picos de noticias:** proclamación de la JEC e investidura en directo.
