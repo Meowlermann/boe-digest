@@ -1363,6 +1363,7 @@ table.rk td.rk-nom{ box-shadow:inset 4px 0 0 var(--g); padding-left:14px; }
 .prov-propia h2{font-size:1.15rem;margin:0 0 .4rem}
 .prov-propia-l{margin:0;padding:0 0 0 1.2em;font-size:15px;line-height:1.5}
 .prov-propia-l li{padding:.15rem 0}
+.prov-propia-l .partido-cifra{white-space:nowrap}
 .prov-propia .prov-propia-l a,.prov-propia .prov-propia-l a:visited{font-weight:700;color:var(--red-ink,var(--red));text-decoration:none;border-bottom:0}
 .prov-propia-l a:hover,.prov-propia-l a:focus-visible{text-decoration:none}
 .prov-propia-l a:focus-visible,.prov-propia-nombres>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
