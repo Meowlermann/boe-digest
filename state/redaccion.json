@@ -20207,9 +20207,154 @@
    ],
    "modelo": "gemini-3.5-flash-lite",
    "fecha": "2026-12-29"
+  },
+  "BOE-A-2026-27474": {
+   "huella": "98d5e4c3ccd23fcc",
+   "descartado": "acaba en el número «237» sin decir de qué",
+   "intentos": 1
+  },
+  "BOE-A-2026-27475": {
+   "huella": "a695cb94bce3bc23",
+   "descartado": "cifra «40000» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27476": {
+   "huella": "a909d87b12e510fb",
+   "fuente": "e9f1bb57f528e1de",
+   "titular": "El Gobierno aprueba el perfil de consumo eléctrico de 2027 sin registro horario",
+   "entradilla": "La Dirección General de Política Energética y Minas establece el método de cálculo y perfil para liquidar la energía de los consumidores tipo 4 y 5 que carecen de contador con registro por horas.",
+   "claves": [
+    "La medida atañe a los puntos de suministro tipo 4 y tipo 5 de los consumidores que carecen de registro de consumo horario en sus equipos de medida y control.",
+    "La determinación del perfil se realiza a propuesta del operador del sistema, Red Eléctrica de España, y tras el informe de la Comisión Nacional de los Mercados y la Competencia."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27477": {
+   "huella": "b52957d7269e05cf",
+   "fuente": "6642651aab58a9d9",
+   "titular": "El Gobierno establece la tarifa de último recurso de gas natural que regirá en 2027",
+   "entradilla": "El Ministerio para la Transición Ecológica actualiza los precios y condiciones del gas natural en mercado regulado, que entrarán en vigor a las cero horas del 1 de enero de 2027.",
+   "claves": [
+    "Pueden acogerse los consumidores individuales con presión igual o inferior a 4 bar y consumo menor a 50.000 kWh al año, comunidades de vecinos y edificios públicos residenciales.",
+    "Los mismos precios se aplicarán desde el 1 de enero de 2027 a los suministros de gas manufacturado y aire propanado en los territorios insulares.",
+    "Para quienes abandonen la tarifa regulada, se fija una deuda media unitaria a repercutir de 2,067700 cent/kWh en el último trimestre de 2026 y de 1,757138 cent/kWh en el primero de 2027."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27478": {
+   "huella": "767e258e8bac7067",
+   "descartado": "nombre «Ejecutivo» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27583": {
+   "huella": "11fe5276ed7260a5",
+   "fuente": "45b0949b829168a7",
+   "titular": "El Consorcio de Toledo reorganiza la concesión de ayudas para rehabilitar monumentos",
+   "entradilla": "El Consorcio de la Ciudad de Toledo delega en su Gerente las subvenciones de rehabilitación hasta 60.000 euros y en su Comisión Ejecutiva las de cuantía superior para edificios catalogados BIC.",
+   "claves": [
+    "El Gerente del Consorcio resolverá las subvenciones de valor igual o inferior a 60.000 euros, mientras que la Comisión Ejecutiva asumirá las que superen dicho importe.",
+    "La modificación concreta la composición de la Comisión de Valoración, presidida por la Directora del Área Administrativa y asistida por cuatro vocales técnicos.",
+    "En caso de empate en la baremación de solicitudes, se dará prioridad a la presentada con anterioridad según la fecha y hora reflejadas en el registro."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27584": {
+   "huella": "f3b5af96e0674d9a",
+   "fuente": "0795c6c168443b35",
+   "titular": "Interior aprueba su Plan Estratégico de Subvenciones para el periodo 2027-2029",
+   "entradilla": "El Ministerio del Interior fija el marco de planificación de sus ayudas públicas para los próximos tres ejercicios, con entrada en vigor el 1 de enero de 2027.",
+   "claves": [
+    "El instrumento planifica los objetivos, costes previsibles y fuentes de financiación de las subvenciones del departamento para el trienio 2027-2029.",
+    "La orden ministerial surtirá efectos a partir del 1 de enero de 2027 de conformidad con la Ley General de Subvenciones."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27585": {
+   "huella": "561b81a4e4f0f31d",
+   "fuente": "4325eb5f9c2fb328",
+   "titular": "Aviación Civil actualiza las normas para transportar mercancías peligrosas por avión",
+   "entradilla": "El Ministerio de Transportes publica la edición 2027-2028 del reglamento técnico de la OACI sobre el traslado aéreo de sustancias de riesgo, de aplicación desde el 1 de enero de 2027.",
+   "claves": [
+    "La resolución hace públicas las Instrucciones Técnicas del Documento OACI 9284/AN/905 para el periodo 2027-2028.",
+    "El catálogo de exigencias de seguridad aeronáutica entrará formalmente en vigor el 1 de enero de 2027."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27586": {
+   "huella": "b765adcaefd5540b",
+   "fuente": "2f276172a1e437c3",
+   "titular": "Trabajo publica el acuerdo salarial de los colegios concertados en tres autonomías",
+   "entradilla": "La Dirección General de Trabajo inscribe la revisión retributiva pactada para la enseñanza privada concertada en Asturias, las Islas Baleares y la Comunidad de Madrid.",
+   "claves": [
+    "El acuerdo en materia salarial atañe a las empresas y trabajadores de la enseñanza concertada de las Islas Baleares, Asturias y la Comunidad de Madrid.",
+    "El pacto fue firmado por las patronales EyG, CECE, FED-ACES y ASPEC y los sindicatos FSIE, USO, UGT-Servicios Públicos y FE-CC. OO. el 16 de octubre de 2026."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27587": {
+   "huella": "2dcf7092774006d6",
+   "descartado": "cifra «799» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27588": {
+   "huella": "98eef8b20ad199c2",
+   "fuente": "cdb9c9db3e0520ab",
+   "titular": "Vivienda acuerda con Ceuta la ejecución del Plan Estatal de Vivienda 2026-2030",
+   "entradilla": "El Gobierno central formaliza el convenio con la Ciudad de Ceuta para aplicar las subvenciones en materia residencial, tras asignarle un 0,10 % de los fondos estatales.",
+   "claves": [
+    "A la Ciudad de Ceuta le corresponde un porcentaje del 0,10 % del reparto total de los fondos estatales para el Plan Estatal de Vivienda 2026-2030.",
+    "La distribución fue aprobada por la Conferencia Sectorial de Vivienda y autorizada posteriormente por el Consejo de Ministros el 2 de junio de 2026."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27589": {
+   "huella": "676094f50d072138",
+   "descartado": "cifra «256500» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27590": {
+   "huella": "3fb72c8495639368",
+   "fuente": "e305d6a7b390ae5e",
+   "titular": "El INAEM coproduce el espectáculo teatral «Una pequeña historia de superación»",
+   "entradilla": "El Centro Dramático Nacional acuerda con Octubre Producciones la puesta en escena del montaje, cuya representación arrancará en marzo de 2027 en el Teatro Valle-Inclán de Madrid.",
+   "claves": [
+    "El INAEM destina hasta 79.201,25 euros de su presupuesto de 2027 a la fase de producción de la obra, escrita y dirigida por Berta Prieto y Lola Rosales.",
+    "El estreno del espectáculo se prevé para el mes de marzo de 2027 en la Sala Francisco Nieva del Teatro Valle-Inclán, tras ensayarse durante febrero y marzo."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
+  },
+  "BOE-A-2026-27591": {
+   "huella": "993b3ec91117751a",
+   "descartado": "mes «enero» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27592": {
+   "huella": "0985d5fb96530a9e",
+   "descartado": "cifra «25» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2026-27593": {
+   "huella": "f3e05e7b07202963",
+   "fuente": "60a0a811358fc518",
+   "titular": "El Banco de España inscribe a Unicredit como entidad de crédito autorizada",
+   "entradilla": "El organismo supervisor publica la incorporación formal de Unicredit, S.p.A. II, Sucursal en España al registro oficial de entidades financieras.",
+   "claves": [
+    "La entidad figura inscrita formalmente desde el 30 de noviembre de 2026 bajo el código número 1593 y NIF W0414366E.",
+    "La sede operativa de la sucursal queda fijada en el municipio madrileño de Pozuelo de Alarcón."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2026-12-30"
   }
  },
  "uso": {
-  "2026-12-29": 2
+  "2026-12-30": 2
  }
 }
