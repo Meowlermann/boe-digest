@@ -2393,6 +2393,10 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .portada-buscar button:hover{color:#14171c} }
 :root[data-theme="dark"] .portada-buscar button:hover{color:#14171c}
 .portada-buscar input:focus-visible,.portada-buscar button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* Desde 721 px se ve el buscador del menú (.nav-buscar se oculta hasta 720 px): un solo buscador. */
+@media not all and (max-width:720px){
+  .portada-buscar{display:none}
+}
 
 .pa-lista{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .pa-lista li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--border)}

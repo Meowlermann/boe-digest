@@ -177,39 +177,65 @@ def render_puerta_entrada(
     )
 
 
-def render_cifras_portada(
+# Fuentes que cuentan únicamente datos de una sola edición diaria del BOE.
+FUENTES_CIFRAS_DIARIAS = frozenset({
+    "boe.stories",
+    "empleo.convocatorias_del_dia",
+    "nombramientos.del_dia",
+    "cortes.feed",
+})
+
+
+def items_cifras_portada(
     day0: dict,
     empleo_hoy: int = 0,
-    empleo_total: int = 0,
     fecha_corta: str = "",
     escanos: int = 350,
-) -> str:
-    """Tres cifras clave reales y deterministas usando cifras_clave.py."""
-    boe = (day0.get("boe") or {}) if isinstance(day0, dict) else {}
+    nombramientos_hoy: int = 0,
+) -> list[dict]:
+    """Cifras clave con su origen («fuente»). Cada etiqueta corresponde a ese origen.
+
+    Si el día no tiene convocatorias de empleo, se omite esa cifra y se muestra
+    otra de la misma edición: nombramientos y ceses o, si no hay, piezas de las
+    Cortes. Nunca se usa un total acumulado.
+    """
+    day0 = day0 if isinstance(day0, dict) else {}
+    boe = day0.get("boe") or {}
     stories = boe.get("stories") or []
     num_boe = str(boe.get("numero") or "").strip()
     url_boe = str(boe.get("sourceUrl") or "").strip()
+    nota_boe = f"BOE núm. {num_boe}" if num_boe else "Sumario del BOE"
+    fecha_boe = str(boe.get("fechaISO") or "")[:10]
+    fecha_edicion = str(day0.get("id") or "")[:10]
+    # Si el sumario leído es de un BOE anterior al de la edición, no se dice «hoy».
+    otro_dia = bool(fecha_boe and fecha_edicion and fecha_boe != fecha_edicion)
+
+    def diaria(valor: int, base: str, fuente: str, nota: str = nota_boe) -> dict:
+        item = {
+            "valor": str(valor),
+            "etiqueta": base if otro_dia else f"{base} hoy",
+            "nota": nota,
+            "fuente": fuente,
+        }
+        if url_boe:
+            item["url"] = url_boe
+        return item
 
     items: list[dict] = []
     if stories:
-        nota_boe = f"BOE núm. {num_boe}" if num_boe else "Sumario del BOE"
-        item_boe = {"valor": str(len(stories)), "etiqueta": "Normas en el BOE hoy", "nota": nota_boe}
-        if url_boe:
-            item_boe["url"] = url_boe
-        items.append(item_boe)
+        items.append(diaria(len(stories), "Disposiciones desarrolladas", "boe.stories"))
 
+    cortes = (day0.get("cortes") or {}).get("feed") or []
     if empleo_hoy > 0:
-        nota_emp = f"BOE del {fecha_corta}" if fecha_corta else "BOE de hoy"
-        item_emp = {"valor": str(empleo_hoy), "etiqueta": "Convocatorias de empleo hoy", "nota": nota_emp}
-        if url_boe:
-            item_emp["url"] = url_boe
-        items.append(item_emp)
-    elif empleo_total > 0:
-        items.append({
-            "valor": str(empleo_total),
-            "etiqueta": "Convocatorias de empleo en el archivo",
-            "nota": "BOE · Empleo público",
-        })
+        nota_emp = f"BOE del {fecha_corta}" if fecha_corta else ("Sumario del BOE" if otro_dia else "BOE de hoy")
+        items.append(diaria(empleo_hoy, "Convocatorias de empleo",
+                            "empleo.convocatorias_del_dia", nota_emp))
+    elif nombramientos_hoy > 0:
+        items.append(diaria(nombramientos_hoy, "Nombramientos y ceses", "nombramientos.del_dia"))
+    elif cortes:
+        item = diaria(len(cortes), "Piezas de las Cortes", "cortes.feed", "Congreso de los Diputados")
+        item.pop("url", None)
+        items.append(item)
 
     if escanos > 0:
         items.append({
@@ -217,9 +243,23 @@ def render_cifras_portada(
             "etiqueta": "Escaños en el Congreso",
             "nota": "BOE-A-2026-20742",
             "url": URL_RD_CONVOCATORIA,
+            "fuente": "BOE-A-2026-20742",
         })
 
-    return cifras_clave(items[:3], etiqueta_lista="Cifras del día")
+    return items[:3]
+
+
+def render_cifras_portada(
+    day0: dict,
+    empleo_hoy: int = 0,
+    fecha_corta: str = "",
+    escanos: int = 350,
+    nombramientos_hoy: int = 0,
+) -> str:
+    """Hasta tres cifras clave reales y deterministas usando cifras_clave.py."""
+    items = items_cifras_portada(day0, empleo_hoy=empleo_hoy, fecha_corta=fecha_corta,
+                                 escanos=escanos, nombramientos_hoy=nombramientos_hoy)
+    return cifras_clave(items, etiqueta_lista="Cifras del día")
 
 
 def render_ahora_boe(

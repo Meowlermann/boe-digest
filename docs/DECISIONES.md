@@ -146,6 +146,13 @@ Van al final del `<title>`, entre paréntesis y seguidas del número oficial: «
 
 La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones llevan delante «Corrección de errores» o «Corrección».
 
+## Rigor de las cifras de la portada (2026-12-30)
+
+- **Regla:** ninguna cifra lleva una etiqueta que no corresponda a su origen. No se muestra un total acumulado bajo una etiqueta con «hoy». Si el sumario del BOE leído es anterior a la edición, las cifras diarias se muestran sin «hoy».
+- **Portada:** si la edición tiene convocatorias de empleo, se muestra el recuento de empleo.convocatorias_del_dia como «Convocatorias de empleo hoy». Si ese recuento es 0, se oculta y se muestra otra cifra de la misma edición: «Nombramientos y ceses hoy» (el mismo recuento del bloque de nombramientos) o, si no hay, «Piezas de las Cortes hoy». Si tampoco hay, se muestran las otras dos cifras. No se usan totales acumulados, que además contaban registros de empleo de otros tipos.
+- La primera cifra es el número de disposiciones que la edición desarrolla, no el total del sumario del BOE: se etiqueta «Disposiciones desarrolladas hoy», también en la meta description.
+- **Buscador:** hasta 720 px se muestra el buscador de la portada; desde 721 px, cuando aparece el del menú superior, el de la portada se oculta. Así solo hay un buscador visible.
+
 ## Portada como puerta de entrada (2026-12-30)
 
 - **Objetivo:** redistribuir las visitas desde la portada hacia las secciones con mayor demanda de búsqueda (empleo público, páginas temáticas, Cortes y BOE del día) y reducir el peso y las franjas previas al contenido (informe 89, hallazgos A1, A3 y M5).

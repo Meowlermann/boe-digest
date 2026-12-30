@@ -12,6 +12,7 @@ Comprueba:
 
 from __future__ import annotations
 
+import copy
 import json
 import pathlib
 import re
@@ -203,7 +204,7 @@ class TestSeoYOrdenPortada(unittest.TestCase):
 
     def test_tres_cifras_clave_reales(self):
         html = portada.render_cifras_portada(
-            DIA_EJEMPLO, empleo_hoy=30, empleo_total=2650, fecha_corta="30 de diciembre", escanos=350
+            DIA_EJEMPLO, empleo_hoy=30, fecha_corta="30 de diciembre", escanos=350
         )
         s = BeautifulSoup(html, "html.parser")
         ul = s.select_one('ul.cifras-clave[data-n="3"]')
@@ -218,6 +219,115 @@ class TestSeoYOrdenPortada(unittest.TestCase):
         self.assertTrue(b.startswith("<p "))
         self.assertIn("leg-banda", b)
         self.assertIn('href="/investidura/"', b)
+
+
+class TestRigorCifrasYBuscador(unittest.TestCase):
+    @staticmethod
+    def pares(html):
+        s = BeautifulSoup(html, "html.parser")
+        return [(li.select_one(".cifra-valor").get_text(strip=True),
+                 li.select_one(".cifra-etiqueta").get_text(strip=True))
+                for li in s.select(".cifras-clave .cifra")]
+
+    @staticmethod
+    def comprobar_hoy(prueba, items):
+        for item in items:
+            textos = f'{item.get("etiqueta", "")} {item.get("nota", "")}'
+            if re.search(r"\bhoy\b", textos, re.I):
+                prueba.assertIn(item.get("fuente"), portada.FUENTES_CIFRAS_DIARIAS,
+                                f"Cifra etiquetada «hoy» de una fuente no diaria: {item}")
+
+    def test_con_convocatorias_hoy_usa_el_recuento_del_dia(self):
+        estado = {"registros": {
+            f"BOE-A-{i}": {"fecha": fecha, "tipo": "convocatoria",
+                           "titulo": "Resolución por la que se convoca proceso selectivo",
+                           "dept": "MINISTERIO", "epigrafe": ""}
+            for i, fecha in enumerate(["2026-12-30", "2026-12-30", "2026-12-29"])
+        }, "dias": {}}
+        import empleo as em
+        with mock.patch.object(em, "fecha_referencia", return_value="2026-12-30"):
+            n = em.convocatorias_del_dia(estado, "2026-12-30")
+        self.assertEqual(n, 2)
+        items = portada.items_cifras_portada(DIA_EJEMPLO, empleo_hoy=n, nombramientos_hoy=7,
+                                             fecha_corta="30 de diciembre")
+        empleo_item = next(x for x in items if x["fuente"] == "empleo.convocatorias_del_dia")
+        self.assertEqual((empleo_item["valor"], empleo_item["etiqueta"]),
+                         ("2", "Convocatorias de empleo hoy"))
+        pares = self.pares(portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=n, nombramientos_hoy=7))
+        self.assertIn(("2", "Convocatorias de empleo hoy"), pares)
+        self.assertNotIn(("7", "Nombramientos y ceses hoy"), pares)
+
+    def test_sin_convocatorias_hoy_muestra_otra_cifra_del_dia(self):
+        items = portada.items_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=7)
+        self.assertEqual([(x["valor"], x["etiqueta"], x["fuente"]) for x in items[1:2]],
+                         [("7", "Nombramientos y ceses hoy", "nombramientos.del_dia")])
+        html = portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=7)
+        self.assertNotIn("Convocatorias de empleo", html)
+        self.assertIn(("7", "Nombramientos y ceses hoy"), self.pares(html))
+
+        dia = copy.deepcopy(DIA_EJEMPLO)
+        dia["cortes"]["feed"] = [{"headline": "A"}, {"headline": "B"}]
+        items = portada.items_cifras_portada(dia, empleo_hoy=0, nombramientos_hoy=0)
+        self.assertEqual((items[1]["valor"], items[1]["etiqueta"], items[1]["fuente"]),
+                         ("2", "Piezas de las Cortes hoy", "cortes.feed"))
+
+        html = portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=0)
+        self.assertEqual(self.pares(html), [("4", "Disposiciones desarrolladas hoy"),
+                                           ("350", "Escaños en el Congreso")])
+
+    def test_build_no_pasa_totales_acumulados(self):
+        src = (RAIZ / "build.py").read_text(encoding="utf-8")
+        self.assertIn("nombramientos_hoy=len(_nomb_regs)", src)
+        self.assertIn("emp_hoy = _em.convocatorias_del_dia(_est, _f_boe)", src)
+        self.assertNotIn("empleo_total", src)
+        self.assertNotIn("empleo_total", (RAIZ / "portada.py").read_text(encoding="utf-8"))
+
+    def test_toda_cifra_hoy_viene_de_una_fuente_diaria(self):
+        capturados = []
+        original = portada.cifras_clave
+
+        def capturar(items, etiqueta_lista="Cifras clave"):
+            capturados.extend(items)
+            return original(items, etiqueta_lista)
+
+        dias = [DIA_EJEMPLO, {}]
+        data = pathlib.Path(build.DATA_DIR)
+        if data.is_dir():
+            for f in sorted(data.glob("20*.json")):
+                dias.append(json.loads(f.read_text(encoding="utf-8")))
+        otro = copy.deepcopy(DIA_EJEMPLO)
+        otro["boe"]["fechaISO"] = "2026-12-29"
+        dias.append(otro)
+
+        with mock.patch.object(portada, "cifras_clave", side_effect=capturar):
+            for dia in dias:
+                for empleo_hoy, nomb in ((3, 2), (3, 0), (0, 2), (0, 0)):
+                    portada.render_cifras_portada(dia, empleo_hoy=empleo_hoy,
+                                                  nombramientos_hoy=nomb)
+                    portada.render_cifras_portada(dia, empleo_hoy=empleo_hoy,
+                                                  nombramientos_hoy=nomb,
+                                                  fecha_corta="30 de diciembre")
+        self.assertTrue(capturados)
+        self.comprobar_hoy(self, capturados)
+
+        # La comprobación detecta un acumulado presentado como dato de hoy.
+        with self.assertRaises(AssertionError):
+            self.comprobar_hoy(self, [{"valor": "2650", "etiqueta": "Convocatorias de empleo hoy",
+                                       "fuente": "empleo.registros"}])
+        otro_items = portada.items_cifras_portada(otro, empleo_hoy=3, nombramientos_hoy=2)
+        self.assertFalse(any("hoy" in (x["etiqueta"] + " " + x["nota"]).lower() for x in otro_items))
+
+    def test_disposiciones_desarrolladas_coinciden_con_su_lista(self):
+        items = portada.items_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=5)
+        por_fuente = {x["fuente"]: x for x in items}
+        self.assertEqual(por_fuente["boe.stories"]["valor"], str(len(DIA_EJEMPLO["boe"]["stories"])))
+        self.assertEqual(por_fuente["boe.stories"]["etiqueta"], "Disposiciones desarrolladas hoy")
+
+    def test_un_solo_buscador_por_ancho(self):
+        css = (RAIZ / "assets/style.css").read_text(encoding="utf-8")
+        movil = css.index("@media (max-width:720px){\n  body{ padding-bottom")
+        self.assertGreater(css.index(".nav-marca, .pilar-b, .nav-buscar{ display:none; }", movil), movil)
+        self.assertIn("@media not all and (max-width:720px){\n  .portada-buscar{display:none}\n}", css)
 
 
 class TestContrastesYPrivacidad(unittest.TestCase):

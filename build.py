@@ -3442,7 +3442,7 @@ def build_title(day: dict, edicion: bool = False) -> str:
     return "La Tercera Cámara: BOE, oposiciones y Cortes en claro"
 
 
-SITE_DESC = "BOE, oposiciones, empleo público y Cortes en lenguaje claro, con la fuente oficial."
+SITE_DESC = "BOE, oposiciones y Cortes en lenguaje claro, con la fuente oficial."
 
 _CAT_PLURAL = {"fiscal": ("fiscal", "fiscales"), "laboral": ("laboral", "laborales"),
                "mercantil": ("mercantil", "mercantiles")}
@@ -3460,14 +3460,14 @@ def build_portada_description(day: dict) -> str:
     """Portada y JSON-LD WebSite: marca, secciones clave y cifras del día (≤155 car.)."""
     _, n, m, _, fecha_corta = _cifras_dia(day)
     if n:
-        ed = f" {fecha_corta.capitalize()}: {n} normas del BOE"
+        ed = f" {fecha_corta.capitalize()}: {n} disposiciones desarrolladas"
         ed += f" y {m} piezas de las Cortes." if m else "."
     else:
         ed = f" Edición del {fecha_corta}."
     cand = f"{SITE_DESC}{ed}"
     if len(cand) <= 155:
         return cand
-    corto = f"{SITE_DESC} {fecha_corta.capitalize()}: {n} normas del BOE." if n else SITE_DESC
+    corto = f"{SITE_DESC} {fecha_corta.capitalize()}: {n} disposiciones desarrolladas del BOE." if n else SITE_DESC
     return corto if len(corto) <= 155 else SITE_DESC
 
 
@@ -4403,13 +4403,11 @@ def renderizar_index(dias: list[dict]) -> None:
     parl_hidden, parl_html = render_parlamento_ssr()
 
     emp_hoy = 0
-    emp_total = 0
     try:
         import empleo as _em
         _est = _em.cargar()
         _f_boe = str((day0.get("boe") or {}).get("fechaISO") or "")[:10]
         emp_hoy = _em.convocatorias_del_dia(_est, _f_boe)
-        emp_total = len((_est.get("registros") or {}))
     except Exception:                                         # noqa: BLE001
         pass
     _, _, _, _, _fecha_corta = _cifras_dia(day0)
@@ -4423,7 +4421,8 @@ def renderizar_index(dias: list[dict]) -> None:
         "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
         "PUERTA_ENTRADA": _portada.render_puerta_entrada(),
         "CIFRAS_PORTADA": _portada.render_cifras_portada(
-            day0, empleo_hoy=emp_hoy, empleo_total=emp_total, fecha_corta=_fecha_corta
+            day0, empleo_hoy=emp_hoy, fecha_corta=_fecha_corta,
+            nombramientos_hoy=len(_nomb_regs)
         ),
         "AHORA_BOE": _portada.render_ahora_boe(day0, permalink, ancla_fn=ancla_de),
         "DESTACADOS_PORTADA": _portada.render_destacados(hoy=day0["id"]),
