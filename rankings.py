@@ -233,6 +233,7 @@ class Pintor:
         self.slug_txt = h["slug_txt"]
         self.pag_votacion = h["pagina_votacion"]
         self.carpeta = h["carpeta"]
+        self.nombre_circ = h.get("nombre_circunscripcion") or (lambda c: c)
 
     def nombre(self, f: dict) -> str:
         etiqueta = (f' <span class="rk-etq">{self.esc(f["etiqueta"])}</span>'
@@ -520,7 +521,7 @@ def _pag_provincias(P: Pintor, provs: list, pie: str, lastmod: str):
         ["#", "Circunscripción", "Participación media", "Diputados"],
         [[(str(i + 1), i + 1),
           f'<a href="../provincias/{P.attr(P.slug_txt(r["circ"]))}.html">'
-          f'{P.esc(r["circ"])}</a>',
+          f'{P.esc(P.nombre_circ(r["circ"]))}</a>',
           (pct(r["media"]), round(r["media"], 5)), (str(r["n"]), r["n"])]
          for i, r in enumerate(provs)], numericas={0, 2, 3})
     cuerpo = (f'<p class="rk-nota">Media simple de la participación de los diputados de cada '
@@ -537,7 +538,7 @@ def _pag_provincias(P: Pintor, provs: list, pie: str, lastmod: str):
         "La participación media en las votaciones de los diputados elegidos en cada "
         "provincia.", cuerpo, pie,
         [P.itemlist(url, "Circunscripciones por participación media",
-                    [(r["circ"], f'{P.site}provincias/{P.slug_txt(r["circ"])}.html')
+                    [(P.nombre_circ(r["circ"]), f'{P.site}provincias/{P.slug_txt(r["circ"])}.html')
                      for r in provs])],
         lastmod), provs
 
@@ -735,7 +736,7 @@ def generar(fichas: list, estado: dict, herramientas: dict) -> list:
     tops["provincias.html"] = _top(
         P, ["#", "Circunscripción", "Participación media"],
         [[str(i + 1), f'<a href="../diputados/provincia-{P.attr(P.slug_txt(r["circ"]))}.html">'
-          f'{P.esc(r["circ"])}</a>', pct(r["media"])] for i, r in enumerate(provs)], {0, 2})
+          f'{P.esc(P.nombre_circ(r["circ"]))}</a>', pct(r["media"])] for i, r in enumerate(provs)], {0, 2})
 
     # Solo con datos: mientras se recopila el año de preguntas escritas, una
     # tabla a medias no sirve para comparar a nadie.

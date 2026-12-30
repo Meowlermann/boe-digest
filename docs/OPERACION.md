@@ -65,7 +65,7 @@ Se lanza de tres maneras:
    guarda `data/`, `state/` y `debug/` en la rama `datos` y avisa a IndexNow.
 2. **Push de código a `main`** (modo `render`): `python build.py --render --sin-red --sitio-completo`.
    No descarga nada y no escribe en `datos`; repinta la web con el código
-   nuevo y los datos ya guardados. Un hallazgo grave en `verificar.py` impide
+   nuevo y los datos ya guardados. Desde la PR B también avisa a IndexNow tras desplegar. Un hallazgo grave en `verificar.py` impide
    el despliegue.
 3. **Archivo** (`archivo.yml`, modo `archivo`): a mano, por tramos. Véanse
    los modos más abajo.
@@ -459,3 +459,10 @@ python tools/backfill_referencias_boe.py --limit 100
   para lanzar este backfill. Para persistir el resultado hará falta, tras el
   OK de Xavi, añadir ese paso manual a `publicar.yml` mediante una PR, sin
   editar `datos` a mano.
+
+## IndexNow
+
+`build.py` deja la lista en `indexnow.json` y `publicar.yml` la envía tras un despliegue correcto, con `continue-on-error`. La clave es la pública que ya se sirve en la raíz del dominio; no hay secretos nuevos.
+
+- **Modos `diario` y `archivo`:** portada, `/ediciones/`, ediciones regeneradas y fichas de norma con fecha de hoy (hasta 1.000 URLs).
+- **Modo `render`** (push de código a `main` o «Publicar» a mano en modo render), desde la PR B: páginas clave (portada, `/diputados/`, `/elecciones/2026/`, `/investidura/`, `/empleo/`, `/empleo/sueldos-funcionarios.html` y `/normas/`), todas las URLs de `sitemap-prioritario.xml` (las 52 fichas de provincia y las 53 páginas de elecciones) y de `sitemap-empleo.xml`, y las ediciones regeneradas; sin repetidos y hasta 1.000 URLs (`build.lista_indexnow_repintado`). No se comparan huellas con `state/sitemap_lastmod.json`, porque esa huella solo se actualiza cuando el lastmod de entrada es «hoy» y en muchas páginas se queda antigua.
