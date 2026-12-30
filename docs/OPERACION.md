@@ -9,6 +9,15 @@ El repositorio es público. El único correo que debe aparecer en el sitio
 y en estos documentos es contacto@terceracamara.es. Nada de nombres de
 personas, correos personales, cuentas, identificadores de cuenta ni secretos.
 
+## Documentación de cada PR
+
+Cada PR añade o actualiza la entrada del día (fecha de Europe/Madrid) en
+[DIARIO.md](DIARIO.md), con lo más reciente arriba. También actualiza
+[DECISIONES.md](DECISIONES.md) y [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md).
+En cada PR, la CI emite un aviso **que no bloquea** si la PR no toca
+`docs/DIARIO.md`. El punto de entrada para quien llega nuevo es
+[LEEME-PRIMERO.md](LEEME-PRIMERO.md).
+
 ## Horarios de las pasadas
 
 Todos los cron (el Worker de Cloudflare y GitHub Actions) están en **UTC
@@ -44,6 +53,11 @@ Otros cron que no publican la edición:
   (domingos de madrugada).
 
 ### Ventanas en las que no se hace push
+
+Regla vigente: no se empuja, no se fusiona y no se lanzan workflows en hora
+de Madrid entre las **7:10–8:10**, **13:10–14:50**, **16:57–17:57** y
+**20:10–21:10**, ni mientras haya ejecuciones de Actions en `in_progress`,
+`queued`, `waiting`, `pending` o `requested`.
 
 Para no cruzarse con una pasada, no se hace push ni se lanza un workflow si
 `gh run list --status in_progress` o `--status queued` no están vacíos, y no
@@ -85,8 +99,10 @@ Una prueba lanzada desde otra rama escribe en `datos-pruebas` (parte de
 `datos` sin tocarla) y no se despliega.
 
 Antes de fusionar una PR: la integración continua (`ci.yml`) tiene que estar
-en verde. En la práctica del proyecto, además hace falta el OK explícito del
-mantenedor, con sus propias palabras. No se fusiona con el CI en rojo ni
+en verde. Desde el 29-12-2026, por decisión del dueño, basta un APTA del cliente
+misterioso y la autorización de Dirección. Borrar ramas o datos, gastar
+dinero, tocar cuentas o promocionar la web siguen necesitando el sí del dueño.
+La fusión usa además `--match-head-commit <HEAD>`. No se fusiona con el CI en rojo ni
 desactivándolo. La fusión, cuando se autorice, es `gh pr merge N --squash`.
 Después hay que esperar a que el workflow **Publicar** de `main` salga en
 verde y comprobar la web con `curl`.
@@ -466,3 +482,17 @@ python tools/backfill_referencias_boe.py --limit 100
 
 - **Modos `diario` y `archivo`:** portada, `/ediciones/`, ediciones regeneradas y fichas de norma con fecha de hoy (hasta 1.000 URLs).
 - **Modo `render`** (push de código a `main` o «Publicar» a mano en modo render), desde la PR B: páginas clave (portada, `/diputados/`, `/elecciones/2026/`, `/investidura/`, `/empleo/`, `/empleo/sueldos-funcionarios.html` y `/normas/`), todas las URLs de `sitemap-prioritario.xml` (las 52 fichas de provincia y las 53 páginas de elecciones) y de `sitemap-empleo.xml`, y las ediciones regeneradas; sin repetidos y hasta 1.000 URLs (`build.lista_indexnow_repintado`). No se comparan huellas con `state/sitemap_lastmod.json`, porque esa huella solo se actualiza cuando el lastmod de entrada es «hoy» y en muchas páginas se queda antigua.
+
+## Cloudflare: SSL y buscadores
+
+Según el dueño (30-12-2026):
+
+- El SSL de Cloudflare se queda en **Full**.
+- El 30-12-2026, hacia las 16:38–16:40 CET, se probó **Full (strict)**. La web
+  dio el error 526 «Invalid SSL certificate» durante 1–2 minutos y se volvió
+  a **Full**.
+- El motivo es que el origen (GitHub Pages detrás del proxy de Cloudflare) no
+  presenta un certificado que Cloudflare acepte en modo estricto. No hay que
+  reintentarlo salvo que cambie el alojamiento.
+- Ese mismo día se dio de alta el sitio en Bing Webmaster Tools, importado
+  desde Search Console, y lee `sitemap.xml` sin errores.

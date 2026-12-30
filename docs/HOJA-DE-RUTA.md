@@ -5,6 +5,8 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## Hecho
 
+- **#145 «Normas: títulos y descripciones que dicen la materia»**, **#146 «Indexación: provincias, elecciones, investidura y empleo»** y **#147 «Normas: títulos pobres y descripciones únicas»**, fusionadas el 30-12-2026. Antes, el 29-12-2026, se fusionaron **#143 «Normas: historial de cambios y convalidaciones desde el BOE»** y **#144 «UX: contraste en /investidura/ y grupos archivados en /diputados/»**, y se completó el backfill de referencias del BOE (terminado de guardar el 30-12-2026 a las 00:11). El detalle de cada una sigue anotado más abajo.
+
 - Edición diaria del BOE y de la actividad del Congreso, tres pases al
   día, con archivo histórico determinista.
 - Publicación por artefacto de GitHub Pages y rama `datos`; `main` solo
@@ -42,6 +44,15 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 
 ## En curso
+
+- **Prioridad media: pendientes de títulos y encabezados de normas** (revisión del cliente misterioso de #147 «Normas: títulos pobres y descripciones únicas», 30-12-2026; todavía sin abrir):
+  - BOE-A-2026-10042: el title debe decir «tabaco» y el ámbito.
+  - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.
+  - BOE-A-2026-9793: el title debe conservar «transporte».
+  - BOE-A-2026-10117: en el encabezado visible, «900.000 euros» sale sin contexto.
+- **A la espera de fuentes oficiales:** cargar los datos de la proclamación de la JEC y de la investidura. Revisar las frases temporales antes de que caduquen el 31-01-2027 (`legislatura.py`).
+- **Documentación de traspaso (30-12-2026):** `docs/LEEME-PRIMERO.md` y `docs/DIARIO.md`. Cada PR añade o actualiza la entrada del día del diario.
+
 
 - **PR B «Indexación: provincias, elecciones, investidura y empleo»** (rama `seo/indexacion-provincias-elecciones`, pendiente de fusión y de revisión de Cliente misterioso): bloque propio arriba de las 52 fichas de provincia con nombre escrito, escaños de la XV y del 29-N, diputados del archivo y enlaces a su página de elecciones y a `/investidura/`; aviso común breve; enlace descriptivo al hub de elecciones en `/diputados/`; enlace a sueldos en los hubs de grupo de empleo; títulos únicos en las fichas de empleo; IndexNow también en los repintados. Revisión del 30-12-2026: títulos y descripciones de archivo de la XV con los escaños del 29-N, nombres naturales y lista de diputados plegada tras el resumen por partidos. Sale del diagnóstico de visitas en Search Console del 29-12-2026.
 

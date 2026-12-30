@@ -100,6 +100,9 @@ jobs:
                 codigo=1 ;;
             esac
           done <<< "$lista"
+          if [ -n "$lista" ]; then
+            printf '%s\n' "$lista" | python tools/aviso_diario.py
+          fi
           if [ "$codigo" -eq 1 ] && [ "$docs" -eq 0 ]; then
             echo "::warning::Esta PR toca código, tools/ o .github/ y no actualiza docs/. Si cambia el comportamiento, la operación o una decisión, actualiza docs/DECISIONES.md (y docs/OPERACION.md o docs/HOJA-DE-RUTA.md si les afecta). Si no aplica, márcalo en la casilla de la plantilla de PR."
           else
