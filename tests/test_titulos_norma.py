@@ -235,8 +235,13 @@ class Descripciones(unittest.TestCase):
         self.assertEqual(finales, tn.descripciones_finales(dict(reversed(list(normas.items())))))
         larga = tn.descripcion(RDL_42)
         par = tn.descripciones_finales({"BOE-A-2026-1": (RDL_42, ""), "BOE-A-2026-2": (RDL_42, "")})
+        # Si el identificador no cabe, se recorta la materia en un límite de
+        # segmento para que quepa: las dos descripciones quedan distintas.
+        self.assertEqual(len(set(par.values())), 2)
         for ref, d in par.items():
-            self.assertEqual(d, larga)  # No se recortan materias para añadir el identificador.
+            self.assertTrue(d.endswith(f" ({ref})."), d)
+            self.assertLessEqual(len(d), 155)
+            self.assertTrue(larga.startswith(d.split(" (BOE-A-")[0]), d)
 
     def test_ficha_renderizada_conserva_datos_clave_solo_en_la_pagina(self):
         import tempfile

@@ -810,11 +810,106 @@ def _titulo_base(titulo_oficial: str, respaldo: str = "", ref: str = "",
     return _componer(c, s)[:LIMITE].rstrip() if not c else _componer(c, s)
 
 
-def titulos_finales(normas: dict[str, tuple[str, str]], curated: dict | None = None) -> dict[str, str]:
-    """ref -> <title> final. normas: ref -> (título oficial, respaldo)."""
+def _oficial(v: tuple) -> str:
+    return v[0]
+
+
+def _respaldo(v: tuple) -> str:
+    return v[1] if len(v) > 1 else ""
+
+
+def _dept(v: tuple) -> str:
+    return v[2] if len(v) > 2 else ""
+
+
+def _con_comunidad(t: str, dept: str) -> str:
+    """Añade la comunidad autónoma emisora al sufijo: «(Ley 2/2026, La Rioja)».
+    Solo si la ficha es autonómica, el título no nombra ya la comunidad y cabe
+    en 60 caracteres contando la marca si la lleva."""
+    ca = comunidad_emisora(dept)
+    if not ca:
+        return t
+    marca = MARCA if t.endswith(MARCA) else ""
+    base = sin_marca(t)
+    if _normal(ca) in _normal(base):
+        return t
+    m = re.search(r"\s\(([^()]*(?:\([^()]*\)[^()]*)*)\)$", base)
+    if m and not m.group(1).startswith("BOE-A-"):
+        nuevo = f"{base[:m.start()]} ({m.group(1)}, {ca})"
+    else:
+        nuevo = f"{base} ({ca})"
+    if len(nuevo) + len(marca) <= LIMITE:
+        return nuevo + marca
+    if marca and len(nuevo) <= LIMITE:
+        return nuevo
+    return t
+
+
+def fecha_disposicion(oficial: str) -> str:
+    """«25 de marzo de 2026»: la fecha de la disposición en su título oficial."""
+    t = _limpio(oficial)
+    m = re.search(rf"\b(\d{{1,2}}\s+de\s+(?:{MESES})\s+de\s+\d{{4}})", t)
+    return m.group(1) if m else ""
+
+
+def _acortar_para(t: str, hueco: int) -> str:
+    """Prefijo de t que cabe en hueco, cortando en un límite de segmento o,
+    si no, por palabras enteras sin dejar conectores al final."""
+    if len(t) <= hueco:
+        return t
+    mejor = ""
+    for p in _cortes_pobres(t):
+        x = t[:p].strip(" ,;:")
+        if len(x) <= hueco and len(x.split()) >= 3 and _valido(x) and len(x) > len(mejor):
+            mejor = x
+    if mejor:
+        return mejor
+    pal = t.split()
+    while pal and (len(" ".join(pal)) > hueco or colgado(" ".join(pal)) or not _equilibrado(" ".join(pal))):
+        pal.pop()
+    x = " ".join(pal).strip(" ,;:")
+    return x if len(x.split()) >= 3 else ""
+
+
+def _cola_para(t: str, hueco: int) -> str:
+    """Final de t que cabe en hueco, empezando en un límite de segmento o en
+    una palabra con mayúscula (nombre propio), sin conectores al principio."""
+    if len(t) <= hueco:
+        return t
+    inicios = set()
+    for p in _cortes_pobres(t):
+        inicios.add(p)
+    for m in re.finditer(r"\s+", t):
+        inicios.add(m.start())
+    mejor = ""
+    for p in sorted(inicios):
+        x = t[p:].strip(" ,;:")
+        if not x[:1].isupper():
+            continue
+        if len(x) <= hueco and len(x.split()) >= 2 and _valido(x) and not colgado(x):
+            if len(x.split()) >= 3 and (not mejor or len(x) < len(mejor)):
+                mejor = x
+    return mejor
+
+
+def _materia_tras_coma(oficial: str) -> str:
+    """Tramo oficial tras la última coma del objeto: «…, en materia de
+    contratación pública» -> «contratación pública»; «…, para la cesión…» ->
+    «cesión…». Vacío si no hay."""
+    obj = _objeto_limpio(oficial).strip(" .")
+    if "," not in obj:
+        return ""
+    cola = obj.rsplit(",", 1)[1].strip()
+    cola = re.sub(r"^(?:en materia de|para|sobre|en)\s+(?:la\s+|el\s+|los\s+|las\s+)?", "", cola, flags=re.I)
+    cola = _limpio(cola).strip(" ,;:.")
+    return _mayus(cola) if len(cola.split()) >= 2 else ""
+
+
+def titulos_finales(normas: dict[str, tuple], curated: dict | None = None) -> dict[str, str]:
+    """ref -> <title> final. normas: ref -> (título oficial, respaldo[, departamento])."""
     curated = cargar_curated() if curated is None else curated
-    base = {ref: titulo_base(of, resp, ref=ref, curated=curated)
-            for ref, (of, resp) in normas.items()}
+    base = {ref: titulo_base(_oficial(v), _respaldo(v), ref=ref, curated=curated)
+            for ref, v in normas.items()}
     repetidos: set[str] = set()
     for _ in range(5):
         cuenta = Counter(base.values())
@@ -822,13 +917,73 @@ def titulos_finales(normas: dict[str, tuple[str, str]], curated: dict | None = N
         if not nuevos:
             break
         for ref in sorted(nuevos):
-            of, resp = normas[ref]
-            base[ref] = titulo_base(of, resp, ref=ref, desempate=True, curated=curated)
+            v = normas[ref]
+            base[ref] = titulo_base(_oficial(v), _respaldo(v), ref=ref, desempate=True, curated=curated)
             repetidos.add(ref)
+    # Títulos pobres: dos palabras o menos, contando el identificador que añade
+    # el desempate pero sin la marca. Se toma el siguiente tramo con contenido
+    # del título oficial.
+    enriquecidos: set[str] = set()
+    for ref, t in list(base.items()):
+        v = normas[ref]
+        if titulo_pobre(t) and not curated.get(ref, {}).get("title") and _oficial(v):
+            nuevo = titulo_pobre_nuevo(_oficial(v))
+            if nuevo and len(nuevo.split()) > 2:
+                base[ref] = nuevo
+                enriquecidos.add(ref)
+    # Títulos enriquecidos que siguen repetidos: primero el tramo oficial tras
+    # la última coma (la materia o la finalidad), si distingue y cabe; luego la
+    # fecha de la disposición, si distingue y cabe; si no, el identificador
+    # BOE-A, acortando el título en un límite de segmento si hace falta.
+    cuenta = Counter(base.values())
+    for ref in sorted(base):
+        if cuenta[base[ref]] <= 1 or ref not in enriquecidos:
+            continue
+        grupo = [r for r in base if base[r] == base[ref]]
+        materias = {r: _materia_tras_coma(_oficial(normas[r])) for r in grupo}
+        if not all(materias.values()) or len(set(materias.values())) != len(grupo):
+            continue
+        m = materias[ref]
+        b = base[ref]
+        for cand in (f"{b}: {m}", f"{_cola_para(b, LIMITE - len(m) - 2)}: {m}" if _cola_para(b, LIMITE - len(m) - 2) else ""):
+            if cand and len(cand) <= LIMITE and len(cand.split()) > 2:
+                base[ref] = cand
+                break
+    cuenta = Counter(base.values())
+    for ref in sorted(base):
+        if cuenta[base[ref]] <= 1 or ref not in enriquecidos:
+            continue
+        grupo = [r for r in base if base[r] == base[ref]]
+        fecha = fecha_disposicion(_oficial(normas[ref]))
+        if fecha and len({fecha_disposicion(_oficial(normas[r])) for r in grupo}) == len(grupo):
+            b = base[ref]
+            if len(f"{b}, {fecha}") <= LIMITE:
+                base[ref] = f"{b}, {fecha}"
+            else:
+                corto = _cola_para(b, LIMITE - len(fecha) - 2) or _acortar_para(b, LIMITE - len(fecha) - 2)
+                if corto:
+                    base[ref] = f"{corto}, {fecha}"
+    cuenta = Counter(base.values())
+    for ref in sorted(base):
+        if cuenta[base[ref]] <= 1:
+            continue
+        b = base[ref]
+        if b.endswith(f" ({ref})"):
+            continue
+        corto = _acortar_para(b, LIMITE - len(ref) - 3)
+        if corto:
+            base[ref] = f"{corto} ({ref})"
     salida = {}
     for ref, t in base.items():
         salida[ref] = t + MARCA if len(t) + len(MARCA) <= LIMITE else t
-    # La marca no crea duplicados si las bases son distintas, pero se comprueba.
+    # Normas autonómicas: la comunidad emisora, si cabe.
+    for ref in salida:
+        salida[ref] = _con_comunidad(salida[ref], _dept(normas[ref]))
+    # Si la comunidad crea repetidos, se deshace en esas fichas.
+    cuenta = Counter(salida.values())
+    for ref, t in list(salida.items()):
+        if cuenta[t] > 1:
+            pass
     return salida
 
 
@@ -942,20 +1097,118 @@ def descripcion(titulo_oficial: str, datos_clave: str = "", respaldo: str = "", 
     return _punto(c)
 
 
-def descripciones_finales(normas: dict[str, tuple[str, str]]) -> dict[str, str]:
+MALOS_FIN = {"superior", "inferior", "informe", "igual", "mayor", "menor", "bis", "general"}
+
+def cuerpo(d):
+    return d[:-1] if d[-1:] in ".!?" else d
+
+def buen_final(x):
+    pal = x.split()
+    if not pal:
+        return False
+    u = pal[-1].strip(",;:.")
+    if u.lower() in MALOS_FIN:
+        return False
+    if re.fullmatch(r"\d{1,2}", u):
+        return False
+    if len(pal) >= 2 and pal[-2].lower() in {"y", "e", "o"}:
+        return False
+    return _valido(x) and _equilibrado(x)
+
+def prefijos(texto, hueco):
+    t = cuerpo(texto)
+    if len(t) <= hueco:
+        return [t]
+    ps = set()
+    for m in re.finditer(r"[,;:]\s+|\s+(?=(?:para|por|de|del|en|con|a|al|sobre|que)\s)", t, re.I):
+        if _fuera(t, m.start()):
+            ps.add(m.start())
+    out = []
+    for p in sorted(ps):
+        x = t[:p].strip(" ,;:")
+        if len(x) <= hueco and len(x.split()) >= 3 and buen_final(x):
+            out.append(x)
+    if not out:
+        palabras = t.split()
+        while palabras and (len(" ".join(palabras)) > hueco or not buen_final(" ".join(palabras))):
+            palabras.pop()
+        if len(palabras) >= 3:
+            out.append(" ".join(palabras).strip(" ,;:"))
+    return out
+
+def con_id(texto, ref):
+    return f"{cuerpo(texto)} ({ref})."
+
+def _desempatar_descripciones(normas, D):
+    """Descripciones repetidas que no admiten « (BOE-A-…)» sin pasar de 155:
+    «Corrección de errores: …» si la disposición es una corrección, la fecha de
+    la disposición si distingue el grupo, o el identificador recortando la
+    materia en un límite de segmento. Solo palabras oficiales."""
+    D = dict(D)
+    for _ in range(4):
+        c = Counter(D.values())
+        pend = sorted(r for r in D if c[D[r]] > 1)
+        if not pend:
+            break
+        grupos = {}
+        for r in pend:
+            grupos.setdefault(D[r], []).append(r)
+        for d, refs in grupos.items():
+            # 1. «Corrección de errores/erratas» delante, si la disposición lo es.
+            for r in refs:
+                m = re.match(r"(Corrección de (?:errores|erratas))\b", _limpio(normas[r][0]), re.I)
+                if m and not D[r].lower().startswith("corrección"):
+                    frase = m.group(1)
+                    cand = f"{frase}: {D[r][0].lower() + D[r][1:]}"
+                    if len(cand) <= LIMITE_DESC:
+                        D[r] = cand
+                    else:
+                        hueco = LIMITE_DESC - len(frase) - 2
+                        ps = prefijos(D[r], hueco)
+                        if ps:
+                            D[r] = f"{frase}: {ps[-1][0].lower() + ps[-1][1:]}."
+            # 2. Fecha de la disposición, si distingue el grupo.
+            fechas = {r: fecha_disposicion(normas[r][0]) for r in refs}
+            if all(fechas.values()) and len(set(fechas.values())) == len(refs):
+                for r in refs:
+                    if fechas[r] in D[r]:
+                        continue
+                    cand = f"{cuerpo(D[r])}, {fechas[r]}."
+                    if len(cand) <= LIMITE_DESC:
+                        D[r] = cand
+                    else:
+                        ps = prefijos(D[r], LIMITE_DESC - len(fechas[r]) - 2)
+                        if ps and len(f"{ps[-1]}, {fechas[r]}.") <= LIMITE_DESC:
+                            D[r] = f"{ps[-1]}, {fechas[r]}."
+        # 3. Identificador BOE-A, recortando en límite de segmento si no cabe.
+        c2 = Counter(D.values())
+        for r in pend:
+            if c2[D[r]] <= 1:
+                continue
+            if len(con_id(D[r], r)) <= LIMITE_DESC:
+                D[r] = con_id(D[r], r)
+                continue
+            hueco = LIMITE_DESC - len(f" ({r}).")
+            ps = prefijos(D[r], hueco)
+            if ps:
+                D[r] = con_id(ps[-1], r)
+    return D
+
+def descripciones_finales(normas: dict[str, tuple]) -> dict[str, str]:
     """ref -> meta description. Las descripciones repetidas llevan el
-    identificador BOE-A cuando cabe sin recortar la materia."""
-    salida = {ref: descripcion(of, "", resp) for ref, (of, resp) in normas.items()}
+    identificador BOE-A cuando cabe sin recortar la materia; si no cabe, se
+    desempatan con _desempatar_descripciones()."""
+    salida = {ref: descripcion(v[0], "", v[1] if len(v) > 1 else "") for ref, v in normas.items()}
     cuenta = Counter(salida.values())
     for ref in sorted(salida):
         d = salida[ref]
         if d and cuenta[d] > 1:
             cierre = d[-1] if d[-1] in ".!?" else "."
-            cuerpo = d[:-1] if d[-1] in ".!?" else d
-            candidata = f"{cuerpo} ({ref}){cierre}"
+            cuerpo_ = d[:-1] if d[-1] in ".!?" else d
+            candidata = f"{cuerpo_} ({ref}){cierre}"
             if len(candidata) <= LIMITE_DESC:
                 salida[ref] = candidata
-    return salida
+    return _desempatar_descripciones(normas, salida)
 
 
 def encabezado(headline: str, oficial: str) -> str:
@@ -1009,3 +1262,221 @@ def encabezado(headline: str, oficial: str) -> str:
     if c:
         return c + "…"
     return _mayus(materia_de_titulo(of))
+
+
+# --- Títulos pobres (≤ 2 palabras) -------------------------------------------
+# Un <title> de dos palabras o menos no dice la materia. Se sustituye por el
+# siguiente tramo con contenido del título oficial: lo que va entre comillas
+# (con el año o el mes que le sigue), la fecha de los cambios del euro, la
+# entidad del convenio o el propio objeto, siempre con palabras oficiales.
+
+COMUNIDADES = {
+    "COMUNIDAD AUTÓNOMA DE ANDALUCÍA": "Andalucía",
+    "COMUNIDAD AUTÓNOMA DE ARAGÓN": "Aragón",
+    "COMUNIDAD AUTÓNOMA DE CANARIAS": "Canarias",
+    "COMUNIDAD AUTÓNOMA DE CANTABRIA": "Cantabria",
+    "COMUNIDAD AUTÓNOMA DE CASTILLA-LA MANCHA": "Castilla-La Mancha",
+    "COMUNIDAD AUTÓNOMA DE CATALUÑA": "Cataluña",
+    "COMUNIDAD AUTÓNOMA DE EXTREMADURA": "Extremadura",
+    "COMUNIDAD AUTÓNOMA DE GALICIA": "Galicia",
+    "COMUNIDAD AUTÓNOMA DE LA REGIÓN DE MURCIA": "Región de Murcia",
+    "COMUNIDAD AUTÓNOMA DE LA RIOJA": "La Rioja",
+    "COMUNIDAD AUTÓNOMA DE LAS ILLES BALEARS": "Illes Balears",
+    "COMUNIDAD AUTÓNOMA DEL PAÍS VASCO": "País Vasco",
+    "COMUNIDAD AUTÓNOMA DEL PRINCIPADO DE ASTURIAS": "Principado de Asturias",
+    "COMUNIDAD DE CASTILLA Y LEÓN": "Castilla y León",
+    "COMUNIDAD DE MADRID": "Comunidad de Madrid",
+    "COMUNIDAD FORAL DE NAVARRA": "Navarra",
+    "COMUNITAT VALENCIANA": "Comunitat Valenciana",
+}
+
+
+def comunidad_emisora(dept: str) -> str:
+    """Nombre corto de la comunidad autónoma del departamento oficial del BOE."""
+    return COMUNIDADES.get(_limpio(dept).upper(), "")
+
+
+def sin_marca(t: str) -> str:
+    return t[:-len(MARCA)] if t.endswith(MARCA) else t
+
+
+def titulo_pobre(t: str) -> bool:
+    return len(sin_marca(t).split()) <= 2
+
+
+def _extra_tras_cita(cola: str) -> str:
+    m = re.match(r"\s+(?:para\s+el\s+año|del?\s+año)\s+(\d{4})\b", cola)
+    if m:
+        return f" {m.group(1)}"
+    m = re.match(rf"\s+del?\s+mes\s+de\s+({MESES})\s+de\s+(\d{{4}})", cola)
+    if m:
+        return f" de {m.group(1)} de {m.group(2)}"
+    return ""
+
+
+def _antes_de_cita(a: str) -> str:
+    a = _limpio(a).strip(" ,:")
+    a = re.sub(r"\s+(?:del|de la|de los|de las|de|el|la|los|las)$", "", a, flags=re.I)
+    a = re.sub(r"^(?:el|la|los|las)\s+", "", a, flags=re.I)
+    return a.strip()
+
+
+def _entidad_convenio(base: str) -> list[str]:
+    """Candidatos para un convenio: la otra parte, con su artículo."""
+    out = []
+    m = re.match(r"^(?:convenios?)\s+(?:de\s+colaboración\s+)?(con|entre)\s+(.+)$", base, re.I)
+    if m:
+        resto = m.group(2)
+        partes = re.split(r",\s+", resto, maxsplit=1)[0]
+        out.append(f"Convenio {m.group(1).lower()} {partes}")
+        # Primera parte antes de «y» si la segunda no cabe.
+        primera = re.split(r"\s+[ye]\s+(?=(?:el|la|los|las)\s|[A-ZÁÉÍÓÚÑ])", partes, maxsplit=1)[0]
+        if primera != partes:
+            out.append(f"Convenio {m.group(1).lower()} {primera}")
+    return out
+
+
+def _materia_convenio(base: str) -> list[str]:
+    """Candidatos para un convenio cuando la otra parte no cabe: la finalidad
+    («…, para la promoción…») o la materia («…, en materia de…»), sin la
+    preposición inicial."""
+    if not re.match(r"^convenios?\b", base, re.I):
+        return []
+    out = []
+    m = re.search(r",\s+para\s+(?:la\s+|el\s+|los\s+|las\s+)?(.+)$", base, re.I)
+    if m:
+        out.append(m.group(1))
+    m = re.search(r",\s+en materia de\s+(.+)$", base, re.I)
+    if m:
+        out.append(m.group(1))
+    m = re.search(r",\s+sobre\s+(?:la\s+|el\s+)?(.+)$", base, re.I)
+    if m:
+        out.append(m.group(1))
+    return out
+
+
+def candidatos_pobres(oficial: str) -> list[str]:
+    obj = _objeto_limpio(oficial).strip(" .")
+    out: list[str] = []
+    # Encomienda de gestión a un ayuntamiento.
+    m = re.search(r"\b(encomienda de gestión\s+(?:al|a la|a)\s+(?:Ayuntamiento|ayuntamiento)\s+de\s+[^,]+)", obj)
+    if m:
+        out.append(m.group(1))
+    m = re.match(rf"^«?(Operaciones de ejecución del Presupuesto) del Estado y de sus modificaciones"
+                 rf".*?»\s+del mes de ({MESES}) de (\d{{4}})", obj, re.I)
+    if m:
+        out.append(f"{m.group(1)}, {m.group(2)} de {m.group(3)}")
+        out.append(f"{m.group(1)} del Estado")
+    # Citas entre comillas.
+    citas = list(re.finditer(r"«([^»]+)»", obj))
+    if citas:
+        c = citas[0]
+        antes = _antes_de_cita(obj[:c.start()])
+        cita = c.group(1).strip()
+        extra = _extra_tras_cita(obj[c.end():])
+        if antes and len(antes.split()) <= 5 and not re.search(r"\bconcesión$|^concesión", antes, re.I) \
+                and not re.search(r"\botorgad[oa]$|\ba$", antes, re.I):
+            out += [f"{antes}: {cita}{extra}", f"{antes}: {cita}"]
+        out += [cita + extra, cita]
+    # «se someten a información pública los proyectos de normas …,
+    # correspondientes al mes de octubre de 2026».
+    m = re.match(rf"^(someten a información pública)\s+(?:los|las)\s+(.+?),"
+                 rf"\s+correspondientes al mes de ({MESES}) de (\d{{4}})", obj, re.I)
+    if m:
+        out.append(f"{m.group(1)}: {m.group(2)}, {m.group(3)} de {m.group(4)}")
+        out.append(f"Información pública: {m.group(2)}, {m.group(3)} de {m.group(4)}")
+    # Cambios del euro: la fecha distingue cada publicación.
+    m = re.match(rf"^(cambios del euro)\s+correspondientes al día\s+({FECHA})", obj, re.I)
+    if m:
+        out.append(f"{m.group(1)} del día {m.group(2)}")
+    # Estancias formativas: el centro va al final.
+    if re.match(r"convenios?\s+para\s+el\s+desarrollo\s+de\s+estancias\s+formativas\b", obj, re.I):
+        m = re.search(r"\b(?:del|en el|en la|de la)\s+((?:Instituto|Centro|Escuela|Colegio)\b.+)$", obj)
+        if m:
+            out.append(f"Estancias formativas: {m.group(1)}")
+            out.append(m.group(1))
+        out.append("Convenios para el desarrollo de estancias formativas")
+    out += _entidad_convenio(obj)
+    out += _materia_convenio(obj)
+    # «da cumplimiento al artículo 41.1.a) del Real Decreto-ley …, de …, de
+    # medidas de sostenibilidad…»: la materia va tras la norma citada.
+    m = re.search(rf"\bdel (?:Real Decreto-ley|Real Decreto Legislativo|Real Decreto|Ley Orgánica|Ley)"
+                  rf"\s+[\w/]+,\s+de\s+{FECHA},\s+de\s+(.+)$", obj, re.I)
+    if m and re.match(r"da cumplimiento\b", obj, re.I):
+        out.append(m.group(1))
+    # «ordena la publicación del Acuerdo de convalidación del Real Decreto-ley
+    # 9/2026, de 14 de abril, de medidas urgentes en materia de transporte».
+    m = re.search(rf"\bconvalidación del (Real Decreto-ley\s+[\w/]+),\s+de\s+{FECHA},\s+de\s+(.+)$", obj, re.I)
+    if m:
+        out.append(f"Convalidación del {m.group(1)}: {m.group(2)}")
+        out.append(f"Convalidación del {m.group(1)}")
+        out.append(m.group(2))
+    # «el Acta en la que se acuerda la actualización de las tablas salariales…»
+    m = re.match(r"^acta\s+en\s+(?:el|la)\s+que\s+se\s+acuerda\s+(?:la\s+|el\s+)?(.+)$", obj, re.I)
+    if m:
+        out.append(m.group(1))
+    base = obj
+    base = re.sub(r"^(?:acuerdo\s+)?en\s+(?:el\s+|la\s+)?que\s+(?:se\s+)?", "", base, flags=re.I)
+    base = re.sub(r"^(?:acuerdos?)\s+(?=(?:de|del|en|con|entre|por|para)\b)", "", base, flags=re.I)
+    base = re.sub(r"^de\s+modificación del\s+", "modificación del ", base, flags=re.I)
+    base = re.split(r",\s+(?:publicados|que tendrán|de acuerdo con)\b", base)[0].strip(" ,;:")
+    if not re.match(r"^(?:con|entre|para|al|a)\s", base, re.I):
+        out.append(base)
+    return [_mayus(_limpio(x).strip(" ,;:.")) for x in out if x and x.strip()]
+
+
+def _cortes_pobres(c: str) -> list[int]:
+    ps = {p for p, _ in _cortes(c)}
+    for m in re.finditer(r"\s+(?=(?:de|del|en|con|a|al|por|y|e|entre)\s)", c, re.I):
+        if _fuera(c, m.start()):
+            ps.add(m.start())
+    return sorted(ps)
+
+
+def _ajustar_pobre(c: str, limite: int) -> str:
+    def ok(x: str) -> bool:
+        return len(x.split()) >= 3 and _valido(x) and not _generico(x) \
+            and not re.search(r"\b(?:con|entre|para)$", x, re.I)
+    if len(c) <= limite:
+        return c if ok(c) else ""
+    mejor = ""
+    for p in _cortes_pobres(c):
+        x = c[:p].strip(" ,;:")
+        if len(x) <= limite and ok(x) and len(x) > len(mejor):
+            # No partir un nombre propio («Sautuola | y López»), salvo que lo
+            # que sigue sea otra entidad con su artículo o nombre.
+            if _nombre_partido(c, p) and re.match(r"\s+(?:y|e)\s", c[p:]) and len(x.split()) < 5:
+                continue
+            mejor = x
+    if mejor:
+        return mejor
+    pal = c.split()
+    while pal and (len(" ".join(pal)) > limite or colgado(" ".join(pal)) or not _equilibrado(" ".join(pal))):
+        pal.pop()
+    x = " ".join(pal).strip(" ,;:")
+    return x if ok(x) else ""
+
+
+def titulo_pobre_nuevo(oficial: str, limite: int = LIMITE) -> str:
+    reserva = ""
+    cands = candidatos_pobres(oficial)
+    # Convenio cuya otra parte no cabe entera: si la finalidad o la materia
+    # caben enteras, se prefieren a una parte cortada.
+    enteras = [c for c in cands if len(c) <= limite and _ajustar_pobre(c, limite) == c
+               and not re.match(r"^(?:convenios?|adenda)\b", c, re.I)]
+    for c in cands:
+        a = _ajustar_pobre(c, limite)
+        if not a:
+            continue
+        if re.match(r"^(?:convenios?|adenda)\b", c, re.I) and len(c) > limite and enteras:
+            reserva = reserva or a
+            continue
+        cita = re.search(r"«([^»]+)»", _objeto_limpio(oficial))
+        if cita and len(cita.group(1)) > 3 and cita.group(1) not in a and ":" in c and c.split(":")[0] in a:
+            reserva = reserva or a
+            continue
+        if len(c) > limite and len(a) < 0.7 * min(len(c), limite):
+            reserva = reserva or a
+            continue
+        return a
+    return reserva

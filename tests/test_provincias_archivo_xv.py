@@ -122,7 +122,10 @@ class NombresYPlegado(unittest.TestCase):
         self.assertTrue(m.group(1).startswith("<summary>Ver los 37 diputados</summary>"))
         self.assertLess(bloque.index("por partido:"), bloque.index("<details"))
         esperado = el.reparto_xv(g, build.nombre_grupo)
-        self.assertIn(" · ".join(f"{p} {n}" for p, n, _ in esperado), bloque[:m.start()])
+        # Partido y cifra en un mismo <span> sin saltos, con espacio duro.
+        self.assertIn(" · ".join(
+            f'<span class="partido-cifra">{p.replace("-", "&#8209;")}&nbsp;{n}</span>'
+            for p, n, _ in esperado), bloque[:m.start()])
         self.assertEqual(sum(n for _p, n, _ in esperado), 37)
         self.assertEqual(sorted(re.findall(r'href="(persona-\d+\.html)"', m.group(1))),
                          sorted(f'persona-{i}.html' for i in range(37)))

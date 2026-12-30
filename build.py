@@ -4846,7 +4846,7 @@ def titulos_seo_normas(dias: list[dict], todos: list[dict] | None = None) -> dic
         for s in (d.get("boe", {}) or {}).get("stories") or []:
             ref = ref_norma(s)
             if ref and ref not in normas:
-                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""))
+                normas[ref] = (titulo_oficial_de(s), s.get("headline", ""), s.get("dept", ""))
     return titulos_norma.titulos_finales(normas)
 
 
@@ -6851,7 +6851,11 @@ def _bloque_propio_provincia(prov: str, ps: str, gente: list, escanos: dict) -> 
                       for f in orden)
     import elecciones as el
     partidos = el.reparto_xv(gente, nombre_grupo)
-    reparto = " · ".join(f"{esc_html(partido)} {n}" for partido, n, _gs in partidos)
+    # Cada partido y su cifra, juntos en la misma línea: el espacio es duro y
+    # el guion del nombre no se parte («PsdeG-PSOE 2»).
+    reparto = " · ".join(
+        f'<span class="partido-cifra">{esc_html(partido).replace("-", "&#8209;")}&nbsp;{n}</span>'
+        for partido, n, _gs in partidos)
     rotulo = "Diputado" if n_xv == 1 else "Diputados"
     ver = (f"Ver el {rotulo.lower()}" if n_xv == 1 else f"Ver los {n_xv} diputados")
     filas.append(f'<li><b>{rotulo} por {esc_html(nombre)} en el archivo de la '

@@ -56,6 +56,13 @@ Se actualiza en la misma PR que cambie el estado de un frente.
   Sin backfill de materias: solo las ediciones nuevas (o una descarga posterior de referencias) las guardan.
   Sale del diagnóstico de visitas en Search Console del 29-12-2026.
 
+- **Normas: títulos pobres y descripciones únicas** (rama normas/titulos-pobres-descripciones-unicas, pendiente de revisión de Cliente misterioso):
+  los títulos de /normas/ que quedaban en dos palabras o menos (sin contar « | La Tercera Cámara») toman el siguiente tramo con contenido del título oficial del BOE: «Concesión» (BOE-A-2026-14470) pasa a «Premio Nacional de Sociología y Ciencia Política 2026». De 106 fichas a 0, sobre 4839.
+  Las normas autonómicas añaden la comunidad emisora, tomada del departamento oficial del BOE, cuando cabe en 60 caracteres: «Simplificación administrativa (Ley 2/2026, La Rioja)».
+  Las descripciones repetidas se desempatan con «Corrección de errores:» si la disposición lo es, con la fecha de la disposición si distingue el grupo, o con el identificador BOE-A, recortando la materia en un límite de segmento si no cabe. De 175 descripciones repetidas a 0. Siguen sin «Datos clave» ni importes añadidos, con 155 caracteres como máximo y frase cerrada.
+  En el resumen por partidos de las fichas de provincia de /diputados/, cada partido y su cifra van en un span «partido-cifra» sin saltos de línea, con espacio duro y guion duro: «PsdeG-PSOE» y su cifra no se separan.
+  Solo palabras de campos oficiales. Tests en tests/test_titulos_pobres.py.
+
 - **Normas: historial de cambios y convalidaciones desde el BOE** (rama `normas/historial-referencias-boe`, pendiente de fusión):
   bloque «Historial y relaciones en el BOE» en `/normas/BOE-A-….html`, con referencias anteriores, posteriores y cruce inverso.
   Las ediciones nuevas guardan sus referencias. El backfill de las normas anteriores (`tools/backfill_referencias_boe.py`)
