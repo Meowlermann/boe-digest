@@ -6,7 +6,7 @@
   "title": "Subida de las pensiones en 2027: cuánto y desde cuándo (BOE)",
   "description": "Subida de pensiones en 2027 según el BOE (RDL 46/2026): 3,5 % general, máxima de 3.481,00 €/mes, mínimas, no contributivas y SOVI desde el 1 de enero.",
   "headline": "Pensiones 2027: cuánto suben, según el BOE",
-  "standfirst": "El Real Decreto-ley 46/2026 fija una revalorización general del 3,5 por ciento para 2027, un límite máximo inicial de 3.481,00 euros mensuales (48.734,00 euros anuales) y las nuevas cuantías mínimas, no contributivas y del SOVI, con efectos desde el 1 de enero de 2027.",
+  "standfirst": "",
   "enlace_portada": {
     "texto": "Pensiones 2027: subida general del 3,5 %, pensión máxima, mínimas, no contributivas y SOVI según el BOE",
     "activo": true
@@ -23,7 +23,8 @@
     "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
     "url_pdf": "https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf",
     "texto_oficial": "curated/temas/fuentes/BOE-A-2026-26373.txt",
-    "es_rdl": true
+    "es_rdl": true,
+    "abreviatura": "RDL 46/2026"
   },
   "fuentes_adicionales": [
     {
@@ -62,10 +63,14 @@
       "fondos?\\s+de\\s+pensiones",
       "seguridad\\s+jur[ií]dica\\s+y\\s+fe\\s+p[uú]blica",
       "\\bconvenio\\b|\\badenda\\b"
-    ]
+    ],
+    "orden_prioritario": [
+      "\\brevalorizaci[oó]n\\b",
+      "\\bpensiones\\s+p[uú]blicas\\b"
+    ],
+    "orden_descripcion": "Primero la fuente principal; después, las normas cuyo título oficial contiene «revalorización» o «pensiones públicas»; al final, el resto. Dentro de cada grupo, de la fecha más reciente a la más antigua y, si coincide, por identificador descendente. Se muestran las cinco primeras; las demás quedan plegadas."
   },
   "respuesta_directa": {
-    "resumen": "Las pensiones contributivas de la Seguridad Social y las de Clases Pasivas del Estado suben un 3,5 por ciento en 2027 respecto del importe que tuvieran a 31 de diciembre de 2026, con efectos desde el 1 de enero de 2027.",
     "tabla": {
       "caption": "Resumen de cuantías y porcentajes para 2027 (RDL 46/2026)",
       "columnas": [
@@ -544,7 +549,21 @@
                 "14.266,00",
                 "13.542,20"
               ]
-            },
+            }
+          ]
+        },
+        {
+          "articulo": "Artículo 2.3 y Anexo II",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373",
+          "id": "clases-pasivas-importe-unico",
+          "nota_antes": "Importe único, el mismo en cualquier situación familiar (Anexo II)",
+          "aria_label": "Clases Pasivas del Estado: importe anual único",
+          "columnas": [
+            "Clase de pensión",
+            "Importe anual"
+          ],
+          "filas": [
             {
               "celdas": [
                 "Viudedad",
@@ -553,7 +572,6 @@
               "valores_literales": [
                 "14.266,00"
               ],
-              "colspan": 3,
               "nowrap": true
             },
             {
@@ -564,7 +582,6 @@
               "valores_literales": [
                 "13.906,20/N"
               ],
-              "colspan": 3,
               "nowrap": true
             },
             {
@@ -575,7 +592,6 @@
               "valores_literales": [
                 "36.008,00"
               ],
-              "colspan": 3,
               "nowrap": true
             }
           ]
@@ -724,25 +740,25 @@
     {
       "valor": "3,5 %",
       "valor_fuente": "3,5 por ciento",
-      "etiqueta": "Subida general",
+      "etiqueta": "subida general",
       "nota": "art. 2.1",
       "articulo": "Artículo 2.1",
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
       "fuente_ref": "BOE-A-2026-26373"
     },
     {
-      "valor": "Máxima: 3.481 €/mes",
+      "valor": "3.481 €",
       "valor_fuente": "3.481,00 euros mensuales",
-      "etiqueta": "Pensión máxima inicial",
+      "etiqueta": "pensión máxima al mes",
       "nota": "art. 1",
       "articulo": "Artículo 1",
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
       "fuente_ref": "BOE-A-2026-26373"
     },
     {
-      "valor": "Desde el 1 de enero de 2027",
+      "valor": "1 ene. 2027",
       "valor_fuente": "1 de enero de 2027",
-      "etiqueta": "Fecha de efectos",
+      "etiqueta": "desde",
       "nota": "disposición final tercera",
       "articulo": "Disposición final tercera",
       "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",

@@ -52,7 +52,7 @@ class TestCifrasClave(unittest.TestCase):
             {"valor": "<b>", "nota": "nota"},
         ])
         self.assertIn('class="cifras-clave" data-n="2"', h)
-        self.assertIn('<b class="cifra-valor">3,5 %</b>', h)
+        self.assertIn('<b class="cifra-valor">3,5&nbsp;%</b>', h)
         self.assertIn('<a href="https://www.boe.es/x"', h)
         self.assertIn("&lt;b&gt;", h)
         self.assertNotIn("<b><b>", h)
@@ -73,29 +73,74 @@ class TestRevisionPensiones(unittest.TestCase):
         cifras = self.tema["cifras_clave"]
         self.assertEqual(len(cifras), 3)
         self.assertEqual([c["valor"] for c in cifras],
-                         ["3,5 %", "Máxima: 3.481 €/mes", "Desde el 1 de enero de 2027"])
+                         ["3,5 %", "3.481 €", "1 ene. 2027"])
         for c in cifras:
             self.assertIn(c["valor_fuente"], self.fuente)
             # Cada número mostrado es el literal de la fuente o su literal sin los decimales «,00».
             for num in re.findall(r"\d[\d.,]*", c["valor"]):
                 self.assertTrue(num in c["valor_fuente"] or num + ",00" in c["valor_fuente"],
                                 f"{num} no sale de {c['valor_fuente']!r}")
+        self.assertEqual([c["etiqueta"] for c in cifras], ["subida general", "pensión máxima al mes", "desde"])
         self.assertEqual(cifras[1]["valor_fuente"], "3.481,00 euros mensuales")
+        self.assertEqual(cifras[2]["valor_fuente"], "1 de enero de 2027")
+        self.assertIn("1 de enero de 2027", self.fuente)
 
-    def test_colspan_clases_pasivas(self):
+    def test_minitabla_clases_pasivas(self):
         tmp, h = _render([{"id": "2026-12-16", "boe": {"stories": [_story()]}}])
         self.addCleanup(tmp.cleanup)
         sec = h[h.index('id="clases-pasivas"'):h.index('id="no-contributivas-sovi"')]
-        for etiqueta, valor in (("Viudedad", "14.266,00"),
-                                ("Pensión familiar distinta de viudedad (N beneficiarios)", "13.906,20"),
-                                ("Orfandad por violencia contra la mujer (1 o varios a repartir)", "36.008,00")):
-            m = re.search(r'<th scope="row">' + re.escape(etiqueta) + r'</th><td class="num tema-colspan" colspan="3">([^<]*)</td>', sec)
-            self.assertIsNotNone(m, etiqueta)
-            self.assertIn(valor, m.group(1))
+        tablas = re.findall(r"<table[^>]*>(.*?)</table>", sec, re.S)
+        self.assertEqual(len(tablas), 2)
+        primera, mini = tablas
+        self.assertEqual(re.findall(r'<th scope="row">(.*?)</th>', primera), ["Jubilación o retiro"])
+        self.assertEqual(len(re.findall(r'<th scope="col">', primera)), 4)
+        self.assertEqual(re.findall(r'<th scope="col">(.*?)</th>', mini), ["Clase de pensión", "Importe anual"])
+        nota = '<p class="tema-tabla-nota">Importe único, el mismo en cualquier situación familiar (Anexo II)</p>'
+        self.assertIn(nota, sec)
+        self.assertLess(sec.index(nota), sec.index("<table", sec.index("</table>")))
+        anexo = self.fuente[self.fuente.index("Pensión de jubilación o retiro."):]
+        anexo = anexo[:anexo.index("[/TABLE]")]
+        for etiqueta, valor, literal in (
+            ("Viudedad", "14.266,00", "Pensión de viudedad. | 14.266,00"),
+            ("Pensión familiar distinta de viudedad (N beneficiarios)", "13.906,20&#8288;/&#8288;N", "13.906,20/N"),
+            ("Orfandad por violencia contra la mujer (1 o varios a repartir)", "36.008,00", "36.008,00"),
+        ):
+            self.assertIn(f'<th scope="row">{etiqueta}</th><td class="num">{valor}</td></tr>', mini)
+            self.assertIn(literal, anexo)
+        self.assertNotIn("colspan", sec)
         self.assertNotIn("—", sec)
-        self.assertIn("13.906,20&#8288;/&#8288;N", sec)
-        # Anexo II del BOE: esas celdas llevan colspan="3".
-        self.assertIn("colspan", "colspan")
+
+    def test_sin_parrafos_repetidos(self):
+        tmp, h = _render([{"id": "2026-12-16", "boe": {"stories": [_story()]}}])
+        self.addCleanup(tmp.cleanup)
+        self.assertIn('<p class="entradilla"></p>', h)
+        self.assertNotIn('class="tema-resumen"', h)
+
+    def test_orden_relacionadas(self):
+        def dia(fecha, ref, titulo):
+            return {"id": fecha, "boe": {"stories": [{"ref": ref, "titulo_oficial": titulo}]}}
+        principal = {"id": "2026-12-16", "boe": {"stories": [_story()]}}
+        todos = [
+            principal,
+            dia("2026-09-25", "BOE-A-2026-19849", "Real Decreto sobre Clases Pasivas."),
+            dia("2026-03-26", "BOE-A-2026-6977", "Real Decreto sobre limitación de las pensiones públicas."),
+            dia("2026-02-04", "BOE-A-2026-2548", "Real Decreto-ley para la revalorización de las pensiones públicas."),
+            dia("2026-01-10", "BOE-A-2026-100", "Real Decreto de revalorización de las pensiones."),
+            dia("2026-07-30", "BOE-A-2026-16548", "Real Decreto sobre jubilación flexible."),
+            dia("2026-05-28", "BOE-A-2026-11474", "Real Decreto sobre jubilación parcial."),
+            dia("2026-07-30", "BOE-A-2026-16549", "Real Decreto sobre jubilación demorada."),
+        ]
+        esperado = ["BOE-A-2026-26373", "BOE-A-2026-6977", "BOE-A-2026-2548", "BOE-A-2026-100",
+                    "BOE-A-2026-19849", "BOE-A-2026-16549", "BOE-A-2026-16548", "BOE-A-2026-11474"]
+        for datos in (todos, list(reversed(todos))):
+            orden = temas.ordenar_relacionadas(self.tema, temas.normas_relacionadas(self.tema, datos))
+            self.assertEqual([r["ref"] for r in orden], esperado)
+        html = temas.render_cuerpo(self.tema, todos)
+        sec = html[html.index('id="normas-relacionadas"'):]
+        sec = sec[:sec.index("</section>")]
+        visible, resto = sec.split('<details class="tema-rel-mas">')
+        self.assertEqual(re.findall(r'href="/normas/(BOE-A-[0-9-]+).html"', visible), esperado[:5])
+        self.assertEqual(re.findall(r'href="/normas/(BOE-A-[0-9-]+).html"', resto), esperado[5:])
 
     def test_fechas(self):
         todos = [{"id": "2026-12-16", "boe": {"stories": [_story()]}}]
@@ -106,6 +151,10 @@ class TestRevisionPensiones(unittest.TestCase):
         m = re.search(r'<div class="edition-date">([^<]*)</div>', h)
         self.assertEqual(m.group(1), hoy)
         self.assertIn("Actualización: 24-12-2026", h)
+        ficha = re.search(r'<p class="tema-ficha-linea">(.*?)</p>', h).group(1)
+        segmentos = re.findall(r'<span class="tema-ficha-seg">(.*?)</span>', ficha)
+        limpio = [re.sub(r"<[^>]+>", "", x) for x in segmentos]
+        self.assertEqual(limpio, ["RDL 46/2026", "Convalidado 22-12-2026", "BOE 16-12-2026", "Actualización: 24-12-2026"])
         self.assertIn('<dl class="ficha"></dl>', h)
         # Las cifras clave van justo debajo del h1.
         self.assertLess(h.index("</h1>"), h.index('class="cifras-clave"'))

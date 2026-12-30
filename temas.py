@@ -232,9 +232,38 @@ def normas_relacionadas(tema: dict, todos: list[dict]) -> list[dict]:
                     "ref": ref,
                     "fecha": fecha,
                     "titulo": _titulo_story(s),
+                    "titulo_oficial": " ".join(str(s.get("titulo_oficial") or "").split()),
                     "url": f"/normas/{ref}.html",
                 }
     return sorted(vistos.values(), key=lambda x: (x["fecha"], x["ref"]), reverse=True)
+
+
+def ordenar_relacionadas(tema: dict, rels: list[dict]) -> list[dict]:
+    """Orden de presentación de «Normas relacionadas» (determinista).
+
+    Si reglas_relacion.orden_prioritario está definido:
+    1. primero, la fuente principal (fuente_principal.ref);
+    2. después, las normas cuyo título oficial coincide con alguna de esas
+       expresiones (en /pensiones/: «revalorización» o «pensiones públicas»);
+    3. al final, el resto.
+    Dentro de cada grupo: fecha descendente y, a igual fecha, referencia descendente.
+    Si no está definido, se conserva el orden por fecha de normas_relacionadas.
+    Solo afecta a la presentación; las fechas de actualización no cambian.
+    """
+    patrones = (tema.get("reglas_relacion") or {}).get("orden_prioritario") or []
+    if not patrones:
+        return list(rels)
+    principal = str((tema.get("fuente_principal") or {}).get("ref") or "").strip()
+
+    def grupo(r: dict) -> int:
+        if principal and r["ref"] == principal:
+            return 0
+        if any(re.search(p, str(r.get("titulo_oficial", r.get("titulo")) or ""), re.I) for p in patrones):
+            return 1
+        return 2
+
+    por_fecha = sorted(rels, key=lambda x: (x["fecha"], x["ref"]), reverse=True)
+    return sorted(por_fecha, key=grupo)
 
 
 def _nobr(texto: str) -> str:
@@ -286,9 +315,18 @@ def _render_tabla(tabla: dict) -> str:
             f'{_esc(art_tabla)} en el BOE&nbsp;↗</a></p>'
         )
     clase = "tema-tabla tema-tabla-resumen" if resumen else "tema-tabla"
+    if not resumen and len(cols) == 4:
+        clase += " tema-tabla-cuatro"
+    elif not resumen and len(cols) == 2:
+        clase += " tema-tabla-dos"
+    attrs = f' aria-label="{_attr(tabla["aria_label"])}"' if tabla.get("aria_label") else ""
+    wrap = f'<div class="tema-tabla-wrap" id="{_attr(tabla["id"])}">' if tabla.get("id") else '<div class="tema-tabla-wrap">'
+    nota = (f'<p class="tema-tabla-nota">{_esc(tabla["nota_antes"])}</p>'
+            if tabla.get("nota_antes") else "")
     return (
-        '<div class="tema-tabla-wrap">'
-        f'<table class="{clase}">'
+        wrap
+        + nota
+        + f'<table class="{clase}"{attrs}>'
         + (f'<caption>{_esc(cap)}</caption>' if cap else "")
         + f'<thead><tr>{ths}</tr></thead>'
         + f'<tbody>{"".join(trs)}</tbody>'
@@ -407,7 +445,7 @@ def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None, ficha_linea: str
         partes.append('</dl></section>')
 
     # 5. Normas relacionadas (auto-actualizable desde datos)
-    rels = normas_relacionadas(tema, todos)
+    rels = ordenar_relacionadas(tema, normas_relacionadas(tema, todos))
     if rels:
         partes.append('<section class="tema-sec" aria-labelledby="normas-relacionadas">')
         partes.append('<h2 id="normas-relacionadas" class="tema-h2">Normas relacionadas en el BOE</h2>')
@@ -486,6 +524,9 @@ MESES_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
             "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 
 
+RE_ISO = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 def _iso_desde_texto(fecha: str) -> str:
     """«22 de diciembre de 2026» -> «2026-12-22»; '' si no encaja."""
     m = re.fullmatch(r"\s*(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})\s*", str(fecha or ""), re.I)
@@ -552,18 +593,43 @@ def generar_paginas(ctx: dict, todos: list[dict], carpeta_curated: pathlib.Path 
         fp = tema.get("fuente_principal") or {}
         est = estado_norma(tema, todos)
 
-        # Ficha administrativa en una sola línea, debajo de la tabla resumen.
+        # Ficha administrativa en una sola línea en escritorio, debajo de la tabla resumen.
+        # El detalle completo sigue en la sección «Estado de la norma».
+        def seg(texto: str) -> str:
+            return f'<span class="tema-ficha-seg">{texto}</span>'
+
         trozos = [
-            f'<a class="tema-src" href="/normas/{_attr(fp.get("ref", ""))}.html">'
-            f'{_esc(fp.get("nombre_corto") or fp.get("ref") or "")}</a>'
+            seg(f'<a class="tema-src" href="/normas/{_attr(fp.get("ref", ""))}.html">'
+                f'{_esc(fp.get("abreviatura") or fp.get("nombre_corto") or fp.get("ref") or "")}</a>')
         ]
         if fp.get("fecha_boe"):
-            trozos.append("BOE " + _esc(_fecha_corta(fp["fecha_boe"])))
+            trozos.append(seg("BOE " + _esc(_fecha_corta(fp["fecha_boe"]))))
         if est.get("aplicable"):
-            est_txt = est["etiqueta"] + (f' el {est["fecha"]}' if est.get("fecha") and est["estado"] == "convalidado" else "")
-            trozos.append(_esc(est_txt))
-        trozos.append("Actualización: " + _esc(_fecha_corta(lastmod)))
-        ficha_linea = '<p class="tema-ficha-linea">' + " · ".join(trozos) + "</p>"
+            if est["estado"] == "convalidado":
+                fecha_est = est.get("fecha") or ""
+                iso = _iso_desde_texto(fecha_est)
+                if not iso and RE_ISO.fullmatch(fecha_est):
+                    iso = fecha_est
+                est_txt = "Convalidado" + (f' {_fecha_corta(iso) if iso else fecha_est}' if fecha_est else "")
+                if est.get("ref_acuerdo") and est.get("url_acuerdo"):
+                    trozos.append(seg(
+                        f'<a class="tema-src" href="{_attr(est["url_acuerdo"])}" target="_blank" rel="noopener" '
+                        f'title="{_attr(est["etiqueta"])}">{_esc(est_txt)}</a>'))
+                else:
+                    trozos.append(seg(_esc(est_txt)))
+            else:
+                trozos.append(f'<span class="tema-ficha-seg tema-ficha-flexible">{_esc(est["etiqueta"])}</span>')
+        trozos.append(seg("Actualización: " + _esc(_fecha_corta(lastmod))))
+        # En móvil: dos filas equilibradas (norma y estado / BOE y actualización), sin partir fechas.
+        if fp.get("fecha_boe") and est.get("aplicable"):
+            trozos[1], trozos[2] = trozos[2], trozos[1]
+        corte = 2 if fp.get("fecha_boe") else 1
+        ficha_linea = '<p class="tema-ficha-linea">'
+        for i, trozo in enumerate(trozos):
+            if i:
+                ficha_linea += '<span class="tema-ficha-corte"> · </span><br class="tema-ficha-br">' if i == corte else " · "
+            ficha_linea += trozo
+        ficha_linea += "</p>"
 
         fuente_html = (
             f'Fuente oficial: <a class="srclink" href="{_attr(fp.get("url_boe", ""))}" '
@@ -582,7 +648,7 @@ def generar_paginas(ctx: dict, todos: list[dict], carpeta_curated: pathlib.Path 
             "HEADLINE": _esc(tema["headline"]),
             "IA_ETIQUETA": "",
             "IA_MARCA": cifras_clave(tema.get("cifras_clave") or []),
-            "STANDFIRST": _esc(tema["standfirst"]),
+            "STANDFIRST": _esc(tema.get("standfirst") or ""),
             "MATERIAS_BOE": "",
             "FICHA": "",
             "CUERPO": render_cuerpo(tema, todos, fmt_date=fmt_date, ficha_linea=ficha_linea),
