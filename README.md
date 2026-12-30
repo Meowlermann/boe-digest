@@ -1,5 +1,7 @@
 # BOE Digest & Cortes en Directo
 
+> **¿Eres nuevo en el proyecto (IA o persona)? Empieza por [docs/LEEME-PRIMERO.md](docs/LEEME-PRIMERO.md).** El registro diario del trabajo está en [docs/DIARIO.md](docs/DIARIO.md).
+
 Publicación diaria y automática sobre lo que publica el BOE y lo que hacen diputados y
 senadores. Se actualiza sola: nadie tiene que tocar nada cada día.
 
