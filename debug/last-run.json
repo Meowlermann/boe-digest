@@ -1,136 +1,28 @@
 {
-  "inicio": "2026-12-30T13:05:38.409748+00:00",
+  "inicio": "2026-12-30T16:14:22.198364+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261230",
-      "status": 200,
-      "bytes": 211351
-    },
-    {
-      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261230",
-      "status": 200,
-      "bytes": 211351
+      "status": "HTTPSConnectionPool(host='www.boe.es', port=443): Max retries exceeded with url: /datosabiertos/api/boe/sumario/20261230"
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
       "status": 403
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27474",
-      "status": 200,
-      "bytes": 42603
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27475",
-      "status": 200,
-      "bytes": 48725
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27476",
-      "status": 200,
-      "bytes": 3723448
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27477",
-      "status": 200,
-      "bytes": 41885
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27478",
-      "status": 200,
-      "bytes": 1197241
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27583",
-      "status": 200,
-      "bytes": 30682
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27584",
-      "status": 200,
-      "bytes": 47800
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27585",
-      "status": 200,
-      "bytes": 227227
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27586",
-      "status": 200,
-      "bytes": 64801
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27587",
-      "status": 200,
-      "bytes": 469681
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27588",
-      "status": 200,
-      "bytes": 76666
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27589",
-      "status": 200,
-      "bytes": 47491
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27590",
-      "status": 200,
-      "bytes": 45039
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27591",
-      "status": 200,
-      "bytes": 15302
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27592",
-      "status": 200,
-      "bytes": 45301
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27593",
-      "status": 200,
-      "bytes": 14537
     }
   ],
-  "nombramientos": {
-    "fecha": "2026-12-30",
-    "fuente": "api",
-    "incluidos": 18,
-    "descartes": {
-      "sin nombre propio": 50,
-      "nombre sin patrón reconocido": 1,
-      "II.B: sin nombre propio": 35
-    }
-  },
-  "provincias": {
-    "fecha": "2026-12-30",
-    "incluidos": 5,
-    "descartes": {}
-  },
-  "empleo": {
-    "fecha": "2026-12-30",
-    "incluidos": 35
-  },
+  "boe_error": "la API de datos abiertos del BOE no respondió para el 2026-12-30 (último estado: HTTPSConnectionPool(host='www.boe.es', port=443): Max retries exceeded with url: /datosabiertos/api/boe/sumario/20261230) en https://www.boe.es/datosabiertos/api/boe/sumario/20261230",
   "403": {
     "url": "https://www.congreso.es/es/opendata/intervenciones",
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;ac51c317&#46;1798635941&#46;7e0eabd4 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;ac51c317&#46;1798635941&#46;7e0eabd4</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;18a7cb17&#46;1798647493&#46;7301aeb0 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;18a7cb17&#46;1798647493&#46;7301aeb0</P> </BODY> </HTM"
   },
   "resumen": {
-    "boe_entradas": 101,
+    "boe_entradas": 0,
     "congreso_piezas": 0,
     "senado_docs": 0
   },
-  "titulares_descartados": [
-    "SE PUBLICA EL ALTA EN EL REGISTRO DE ENTIDADES DE CRÉDITO DE UNICREDIT, S.P.A — acaba en una cláusula de una sola palabra",
-    "PUBLICA EL ALTA EN EL REGISTRO DE ENTIDADES DE CRÉDITO DE UNICREDIT, S.P.A., II — acaba en una cláusula de una sola palabra"
-  ],
   "semanas": [],
-  "fin": "2026-12-30T13:06:03.214522+00:00"
+  "fin": "2026-12-30T16:18:16.662985+00:00"
 }
