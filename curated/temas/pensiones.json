@@ -30,7 +30,10 @@
       "ref": "BOE-A-2026-27038",
       "nombre": "Resolución de 22 de diciembre de 2026, del Congreso de los Diputados (Acuerdo de convalidación del Real Decreto-ley 46/2026)",
       "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038",
-      "texto_oficial": "curated/temas/fuentes/BOE-A-2026-27038.txt"
+      "texto_oficial": "curated/temas/fuentes/BOE-A-2026-27038.txt",
+      "fecha_boe": "2026-12-24",
+      "fecha_boe_literal": "24 de diciembre de 2026",
+      "fecha_boe_origen": "Cabecera oficial de BOE-A-2026-27038: «BOE» núm. 318, de 24 de diciembre de 2026"
     }
   ],
   "reglas_relacion": {
@@ -267,9 +270,9 @@
           "fuente_ref": "BOE-A-2026-26373",
           "columnas": [
             "Clase de pensión",
-            "Cónyuge a cargo",
-            "Sin cónyuge",
-            "Cónyuge no a cargo"
+            "Con cónyuge a cargo",
+            "Sin cónyuge: unidad económica unipersonal",
+            "Con cónyuge no a cargo"
           ],
           "filas": [
             {
@@ -524,9 +527,9 @@
           "fuente_ref": "BOE-A-2026-26373",
           "columnas": [
             "Clase de pensión",
-            "Cónyuge a cargo",
-            "Sin cónyuge",
-            "Cónyuge no a cargo"
+            "Con cónyuge a cargo",
+            "Sin cónyuge: unidad económica unipersonal",
+            "Con cónyuge no a cargo"
           ],
           "filas": [
             {
@@ -545,35 +548,35 @@
             {
               "celdas": [
                 "Viudedad",
-                "—",
-                "14.266,00",
-                "—"
+                "14.266,00"
               ],
               "valores_literales": [
                 "14.266,00"
-              ]
+              ],
+              "colspan": 3,
+              "nowrap": true
             },
             {
               "celdas": [
                 "Pensión familiar distinta de viudedad (N beneficiarios)",
-                "—",
-                "13.906,20/N",
-                "—"
+                "13.906,20/N"
               ],
               "valores_literales": [
                 "13.906,20/N"
-              ]
+              ],
+              "colspan": 3,
+              "nowrap": true
             },
             {
               "celdas": [
                 "Orfandad por violencia contra la mujer (1 o varios a repartir)",
-                "—",
-                "36.008,00",
-                "—"
+                "36.008,00"
               ],
               "valores_literales": [
                 "36.008,00"
-              ]
+              ],
+              "colspan": 3,
+              "nowrap": true
             }
           ]
         }
@@ -668,6 +671,24 @@
       "fuente_ref": "BOE-A-2026-26373"
     },
     {
+      "pregunta": "¿Cuál es la pensión mínima de viudedad en 2027?",
+      "respuesta": "En el Anexo I (Seguridad Social), la cuantía mínima anual de viudedad es de 20.088,60 euros con cargas familiares; 14.266,00 euros si el titular tiene sesenta y cinco años o discapacidad en grado igual o superior al 65 por 100; 13.347,60 euros si tiene entre sesenta y sesenta y cuatro años, y 10.810,80 euros si tiene menos de sesenta años. En el Anexo II (Clases Pasivas del Estado), la pensión de viudedad tiene un importe mínimo de 14.266,00 euros/año.",
+      "valores_literales": [
+        "20.088,60",
+        "14.266,00",
+        "13.347,60",
+        "10.810,80",
+        "Titular con cargas familiares.",
+        "Titular con sesenta y cinco años o con discapacidad en grado igual o superior al 65 por 100.",
+        "Titular con edad entre sesenta y sesenta y cuatro años.",
+        "Titular con menos de sesenta años.",
+        "Pensión de viudedad."
+      ],
+      "articulo": "Artículo 2.3 y Anexos I y II",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
       "pregunta": "¿Cuál es la cuantía de las pensiones no contributivas y del SOVI en 2027?",
       "respuesta": "Las pensiones no contributivas de incapacidad y jubilación tienen un importe anual de 10.045,00 euros (artículo 2.5). Las pensiones del SOVI tienen un importe anual de 9.137,80 euros si no concurren con otras pensiones públicas, y de 8.870,40 euros si concurren con pensiones de viudedad de la Seguridad Social (artículo 2.4).",
       "valores_literales": [
@@ -696,6 +717,35 @@
       "valores_literales": [],
       "articulo": "Real Decreto-ley 46/2026",
       "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    }
+  ],
+  "cifras_clave": [
+    {
+      "valor": "3,5 %",
+      "valor_fuente": "3,5 por ciento",
+      "etiqueta": "Subida general",
+      "nota": "art. 2.1",
+      "articulo": "Artículo 2.1",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "valor": "Máxima: 3.481 €/mes",
+      "valor_fuente": "3.481,00 euros mensuales",
+      "etiqueta": "Pensión máxima inicial",
+      "nota": "art. 1",
+      "articulo": "Artículo 1",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "valor": "Desde el 1 de enero de 2027",
+      "valor_fuente": "1 de enero de 2027",
+      "etiqueta": "Fecha de efectos",
+      "nota": "disposición final tercera",
+      "articulo": "Disposición final tercera",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
       "fuente_ref": "BOE-A-2026-26373"
     }
   ]

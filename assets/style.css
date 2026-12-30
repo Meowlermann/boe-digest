@@ -88,7 +88,8 @@
   #buscar-recientes .ia-pieza, .indice .ia-pieza, .res .ia-pieza, .res-lista .ia-pieza{
     white-space:nowrap; }
   .foot .ia-pieza{ display:inline; margin-right:10px; }
-  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); text-align:right; }
+  /* Fecha de cabecera: --ink para que el trazo fino de 12 px llegue a 4,5:1 tambien en los pixeles suavizados (claro y oscuro). */
+  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-align:right; }
   .tabs{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   .tab{
     font-family:'Anton',sans-serif; text-transform:uppercase; font-size:14px; padding:9px 16px;
@@ -2400,4 +2401,29 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
   .tema-tabla thead th{font-size:11px}
   .tema-tabla thead th:first-child{width:38%}
   .tema-tabla td.num{white-space:normal}
+}
+
+/* Cifras clave (cifras_clave.py): fila de 2-3 cifras destacadas, sin cajas ni subrayados. */
+.cifras-clave{list-style:none;margin:6px 0 16px;padding:10px 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--border)}
+.cifras-clave .cifra{display:flex;flex-direction:column;gap:2px;padding:0 10px;border-left:1px solid var(--border);min-width:0}
+.cifras-clave .cifra:first-child{border-left:0;padding-left:0}
+.cifra-valor{font:600 clamp(26px,7.2vw,40px)/1.02 'Oswald','Arial Narrow',sans-serif;color:var(--red-ink,var(--red));overflow-wrap:anywhere}
+.cifras-clave[data-n="3"] .cifra:last-child .cifra-valor{font-size:clamp(19px,5.2vw,30px);line-height:1.1}
+.cifra-etiqueta{font:500 13px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.cifra-nota{font:400 12px/1.3 'IBM Plex Mono',monospace;color:var(--ink-soft)}
+.cifra-nota a,.cifra-nota a:hover,.cifra-nota a:focus{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+.norma dl.ficha:empty{display:none}
+.tema-ficha-linea{margin:10px 0 0;font:400 13.5px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.tema-ficha-linea a{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+.tema-tabla td.tema-colspan{text-align:center;white-space:nowrap}
+.tema-art-movil{display:none}
+.tema-rel-mas{margin:6px 0 0}
+.tema-rel-mas summary{cursor:pointer;padding:8px 0;font:600 14px/1.4 "Work Sans",system-ui,sans-serif;color:var(--red-ink,var(--red))}
+.tema-rel-mas summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:480px){
+  .cifras-clave .cifra{padding:0 6px}
+  .tema-tabla-resumen thead th:last-child,.tema-tabla-resumen td.tema-art{display:none}
+  .tema-tabla-resumen thead th:first-child{width:52%}
+  .tema-tabla-resumen .tema-art-movil{display:block;margin-top:2px;font-size:11.5px;font-weight:400}
+  .tema-tabla-resumen td.num{white-space:normal}
 }

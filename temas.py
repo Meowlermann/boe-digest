@@ -16,6 +16,7 @@ Reglas:
 
 from __future__ import annotations
 
+import datetime as dt
 import html as html_mod
 import json
 import pathlib
@@ -23,6 +24,7 @@ import re
 import unicodedata
 
 import referencias_boe
+from cifras_clave import cifras_clave
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 CURATED_TEMAS_DIR = RAIZ / "curated" / "temas"
@@ -213,6 +215,9 @@ def estado_norma(tema: dict, todos: list[dict]) -> dict:
     }
 
 
+RELACIONADAS_VISIBLES = 5
+
+
 def normas_relacionadas(tema: dict, todos: list[dict]) -> list[dict]:
     """Normas de datos que encajan con las reglas de la guía, de más reciente a más antigua."""
     vistos: dict[str, dict] = {}
@@ -232,12 +237,18 @@ def normas_relacionadas(tema: dict, todos: list[dict]) -> list[dict]:
     return sorted(vistos.values(), key=lambda x: (x["fecha"], x["ref"]), reverse=True)
 
 
+def _nobr(texto: str) -> str:
+    """Escapa y une con espacios duros para que un importe no se parta («13.906,20/N»)."""
+    return _esc(texto).replace(" ", "&nbsp;").replace("/", "&#8288;/&#8288;")
+
+
 def _render_tabla(tabla: dict) -> str:
     cols = tabla.get("columnas") or []
     filas = tabla.get("filas") or []
     cap = tabla.get("caption") or ""
     art_tabla = tabla.get("articulo") or ""
     url_tabla = tabla.get("url_boe") or ""
+    resumen = bool(tabla.get("resumen"))
 
     ths = "".join(f'<th scope="col">{_esc(c)}</th>' for c in cols)
     trs = []
@@ -245,15 +256,26 @@ def _render_tabla(tabla: dict) -> str:
         celdas = f.get("celdas") or []
         if not celdas:
             continue
-        tds = [f'<th scope="row">{_esc(celdas[0])}</th>']
-        for i, c in enumerate(celdas[1:], start=1):
-            if i == len(celdas) - 1 and f.get("url_boe") and len(cols) == 3 and "art" in cols[i].lower():
-                tds.append(
-                    f'<td><a class="tema-src" href="{_attr(f["url_boe"])}" '
-                    f'target="_blank" rel="noopener">{_esc(c)}&nbsp;↗</a></td>'
-                )
-            else:
-                tds.append(f'<td class="num">{_esc(c)}</td>')
+        colspan = int(f.get("colspan") or 1)
+        articulo_movil = ""
+        tds = []
+        if colspan > 1 and len(celdas) >= 2:
+            # Importe único que en el BOE abarca todas las columnas de importe (colspan).
+            tds.append(f'<th scope="row">{_esc(celdas[0])}</th>')
+            tds.append(f'<td class="num tema-colspan" colspan="{colspan}">{_nobr(celdas[1])}</td>')
+        else:
+            for i, c in enumerate(celdas):
+                if i == 0:
+                    continue
+                if i == len(celdas) - 1 and f.get("url_boe") and len(cols) == 3 and "art" in cols[i].lower():
+                    enlace = (f'<a class="tema-src" href="{_attr(f["url_boe"])}" '
+                              f'target="_blank" rel="noopener">{_esc(c)}</a>')
+                    tds.append(f'<td class="tema-art">{enlace}</td>')
+                    if resumen:
+                        articulo_movil = f'<span class="tema-art-movil">{enlace}</span>'
+                else:
+                    tds.append(f'<td class="num">{_nobr(c) if f.get("nowrap") else _esc(c)}</td>')
+            tds.insert(0, f'<th scope="row">{_esc(celdas[0])}{articulo_movil}</th>')
         trs.append(f'<tr>{"".join(tds)}</tr>')
 
     pie = ""
@@ -263,9 +285,10 @@ def _render_tabla(tabla: dict) -> str:
             f'<a class="tema-src" href="{_attr(url_tabla)}" target="_blank" rel="noopener">'
             f'{_esc(art_tabla)} en el BOE&nbsp;↗</a></p>'
         )
+    clase = "tema-tabla tema-tabla-resumen" if resumen else "tema-tabla"
     return (
         '<div class="tema-tabla-wrap">'
-        '<table class="tema-tabla">'
+        f'<table class="{clase}">'
         + (f'<caption>{_esc(cap)}</caption>' if cap else "")
         + f'<thead><tr>{ths}</tr></thead>'
         + f'<tbody>{"".join(trs)}</tbody>'
@@ -320,7 +343,13 @@ def _render_estado(tema: dict, est: dict) -> str:
     )
 
 
-def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None) -> str:
+def _fecha_corta(iso: str) -> str:
+    """«2026-12-16» -> «16-12-2026»."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(iso or ""))
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else str(iso or "")
+
+
+def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None, ficha_linea: str = "") -> str:
     """Genera el HTML del cuerpo de la guía temática."""
     partes: list[str] = []
 
@@ -332,7 +361,9 @@ def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None) -> str:
         if rd.get("resumen"):
             partes.append(f'<p class="tema-resumen">{_esc(rd["resumen"])}</p>')
         if rd.get("tabla"):
-            partes.append(_render_tabla(rd["tabla"]))
+            partes.append(_render_tabla({**rd["tabla"], "resumen": True}))
+        if ficha_linea:
+            partes.append(ficha_linea)
         partes.append('</section>')
 
     # 2. Estado de convalidación (desde referencias_boe)
@@ -380,16 +411,22 @@ def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None) -> str:
     if rels:
         partes.append('<section class="tema-sec" aria-labelledby="normas-relacionadas">')
         partes.append('<h2 id="normas-relacionadas" class="tema-h2">Normas relacionadas en el BOE</h2>')
-        partes.append('<ul class="tema-rel">')
-        for r in rels:
+        def _li(r):
             fecha_txt = fmt_date(r["fecha"]) if (fmt_date and r.get("fecha")) else r.get("fecha", "")
-            partes.append(
+            return (
                 f'<li><a href="{_attr(r["url"])}">{_esc(r["titulo"])}</a>'
                 f'<span class="tema-rel-meta">{_esc(r["ref"])}'
                 + (f' · {_esc(fecha_txt)}' if fecha_txt else "")
                 + '</span></li>'
             )
-        partes.append('</ul></section>')
+        visibles, resto = rels[:RELACIONADAS_VISIBLES], rels[RELACIONADAS_VISIBLES:]
+        partes.append('<ul class="tema-rel">' + "".join(_li(r) for r in visibles) + '</ul>')
+        if resto:
+            partes.append(
+                f'<details class="tema-rel-mas"><summary>Ver las otras {len(resto)} normas relacionadas</summary>'
+                '<ul class="tema-rel">' + "".join(_li(r) for r in resto) + '</ul></details>'
+            )
+        partes.append('</section>')
 
     # 6. Preguntas frecuentes (FAQPage)
     faqs = tema.get("faqs") or []
@@ -445,6 +482,44 @@ def jsonld_tema(tema: dict, site_url: str, lastmod: str) -> list[dict]:
     return nodos
 
 
+MESES_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+            "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+
+def _iso_desde_texto(fecha: str) -> str:
+    """«22 de diciembre de 2026» -> «2026-12-22»; '' si no encaja."""
+    m = re.fullmatch(r"\s*(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})\s*", str(fecha or ""), re.I)
+    if not m or m.group(2).lower() not in MESES_ES:
+        return ""
+    return f"{int(m.group(3)):04d}-{MESES_ES.index(m.group(2).lower()) + 1:02d}-{int(m.group(1)):02d}"
+
+
+def fecha_actualizacion(tema: dict, todos: list[dict]) -> str:
+    """Fecha ISO del último dato recogido por la guía.
+
+    Es la más reciente entre: la publicación de la fuente principal, las fechas
+    de publicación de las fuentes adicionales declaradas, la fecha del acuerdo
+    de convalidación o derogación que conste en las referencias del BOE (#143)
+    y la publicación de las normas relacionadas. No usa la fecha del pase.
+    """
+    fechas = []
+    fp_fecha = str((tema.get("fuente_principal") or {}).get("fecha_boe") or "")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", fp_fecha):
+        fechas.append(fp_fecha)
+    for fa in tema.get("fuentes_adicionales") or []:
+        f = str(fa.get("fecha_boe") or "")
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", f):
+            fechas.append(f)
+    est = estado_norma(tema, todos)
+    f_est = _iso_desde_texto(est.get("fecha") or "")
+    if f_est:
+        fechas.append(f_est)
+    for r in normas_relacionadas(tema, todos):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("fecha") or "")):
+            fechas.append(r["fecha"])
+    return max(fechas) if fechas else "2026-12-16"
+
+
 def _lastmod_tema(tema: dict, todos: list[dict]) -> str:
     fechas = []
     fp_fecha = str((tema.get("fuente_principal") or {}).get("fecha_boe") or "")
@@ -472,21 +547,23 @@ def generar_paginas(ctx: dict, todos: list[dict], carpeta_curated: pathlib.Path 
     for tema in temas:
         ruta = str(tema["ruta"]).strip("/")
         canonical = f"{site_url.rstrip('/')}/{ruta}/"
-        lastmod = _lastmod_tema(tema, todos)
+        lastmod = fecha_actualizacion(tema, todos)
+        hoy = dt.date.today().isoformat()
         fp = tema.get("fuente_principal") or {}
         est = estado_norma(tema, todos)
 
-        ficha_filas = [
-            f'<dt>Norma principal</dt><dd><a class="tema-src" href="/normas/{_attr(fp.get("ref", ""))}.html">'
-            f'{_esc(fp.get("nombre_corto") or fp.get("ref") or "")}</a> ({_esc(fp.get("ref") or "")})</dd>',
+        # Ficha administrativa en una sola línea, debajo de la tabla resumen.
+        trozos = [
+            f'<a class="tema-src" href="/normas/{_attr(fp.get("ref", ""))}.html">'
+            f'{_esc(fp.get("nombre_corto") or fp.get("ref") or "")}</a>'
         ]
         if fp.get("fecha_boe"):
-            f_txt = fmt_date(fp["fecha_boe"]) if fmt_date else fp["fecha_boe"]
-            ficha_filas.append(f'<dt>Publicación en el BOE</dt><dd>{_esc(f_txt)}</dd>')
+            trozos.append("BOE " + _esc(_fecha_corta(fp["fecha_boe"])))
         if est.get("aplicable"):
-            est_txt = est["etiqueta"] + (f' ({est["fecha"]})' if est.get("fecha") else "")
-            ficha_filas.append(f'<dt>Estado</dt><dd>{_esc(est_txt)}</dd>')
-        ficha_filas.append(f'<dt>Actualización</dt><dd>{_esc(fmt_date(lastmod) if fmt_date else lastmod)}</dd>')
+            est_txt = est["etiqueta"] + (f' el {est["fecha"]}' if est.get("fecha") and est["estado"] == "convalidado" else "")
+            trozos.append(_esc(est_txt))
+        trozos.append("Actualización: " + _esc(_fecha_corta(lastmod)))
+        ficha_linea = '<p class="tema-ficha-linea">' + " · ".join(trozos) + "</p>"
 
         fuente_html = (
             f'Fuente oficial: <a class="srclink" href="{_attr(fp.get("url_boe", ""))}" '
@@ -499,16 +576,16 @@ def generar_paginas(ctx: dict, todos: list[dict], carpeta_curated: pathlib.Path 
             "META_DESC": _attr(tema["description"]),
             "CANONICAL": _attr(canonical),
             "JSONLD": jsonld_script(jsonld_tema(tema, site_url, lastmod)),
-            "EDITION_DATE": _esc(fmt_date(lastmod) if fmt_date else lastmod),
+            "EDITION_DATE": _esc(fmt_date(hoy) if fmt_date else hoy),
             "MIGA": f'<a href="../">Inicio</a> › <span aria-current="page">{_esc(tema.get("miga") or tema["slug"])}</span>',
             "KICKER": _esc(tema.get("kicker") or "Guía BOE"),
             "HEADLINE": _esc(tema["headline"]),
             "IA_ETIQUETA": "",
-            "IA_MARCA": "",
+            "IA_MARCA": cifras_clave(tema.get("cifras_clave") or []),
             "STANDFIRST": _esc(tema["standfirst"]),
             "MATERIAS_BOE": "",
-            "FICHA": "".join(ficha_filas),
-            "CUERPO": render_cuerpo(tema, todos, fmt_date=fmt_date),
+            "FICHA": "",
+            "CUERPO": render_cuerpo(tema, todos, fmt_date=fmt_date, ficha_linea=ficha_linea),
             "HISTORIAL": "",
             "FUENTE": fuente_html,
             "RELACIONADAS": "",
