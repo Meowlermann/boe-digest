@@ -1,0 +1,702 @@
+{
+  "slug": "pensiones",
+  "ruta": "pensiones/",
+  "kicker": "Guía BOE · Pensiones",
+  "miga": "Pensiones",
+  "title": "Subida de las pensiones en 2027: cuánto y desde cuándo (BOE)",
+  "description": "Subida de pensiones en 2027 según el BOE (RDL 46/2026): 3,5 % general, máxima de 3.481,00 €/mes, mínimas, no contributivas y SOVI desde el 1 de enero.",
+  "headline": "Pensiones 2027: cuánto suben, según el BOE",
+  "standfirst": "El Real Decreto-ley 46/2026 fija una revalorización general del 3,5 por ciento para 2027, un límite máximo inicial de 3.481,00 euros mensuales (48.734,00 euros anuales) y las nuevas cuantías mínimas, no contributivas y del SOVI, con efectos desde el 1 de enero de 2027.",
+  "enlace_portada": {
+    "texto": "Pensiones 2027: subida general del 3,5 %, pensión máxima, mínimas, no contributivas y SOVI según el BOE",
+    "activo": true
+  },
+  "enlace_norma": {
+    "prefijo": "Guía BOE",
+    "texto": "Pensiones 2027: cuánto suben, mínimas, no contributivas y SOVI"
+  },
+  "fuente_principal": {
+    "ref": "BOE-A-2026-26373",
+    "nombre": "Real Decreto-ley 46/2026, de 15 de diciembre, para la revalorización de las pensiones públicas y otras medidas urgentes en materia de Seguridad Social",
+    "nombre_corto": "Real Decreto-ley 46/2026",
+    "fecha_boe": "2026-12-16",
+    "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+    "url_pdf": "https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf",
+    "texto_oficial": "curated/temas/fuentes/BOE-A-2026-26373.txt",
+    "es_rdl": true
+  },
+  "fuentes_adicionales": [
+    {
+      "ref": "BOE-A-2026-27038",
+      "nombre": "Resolución de 22 de diciembre de 2026, del Congreso de los Diputados (Acuerdo de convalidación del Real Decreto-ley 46/2026)",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038",
+      "texto_oficial": "curated/temas/fuentes/BOE-A-2026-27038.txt"
+    }
+  ],
+  "reglas_relacion": {
+    "descripcion": "Normas cuya referencia figura en refs_siempre o cuyo título oficial o materias oficiales del BOE tratan de pensiones públicas, revalorización de pensiones, pensiones contributivas o no contributivas, Clases Pasivas o modalidades de jubilación (excluyendo fondos privados de pensiones, indemnizaciones por residencia, convenios y recursos registrales).",
+    "refs_siempre": [
+      "BOE-A-2026-26373"
+    ],
+    "regex_titulo": [
+      "\\bpensiones\\s+p[uú]blicas\\b",
+      "\\brevalorizaci[oó]n\\s+de\\s+las\\s+pensiones\\b",
+      "\\bpensiones\\s+(?:contributivas|no\\s+contributivas)\\b",
+      "\\bpensi[oó]n\\s+(?:contributiva\\s+)?de\\s+jubilaci[oó]n\\b",
+      "\\bclases\\s+pasivas\\b",
+      "\\bjubilaci[oó]n\\s+(?:flexible|parcial|demorada)\\b",
+      "\\banticipaci[oó]n\\s+de\\s+la\\s+jubilaci[oó]n\\b"
+    ],
+    "materias_boe": [
+      "pensiones",
+      "revalorización de pensiones",
+      "clases pasivas",
+      "jubilación",
+      "pensiones no contributivas"
+    ],
+    "excluir_titulo": [
+      "indemnizaci[oó]n(?:es)?\\s+por\\s+residencia",
+      "fondos?\\s+de\\s+pensiones",
+      "seguridad\\s+jur[ií]dica\\s+y\\s+fe\\s+p[uú]blica",
+      "\\bconvenio\\b|\\badenda\\b"
+    ]
+  },
+  "respuesta_directa": {
+    "resumen": "Las pensiones contributivas de la Seguridad Social y las de Clases Pasivas del Estado suben un 3,5 por ciento en 2027 respecto del importe que tuvieran a 31 de diciembre de 2026, con efectos desde el 1 de enero de 2027.",
+    "tabla": {
+      "caption": "Resumen de cuantías y porcentajes para 2027 (RDL 46/2026)",
+      "columnas": [
+        "Concepto",
+        "Cuantía 2027",
+        "Artículo BOE"
+      ],
+      "filas": [
+        {
+          "celdas": [
+            "Subida general (contributivas y Clases Pasivas)",
+            "3,5 por ciento",
+            "Art. 2.1"
+          ],
+          "valores_literales": [
+            "3,5 por ciento"
+          ],
+          "articulo": "Artículo 2.1",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Pensión máxima inicial",
+            "3.481,00 €/mes (48.734,00 €/año)",
+            "Art. 1"
+          ],
+          "valores_literales": [
+            "3.481,00 euros mensuales",
+            "48.734,00 euros anuales"
+          ],
+          "articulo": "Artículo 1",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Complemento brecha de género",
+            "38,20 €/mes",
+            "Art. 2.2"
+          ],
+          "valores_literales": [
+            "38,20 euros mensuales"
+          ],
+          "articulo": "Artículo 2.2",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Jubilación mínima 65 años (sin cónyuge)",
+            "14.266,00 €/año",
+            "Art. 2.3 · Anexo I"
+          ],
+          "valores_literales": [
+            "14.266,00"
+          ],
+          "articulo": "Artículo 2.3 y Anexo I",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Jubilación mínima 65 años (cónyuge a cargo)",
+            "20.088,60 €/año",
+            "Art. 2.3 · Anexo I"
+          ],
+          "valores_literales": [
+            "20.088,60"
+          ],
+          "articulo": "Artículo 2.3 y Anexo I",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Pensiones no contributivas (jubilación e incapacidad)",
+            "10.045,00 €/año",
+            "Art. 2.5"
+          ],
+          "valores_literales": [
+            "10.045,00 euros"
+          ],
+          "articulo": "Artículo 2.5",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "SOVI no concurrente",
+            "9.137,80 €/año",
+            "Art. 2.4"
+          ],
+          "valores_literales": [
+            "9.137,80 euros"
+          ],
+          "articulo": "Artículo 2.4",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "SOVI concurrente con viudedad",
+            "8.870,40 €/año",
+            "Art. 2.4"
+          ],
+          "valores_literales": [
+            "8.870,40 euros"
+          ],
+          "articulo": "Artículo 2.4",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "celdas": [
+            "Fecha de efectos",
+            "1 de enero de 2027",
+            "Disp. final 3.ª"
+          ],
+          "valores_literales": [
+            "1 de enero de 2027"
+          ],
+          "articulo": "Disposición final tercera",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        }
+      ]
+    }
+  },
+  "secciones": [
+    {
+      "id": "revalorizacion-general",
+      "titulo": "Revalorización general, tope máximo y complementos",
+      "intro": "Aplicable desde el 1 de enero de 2027 y hasta la aprobación de la correspondiente Ley de Presupuestos Generales del Estado.",
+      "puntos": [
+        {
+          "etiqueta": "Subida general del 3,5 por ciento",
+          "texto": "Las pensiones contributivas de la Seguridad Social y las pensiones ordinarias y extraordinarias de Clases Pasivas del Estado se revalorizan en 2027 con carácter general el 3,5 por ciento respecto del importe a 31 de diciembre de 2026, equivalente al valor medio de las tasas de variación interanual del IPC de los doce meses previos a diciembre de 2026. También suben en ese porcentaje los haberes reguladores de Clases Pasivas y las pensiones especiales de guerra.",
+          "valores_literales": [
+            "3,5 por ciento",
+            "31 de diciembre de 2026"
+          ],
+          "articulo": "Artículo 2.1",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "Límite máximo de la pensión pública",
+          "texto": "Para las pensiones públicas de la Seguridad Social y de Clases Pasivas causadas en 2027, el límite máximo será de 3.481,00 euros mensuales o 48.734,00 euros anuales.",
+          "valores_literales": [
+            "3.481,00 euros mensuales",
+            "48.734,00 euros anuales"
+          ],
+          "articulo": "Artículo 1",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "Complemento para la reducción de la brecha de género",
+          "texto": "El complemento de pensiones contributivas de la Seguridad Social y de Clases Pasivas para la reducción de la brecha de género tendrá en 2027 un importe de 38,20 euros mensuales.",
+          "valores_literales": [
+            "38,20 euros mensuales"
+          ],
+          "articulo": "Artículo 2.2",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "Límite de ingresos para complementos por mínimos",
+          "texto": "El límite de ingresos para el reconocimiento de complementos económicos por mínimos sube un 3,5 por ciento sobre el vigente en 2026 y queda fijado en 9.773,00 euros/año sin cónyuge a cargo y 11.399,00 euros/año con cónyuge a cargo.",
+          "valores_literales": [
+            "3,5 por ciento",
+            "9.773,00 euros/año",
+            "11.399,00 euros/año"
+          ],
+          "articulo": "Artículo 2.10 y Anexo I",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "Subsidio de movilidad y compensación para gastos de transporte",
+          "texto": "Se revaloriza en 2027 un 3,5 por ciento, hasta un importe anual de 1.066,80 euros.",
+          "valores_literales": [
+            "3,5 por ciento",
+            "1.066,80 euros"
+          ],
+          "articulo": "Artículo 2.8",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        }
+      ]
+    },
+    {
+      "id": "minimas-seguridad-social",
+      "titulo": "Pensiones mínimas contributivas de la Seguridad Social (2027)",
+      "intro": "Cuantías mínimas en cómputo anual (euros/año) recogidas en el Anexo I, al que remite el artículo 2.3 del Real Decreto-ley 46/2026.",
+      "tablas": [
+        {
+          "caption": "Jubilación e incapacidad permanente (euros/año · Art. 2.3 y Anexo I)",
+          "articulo": "Artículo 2.3 y Anexo I",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373",
+          "columnas": [
+            "Clase de pensión",
+            "Cónyuge a cargo",
+            "Sin cónyuge",
+            "Cónyuge no a cargo"
+          ],
+          "filas": [
+            {
+              "celdas": [
+                "Jubilación (65 años)",
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ]
+            },
+            {
+              "celdas": [
+                "Jubilación (menor de 65 años)",
+                "20.088,60",
+                "13.347,60",
+                "12.615,40"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "13.347,60",
+                "12.615,40"
+              ]
+            },
+            {
+              "celdas": [
+                "Jubilación (65 años, gran incapacidad)",
+                "30.128,00",
+                "21.399,00",
+                "20.312,60"
+              ],
+              "valores_literales": [
+                "30.128,00",
+                "21.399,00",
+                "20.312,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: gran incapacidad",
+                "30.128,00",
+                "21.399,00",
+                "20.312,60"
+              ],
+              "valores_literales": [
+                "30.128,00",
+                "21.399,00",
+                "20.312,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: absoluta",
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: total (65 años)",
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: total (60 a 64 años)",
+                "20.088,60",
+                "13.347,60",
+                "12.615,40"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "13.347,60",
+                "12.615,40"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: total enf. común (< 60 años)",
+                "10.518,20",
+                "10.518,20",
+                "10.428,60"
+              ],
+              "valores_literales": [
+                "10.518,20",
+                "10.428,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Incapacidad: parcial acc. trabajo (65 años)",
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ]
+            }
+          ]
+        },
+        {
+          "caption": "Viudedad, orfandad y favor de familiares (euros/año · Art. 2.3 y Anexo I)",
+          "articulo": "Artículo 2.3 y Anexo I",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373",
+          "columnas": [
+            "Clase de pensión",
+            "Euros/año"
+          ],
+          "filas": [
+            {
+              "celdas": [
+                "Viudedad: titular con cargas familiares",
+                "20.088,60"
+              ],
+              "valores_literales": [
+                "20.088,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Viudedad: 65 años o discapacidad ≥ 65 %",
+                "14.266,00"
+              ],
+              "valores_literales": [
+                "14.266,00"
+              ]
+            },
+            {
+              "celdas": [
+                "Viudedad: entre 60 y 64 años",
+                "13.347,60"
+              ],
+              "valores_literales": [
+                "13.347,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Viudedad: menor de 60 años",
+                "10.810,80"
+              ],
+              "valores_literales": [
+                "10.810,80"
+              ]
+            },
+            {
+              "celdas": [
+                "Orfandad: por beneficiario",
+                "4.366,60"
+              ],
+              "valores_literales": [
+                "4.366,60"
+              ]
+            },
+            {
+              "celdas": [
+                "Orfandad: menor de 18 años con discapacidad ≥ 65 %",
+                "8.579,20"
+              ],
+              "valores_literales": [
+                "8.579,20"
+              ]
+            },
+            {
+              "celdas": [
+                "Orfandad absoluta (incremento sobre el mínimo)",
+                "10.810,80"
+              ],
+              "valores_literales": [
+                "10.810,80"
+              ]
+            },
+            {
+              "celdas": [
+                "Orfandad por violencia contra la mujer (1 o varios a repartir)",
+                "36.008,00"
+              ],
+              "valores_literales": [
+                "36.008,00"
+              ]
+            },
+            {
+              "celdas": [
+                "En favor de familiares: por beneficiario",
+                "4.366,60"
+              ],
+              "valores_literales": [
+                "4.366,60"
+              ]
+            },
+            {
+              "celdas": [
+                "En favor de familiares: 1 beneficiario (65 años, sin viudo ni huérfano)",
+                "10.540,60"
+              ],
+              "valores_literales": [
+                "10.540,60"
+              ]
+            },
+            {
+              "celdas": [
+                "En favor de familiares: 1 beneficiario (< 65 años, sin viudo ni huérfano)",
+                "9.934,40"
+              ],
+              "valores_literales": [
+                "9.934,40"
+              ]
+            },
+            {
+              "celdas": [
+                "En favor de familiares: varios beneficiarios (incremento a prorratear)",
+                "6.444,20"
+              ],
+              "valores_literales": [
+                "6.444,20"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clases-pasivas",
+      "titulo": "Pensiones mínimas de Clases Pasivas del Estado (2027)",
+      "intro": "Importes anuales del Anexo II, al que remite el artículo 2.3 del Real Decreto-ley 46/2026.",
+      "tablas": [
+        {
+          "caption": "Clases Pasivas del Estado: mínimos anuales (euros/año · Art. 2.3 y Anexo II)",
+          "articulo": "Artículo 2.3 y Anexo II",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373",
+          "columnas": [
+            "Clase de pensión",
+            "Cónyuge a cargo",
+            "Sin cónyuge",
+            "Cónyuge no a cargo"
+          ],
+          "filas": [
+            {
+              "celdas": [
+                "Jubilación o retiro",
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ],
+              "valores_literales": [
+                "20.088,60",
+                "14.266,00",
+                "13.542,20"
+              ]
+            },
+            {
+              "celdas": [
+                "Viudedad",
+                "—",
+                "14.266,00",
+                "—"
+              ],
+              "valores_literales": [
+                "14.266,00"
+              ]
+            },
+            {
+              "celdas": [
+                "Pensión familiar distinta de viudedad (N beneficiarios)",
+                "—",
+                "13.906,20/N",
+                "—"
+              ],
+              "valores_literales": [
+                "13.906,20/N"
+              ]
+            },
+            {
+              "celdas": [
+                "Orfandad por violencia contra la mujer (1 o varios a repartir)",
+                "—",
+                "36.008,00",
+                "—"
+              ],
+              "valores_literales": [
+                "36.008,00"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-contributivas-sovi",
+      "titulo": "Pensiones no contributivas y SOVI (2027)",
+      "intro": "Cuantías anuales fijadas directamente en los apartados 4 y 5 del artículo 2 del Real Decreto-ley 46/2026.",
+      "puntos": [
+        {
+          "etiqueta": "Pensiones no contributivas de incapacidad y jubilación",
+          "texto": "Tendrán en 2027 un importe anual de 10.045,00 euros.",
+          "valores_literales": [
+            "10.045,00 euros"
+          ],
+          "articulo": "Artículo 2.5",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "SOVI no concurrentes con otras pensiones públicas",
+          "texto": "Tendrán en 2027 un importe anual de 9.137,80 euros.",
+          "valores_literales": [
+            "9.137,80 euros"
+          ],
+          "articulo": "Artículo 2.4",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        },
+        {
+          "etiqueta": "SOVI concurrentes con pensión de viudedad de la Seguridad Social",
+          "texto": "Tendrán en 2027 un importe anual de 8.870,40 euros, sin perjuicio del límite de la disposición transitoria segunda del texto refundido de la Ley General de la Seguridad Social.",
+          "valores_literales": [
+            "8.870,40 euros"
+          ],
+          "articulo": "Artículo 2.4",
+          "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+          "fuente_ref": "BOE-A-2026-26373"
+        }
+      ]
+    }
+  ],
+  "no_fijado": [
+    {
+      "concepto": "Ingreso Mínimo Vital (IMV)",
+      "motivo": "El Real Decreto-ley 46/2026 no fija las cuantías del IMV para 2027; solo remite a la Ley 19/2021 en el artículo 2.6.c para el límite de ingresos de la asignación económica transitoria por hijo a cargo."
+    },
+    {
+      "concepto": "Día concreto de abono en cuenta",
+      "motivo": "La disposición final tercera fija la fecha de efectos económicos (1 de enero de 2027), pero no establece el día del mes en que la Seguridad Social o los bancos ingresan la nómina."
+    },
+    {
+      "concepto": "Importes mensuales de mínimas, no contributivas y SOVI",
+      "motivo": "El BOE publica esas cuantías en cómputo anual (euros/año). En esta página no se dividen entre 12 ni entre 14 para no introducir cálculos que no figuran literalmente en la norma."
+    }
+  ],
+  "faqs": [
+    {
+      "pregunta": "¿Cuánto suben las pensiones en 2027 según el BOE?",
+      "respuesta": "El artículo 2.1 del Real Decreto-ley 46/2026 fija una revalorización general del 3,5 por ciento en 2027 para las pensiones contributivas de la Seguridad Social y las de Clases Pasivas del Estado, respecto del importe que tuvieran a 31 de diciembre de 2026.",
+      "valores_literales": [
+        "3,5 por ciento",
+        "31 de diciembre de 2026"
+      ],
+      "articulo": "Artículo 2.1",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "pregunta": "¿Desde cuándo tiene efectos la subida de las pensiones de 2027?",
+      "respuesta": "Según la disposición final tercera del Real Decreto-ley 46/2026, la norma entra en vigor el mismo día de su publicación en el BOE (16 de diciembre de 2026), con efectos desde el día 1 de enero de 2027. El BOE no especifica el día de ingreso bancario mensual.",
+      "valores_literales": [
+        "1 de enero de 2027"
+      ],
+      "articulo": "Disposición final tercera",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "pregunta": "¿Cuál es la pensión máxima y la pensión mínima de jubilación en 2027?",
+      "respuesta": "El límite máximo inicial para pensiones públicas causadas en 2027 es de 3.481,00 euros mensuales o 48.734,00 euros anuales (artículo 1). En el Anexo I, la cuantía mínima anual de jubilación con 65 años es de 20.088,60 euros con cónyuge a cargo, 14.266,00 euros sin cónyuge y 13.542,20 euros con cónyuge no a cargo.",
+      "valores_literales": [
+        "3.481,00 euros mensuales",
+        "48.734,00 euros anuales",
+        "20.088,60",
+        "14.266,00",
+        "13.542,20"
+      ],
+      "articulo": "Artículo 1, Artículo 2.3 y Anexo I",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "pregunta": "¿Cuál es la cuantía de las pensiones no contributivas y del SOVI en 2027?",
+      "respuesta": "Las pensiones no contributivas de incapacidad y jubilación tienen un importe anual de 10.045,00 euros (artículo 2.5). Las pensiones del SOVI tienen un importe anual de 9.137,80 euros si no concurren con otras pensiones públicas, y de 8.870,40 euros si concurren con pensiones de viudedad de la Seguridad Social (artículo 2.4).",
+      "valores_literales": [
+        "10.045,00 euros",
+        "9.137,80 euros",
+        "8.870,40 euros"
+      ],
+      "articulo": "Artículo 2.4 y Artículo 2.5",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    },
+    {
+      "pregunta": "¿Está convalidado el Real Decreto-ley 46/2026 de subida de pensiones?",
+      "respuesta": "Sí. La Diputación Permanente del Congreso de los Diputados acordó convalidar el Real Decreto-ley 46/2026 en su sesión del 22 de diciembre de 2026, según la Resolución de 22 de diciembre de 2026 publicada en el BOE (BOE-A-2026-27038).",
+      "valores_literales": [
+        "acordó convalidar el Real Decreto-ley 46/2026",
+        "22 de diciembre de 2026"
+      ],
+      "articulo": "BOE-A-2026-27038",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038",
+      "fuente_ref": "BOE-A-2026-27038"
+    },
+    {
+      "pregunta": "¿Fija el Real Decreto-ley 46/2026 la subida del Ingreso Mínimo Vital (IMV) para 2027?",
+      "respuesta": "No. El texto del Real Decreto-ley 46/2026 no establece cuantías ni porcentajes de revalorización del Ingreso Mínimo Vital para 2027.",
+      "valores_literales": [],
+      "articulo": "Real Decreto-ley 46/2026",
+      "url_boe": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26373",
+      "fuente_ref": "BOE-A-2026-26373"
+    }
+  ]
+}

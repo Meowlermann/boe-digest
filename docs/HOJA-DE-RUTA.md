@@ -43,6 +43,9 @@ Se actualiza en la misma PR que cambie el estado de un frente.
 
 ## En curso
 
+- **«Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`, pendiente de revisión de Cliente misterioso y fusión): guía temática evergreen en `/pensiones/` construida sobre el módulo reutilizable `temas.py` + `curated/temas/pensiones.json` con cifras literales del RDL 46/2026 (`BOE-A-2026-26373`), estado de convalidación desde `referencias_boe` (`BOE-A-2026-27038`, 22-12-2026), bloque de respuesta directa, `FAQPage` JSON-LD, normas relacionadas auto-actualizables desde `datos`, enlaces desde portada y fichas de pensiones, e inclusión en `sitemap-prioritario.xml` e IndexNow.
+- **Pendientes de prioridad media en títulos de `/normas/`** (anotados tras #147, aún sin abrir): `10042` (el title debe decir «tabaco» y el ámbito), `11392` (el recorte deja solo una fecha de la huelga), `9793` (el title debe conservar «transporte») y `10117` (en el encabezado visible, «900.000 euros» sale sin contexto).
+
 - **PR B «Indexación: provincias, elecciones, investidura y empleo»** (rama `seo/indexacion-provincias-elecciones`, pendiente de fusión y de revisión de Cliente misterioso): bloque propio arriba de las 52 fichas de provincia con nombre escrito, escaños de la XV y del 29-N, diputados del archivo y enlaces a su página de elecciones y a `/investidura/`; aviso común breve; enlace descriptivo al hub de elecciones en `/diputados/`; enlace a sueldos en los hubs de grupo de empleo; títulos únicos en las fichas de empleo; IndexNow también en los repintados. Revisión del 30-12-2026: títulos y descripciones de archivo de la XV con los escaños del 29-N, nombres naturales y lista de diputados plegada tras el resumen por partidos. Sale del diagnóstico de visitas en Search Console del 29-12-2026.
 
 - **Normas: títulos y descripciones que dicen la materia** (rama `normas/titulos-con-materia`, pendiente de fusión):
