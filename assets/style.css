@@ -2459,3 +2459,8 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
   .tema-tabla.tema-tabla-cuatro thead th:nth-child(4){width:22%}
   .tema-tabla.tema-tabla-cuatro thead th:nth-child(3){width:27%}
 }
+@media (min-width:481px){
+  .tema-tabla.tema-tabla-resumen thead th:first-child{width:41%}
+  .tema-tabla.tema-tabla-resumen thead th:nth-child(2){width:37%}
+  .tema-tabla.tema-tabla-resumen thead th:nth-child(3){width:22%}
+}
