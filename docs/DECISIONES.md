@@ -173,3 +173,28 @@ La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones l
 - **Señal única de enlace y contrastes (A3 e informe 92):** ningún subrayado; todos los enlaces se distinguen por color y peso (más flecha en accesos directos). Contrastes ≥4,5:1 en claro y oscuro, incluidos `.edition-date`, `.dateline a`, `.vt-res`, el placeholder del buscador del menú en oscuro y «ESCAÑOS» (`.hemiciclo .hemi-pie`) en claro.
 - **Medición de clics desde portada:** Cloudflare Web Analytics (sin cookies, gratis) no admite eventos personalizados ni lectura de atributos `data-*`, y añadir parámetros `?desde=portada-...` introduciría variantes de URL. No se añaden parámetros; el reparto se mide en Cloudflare Web Analytics filtrando por referente `https://terceracamara.es/` y ruta de destino (`/empleo/`, `/investidura/`, `/elecciones/2026/`, `/diputados/`, `/pensiones/`, `/normas/`) junto con Search Console.
 - **Normas relacionadas en guías temáticas (informe 93, 2026-12-31):** `temas.normas_relacionadas()` excluye la propia `fuente_principal` (que ya enlaza de vuelta mediante `bloque_norma()`) e incluye las `fuentes_adicionales` (como la convalidación `BOE-A-2026-27038` en primer lugar); `reglas_relacion.plegar_refs` permite desplazar de forma determinista normas tangenciales (como `BOE-A-2026-19849`) al `<details>`.
+
+## Rediseño integral «Sala y diario» (2026-12-31)
+
+- **Encargo:** rediseño integral de la web a partir de un prototipo de portada aprobado por el responsable (31-12-2026, 22:20).
+- **Rama de integración:** `rediseno/sala-y-diario`, creada desde `main` (`6301523a`). Cada fase es una PR contra esa rama, nunca contra `main`. Cuando `main` cambie, se incorpora a la rama de integración con `git merge`, sin rebase.
+- **Nada a `main` sin revisión del responsable:** ninguna PR del rediseño se fusiona en `main` ni se publica hasta que el responsable revise el resultado. La regla de fusionar con el APTA del cliente misterioso no se aplica al rediseño. La publicación final será una única PR de la rama de integración a `main`.
+- **Vista previa:** sin publicar. Revisión local del sitio generado o artefacto de Actions sin desplegar; nunca una ruta oculta en producción.
+- **Inventario de partida (`docs/rediseno/`):** línea base de rutas, títulos, canonicales, descripciones, JSON-LD, sitemaps y enlaces internos, generada desde `_site/` tras `build.py --render --sin-red --sitio-completo` y `tools/montar_sitio.py`. Se guarda en CSV (una fila por ruta, ordenada) más un resumen JSON, para que los diffs sean legibles.
+- **Comparación (`tools/comparar_inventario.py`):** determinista, sin red, sin dependencias y sin LLM. Falla si se pierde una ruta, si cambia o desaparece un title o un canonical, si una ruta sale de los sitemaps o si pasa a `noindex`, salvo justificación con motivo en `docs/rediseno/cambios-justificados.json`. Los cambios de description, de JSON-LD y de enlaces internos se avisan; `--estricto` hace fallar también las bajadas de enlaces internos.
+- **Reglas fijas del rediseño:**
+  - Todo el contenido va en el HTML inicial, con enlaces `<a>` reales a las fichas. Ningún titular como botón.
+  - El prototipo se ve vacío sin JavaScript; la web no puede verse así.
+  - Ningún dato del prototipo se copia sin comprobarlo. Titulares, entradillas y categorías salen de nuestros datos. Las butacas del hemiciclo se asignan de forma determinista o no se presentan como reales.
+  - Las fuentes Manrope, Fraunces y DM Mono (licencia OFL) se sirven desde nuestro dominio, sin Google Fonts.
+  - La imagen del hemiciclo va en WebP o AVIF optimizado, con versiones según el ancho.
+- **Pendiente de decisión del responsable antes de la fase 1:** modo oscuro, bloques actuales que el prototipo no muestra, barra inferior fija en móvil, alcance de la tipografía nueva en el resto del sitio, categorías de los filtros del BOE y ajustes de contraste y subrayado al pasar el ratón.
+
+### Decisiones de Dirección sobre el rediseño (2026-12-31)
+
+- **Línea base:** se compara con renders generados desde el mismo commit de la rama `datos`. La línea base solo se regenera al incorporar `main`, y cada regeneración se anota en `docs/DIARIO.md`. El commit de datos queda en `inventario-base-resumen.json` y en `docs/rediseno/README.md`.
+- **Categorías de los filtros:** se usan las categorías que ya tiene el sitio, sin correspondencias inventadas. Pendiente de confirmación del responsable.
+- **Territorio:** solo se muestra cuando `provincias.py` lo determina sin ambigüedad; en caso contrario, se omite.
+- **Butacas del hemiciclo:** asignación determinista con `orden_hemiciclo()`, agrupada por grupo parlamentario, con una nota visible y accesible que explique que la colocación es ilustrativa por grupo y no es el asiento real.
+- **Prototipo:** no se incorpora al repositorio. Solo entran los recursos optimizados que usa el sitio, con una nota de su procedencia en `docs/rediseno/`.
+- **Fase 1:** no empieza hasta que lleguen las decisiones visuales del responsable.

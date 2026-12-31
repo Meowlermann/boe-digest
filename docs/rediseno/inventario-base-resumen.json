@@ -1,0 +1,293 @@
+{
+ "esquema": 1,
+ "familias": {
+  "buscar": {
+   "en_sitemap": 1,
+   "enlaces_internos": 84,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "correcciones": {
+   "en_sitemap": 1,
+   "enlaces_internos": 44,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "datos": {
+   "en_sitemap": 0,
+   "enlaces_internos": 11,
+   "noindex": 0,
+   "rutas": 2
+  },
+  "diputados": {
+   "en_sitemap": 413,
+   "enlaces_internos": 33757,
+   "noindex": 0,
+   "rutas": 413
+  },
+  "ediciones": {
+   "en_sitemap": 332,
+   "enlaces_internos": 24117,
+   "noindex": 0,
+   "rutas": 332
+  },
+  "elecciones": {
+   "en_sitemap": 53,
+   "enlaces_internos": 3298,
+   "noindex": 1,
+   "rutas": 54
+  },
+  "empleo": {
+   "en_sitemap": 475,
+   "enlaces_internos": 26525,
+   "noindex": 50,
+   "rutas": 525
+  },
+  "error": {
+   "en_sitemap": 0,
+   "enlaces_internos": 54,
+   "noindex": 1,
+   "rutas": 1
+  },
+  "investidura": {
+   "en_sitemap": 1,
+   "enlaces_internos": 118,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "mapa": {
+   "en_sitemap": 1,
+   "enlaces_internos": 180,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "nombramientos": {
+   "en_sitemap": 27,
+   "enlaces_internos": 2772,
+   "noindex": 0,
+   "rutas": 27
+  },
+  "normas": {
+   "en_sitemap": 4872,
+   "enlaces_internos": 307697,
+   "noindex": 0,
+   "rutas": 4872
+  },
+  "pensiones": {
+   "en_sitemap": 1,
+   "enlaces_internos": 54,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "personas": {
+   "en_sitemap": 2018,
+   "enlaces_internos": 97349,
+   "noindex": 0,
+   "rutas": 2018
+  },
+  "plazos": {
+   "en_sitemap": 1,
+   "enlaces_internos": 366,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "portada": {
+   "en_sitemap": 1,
+   "enlaces_internos": 115,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "preguntas": {
+   "en_sitemap": 37,
+   "enlaces_internos": 2961,
+   "noindex": 0,
+   "rutas": 37
+  },
+  "provincias": {
+   "en_sitemap": 54,
+   "enlaces_internos": 3246,
+   "noindex": 0,
+   "rutas": 54
+  },
+  "raiz": {
+   "en_sitemap": 2,
+   "enlaces_internos": 89,
+   "noindex": 0,
+   "rutas": 3
+  },
+  "rankings": {
+   "en_sitemap": 9,
+   "enlaces_internos": 1974,
+   "noindex": 0,
+   "rutas": 9
+  },
+  "seguimiento": {
+   "en_sitemap": 1,
+   "enlaces_internos": 59,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "seguir": {
+   "en_sitemap": 1,
+   "enlaces_internos": 54,
+   "noindex": 0,
+   "rutas": 1
+  },
+  "semana": {
+   "en_sitemap": 53,
+   "enlaces_internos": 5182,
+   "noindex": 0,
+   "rutas": 53
+  },
+  "sesiones": {
+   "en_sitemap": 69,
+   "enlaces_internos": 4353,
+   "noindex": 0,
+   "rutas": 69
+  },
+  "temas": {
+   "en_sitemap": 18,
+   "enlaces_internos": 3414,
+   "noindex": 0,
+   "rutas": 18
+  },
+  "tramitacion": {
+   "en_sitemap": 550,
+   "enlaces_internos": 27206,
+   "noindex": 0,
+   "rutas": 550
+  },
+  "votaciones": {
+   "en_sitemap": 427,
+   "enlaces_internos": 22529,
+   "noindex": 0,
+   "rutas": 427
+  }
+ },
+ "origen": {
+  "codigo_commit": "c06c62f80ef58c1a17cb7de32d0c0d1fd80f46c0",
+  "datos_commit": "5feae584513edd482e64692322fa8a0a943fea64"
+ },
+ "sitemaps": [
+  {
+   "fichero": "sitemap-diputados.xml",
+   "tipo": "urls",
+   "urls": 360
+  },
+  {
+   "fichero": "sitemap-ediciones.xml",
+   "tipo": "urls",
+   "urls": 330
+  },
+  {
+   "fichero": "sitemap-empleo.xml",
+   "tipo": "urls",
+   "urls": 475
+  },
+  {
+   "fichero": "sitemap-normas-2026-01.xml",
+   "tipo": "urls",
+   "urls": 432
+  },
+  {
+   "fichero": "sitemap-normas-2026-02.xml",
+   "tipo": "urls",
+   "urls": 384
+  },
+  {
+   "fichero": "sitemap-normas-2026-03.xml",
+   "tipo": "urls",
+   "urls": 416
+  },
+  {
+   "fichero": "sitemap-normas-2026-04.xml",
+   "tipo": "urls",
+   "urls": 414
+  },
+  {
+   "fichero": "sitemap-normas-2026-05.xml",
+   "tipo": "urls",
+   "urls": 406
+  },
+  {
+   "fichero": "sitemap-normas-2026-06.xml",
+   "tipo": "urls",
+   "urls": 414
+  },
+  {
+   "fichero": "sitemap-normas-2026-07.xml",
+   "tipo": "urls",
+   "urls": 433
+  },
+  {
+   "fichero": "sitemap-normas-2026-08.xml",
+   "tipo": "urls",
+   "urls": 346
+  },
+  {
+   "fichero": "sitemap-normas-2026-09.xml",
+   "tipo": "urls",
+   "urls": 384
+  },
+  {
+   "fichero": "sitemap-normas-2026-10.xml",
+   "tipo": "urls",
+   "urls": 417
+  },
+  {
+   "fichero": "sitemap-normas-2026-11.xml",
+   "tipo": "urls",
+   "urls": 393
+  },
+  {
+   "fichero": "sitemap-normas-2026-12.xml",
+   "tipo": "urls",
+   "urls": 400
+  },
+  {
+   "fichero": "sitemap-noticias.xml",
+   "tipo": "urls",
+   "urls": 34
+  },
+  {
+   "fichero": "sitemap-otros.xml",
+   "tipo": "urls",
+   "urls": 277
+  },
+  {
+   "fichero": "sitemap-personas.xml",
+   "tipo": "urls",
+   "urls": 2018
+  },
+  {
+   "fichero": "sitemap-prioritario.xml",
+   "tipo": "urls",
+   "urls": 108
+  },
+  {
+   "fichero": "sitemap-tramitacion.xml",
+   "tipo": "urls",
+   "urls": 550
+  },
+  {
+   "fichero": "sitemap-votaciones.xml",
+   "tipo": "urls",
+   "urls": 427
+  },
+  {
+   "fichero": "sitemap.xml",
+   "tipo": "indice",
+   "urls": 21
+  }
+ ],
+ "sitio": "https://terceracamara.es/",
+ "totales": {
+  "enlaces_internos": 567608,
+  "rutas": 9473,
+  "rutas_en_sitemap": 9418,
+  "rutas_noindex": 52,
+  "sitemaps": 22,
+  "urls_distintas_en_sitemaps": 9418,
+  "urls_en_sitemaps": 9418
+ }
+}
