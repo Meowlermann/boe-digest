@@ -2734,3 +2734,21 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 @media (max-width:1050px){
  .portada .portada-cifras-nombramientos .cifras-clave[data-n="3"]{grid-template-columns:minmax(0,.76fr) minmax(0,1.32fr) minmax(0,.92fr)}
 }
+
+
+/* Páginas por oposición: listas y texto, sin tarjetas ni subrayados. */
+.em-cuerpo{max-width:68ch}
+.em-cuerpo-sec{margin:1.4rem 0 0}
+.em-cuerpo-sec h2{margin:0 0 .45rem;font-size:1.25rem;line-height:1.3}
+.em-cuerpo-lista{margin:.3rem 0 .6rem;padding-left:1.15rem}
+.em-cuerpo-lista li{margin:.35rem 0}
+.em-cuerpo-lista a,.em-cuerpo a,.em-cuerpos-acceso a,.em-cuerpo-desde-ficha a{text-decoration:none;font-weight:650}
+.em-cuerpo-lista a:hover,.em-cuerpo a:hover,.em-cuerpos-acceso a:hover,.em-cuerpo-desde-ficha a:hover{text-decoration:none}
+.em-cuerpo-fuente{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:.15rem}
+.em-cuerpo-fuente a{font-weight:650}
+.em-cuerpo-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 0;margin:.3rem 0 .6rem}
+.em-cuerpo-dl dt{font-weight:700}
+.em-cuerpo-dl dd{margin:0 0 .7rem}
+.em-cuerpo-meta{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:.1rem}
+.em-cuerpos-acceso{margin:1rem 0}
+.em-cifra{font-weight:700}

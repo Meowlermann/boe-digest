@@ -156,6 +156,9 @@ def estabilizar(entradas: list[dict], hoy: str, leer, estado: dict) -> tuple[lis
 
 def seccion(url: str, lastmod: str, site_url: str) -> str:
     ruta = url[len(site_url):] if url.startswith(site_url) else url
+    if url.startswith(site_url) and re.fullmatch(
+            r"empleo/(?:policia-nacional|guardia-civil|agentes-hacienda-publica)/", ruta):
+        return "prioritario"
     if url.startswith(site_url) and RE_EMPLEO.match(ruta):
         return "empleo"
     # PR-E1: las páginas de /empleo/ en noindex (organismos…) no van a ningún

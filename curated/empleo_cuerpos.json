@@ -1,0 +1,352 @@
+{
+  "comprobado": "2026-12-31",
+  "nota": "Datos curados de las páginas por oposición. Cada cifra y cada requisito cita la disposición del BOE y la base o el artículo. No se calculan fechas ni plazos.",
+  "cuerpos": [
+    {
+      "slug": "policia-nacional",
+      "nombre": "Policía Nacional",
+      "title": "Oposiciones Policía Nacional 2026: requisitos y plazas",
+      "meta": "Oposiciones a la Policía Nacional: qué es el cuerpo, requisitos de la última convocatoria, plazas convocadas y publicaciones en el BOE.",
+      "h1": "Oposiciones a la Policía Nacional",
+      "entradilla": "Qué es la Policía Nacional, requisitos y plazas de la última convocatoria publicada en el BOE, y las publicaciones de este cuerpo que recoge el sitio.",
+      "que_es": [
+        {
+          "texto": "La Policía Nacional es el Cuerpo Nacional de Policía, un instituto armado de naturaleza civil dependiente del Ministro del Interior.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo noveno"
+        },
+        {
+          "texto": "Ejerce, en las capitales de provincia y en los términos municipales y núcleos urbanos que el Gobierno determine, las funciones comunes de las Fuerzas y Cuerpos de Seguridad del Estado: proteger el libre ejercicio de los derechos y libertades y garantizar la seguridad ciudadana.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo once"
+        },
+        {
+          "texto": "Además le corresponden, entre otras, la expedición del documento nacional de identidad y de los pasaportes, y el control de entrada y salida del territorio nacional.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo doce"
+        }
+      ],
+      "convocatoria_requisitos": {
+        "id": "BOE-A-2026-15055",
+        "titulo": "Resolución de 7 de julio de 2026, de la Dirección General de la Policía, oposición libre, Escala Básica, categoría de Policía",
+        "base": "base 2.1.1"
+      },
+      "requisitos": [
+        {
+          "texto": "Tener la nacionalidad española.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.a"
+        },
+        {
+          "texto": "Tener cumplidos dieciocho años y no exceder de la edad máxima de jubilación en la Policía Nacional.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.b"
+        },
+        {
+          "texto": "No haber sido condenado por delito doloso, grave o menos grave, ni separado del servicio de las Administraciones públicas, ni hallarse inhabilitado para funciones públicas.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.c"
+        },
+        {
+          "texto": "No estar incluido en las causas de exclusión física o psíquica del cuadro médico aprobado por el Real Decreto 326/2021, con la salvedad que indica la propia base.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.d"
+        },
+        {
+          "texto": "No consumir drogas tóxicas, sustancias psicotrópicas o estupefacientes, salvo prescripción facultativa.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.e"
+        },
+        {
+          "texto": "Comprometerse, mediante declaración, a portar armas y, en su caso, llegar a utilizarlas.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.f"
+        },
+        {
+          "texto": "Estar en posesión del permiso de conducción de la clase B, sin restricción sobre el vehículo.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.g"
+        },
+        {
+          "texto": "Estar en posesión del título de Bachiller o equivalente.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.h"
+        },
+        {
+          "texto": "Acreditar, al menos, el nivel A2 de inglés o francés.",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 2.1.1.i"
+        }
+      ],
+      "plazas": [
+        {
+          "etiqueta": "Plazas convocadas en la Escala Básica, categoría de Policía",
+          "valor": "2.704",
+          "fuente": "BOE-A-2026-15055",
+          "donde": "base 1.1",
+          "detalle": "De ellas, 541 se reservan a militares profesionales de tropa y marinería con al menos cinco años de servicio, y 2.163 son de oposición libre."
+        },
+        {
+          "etiqueta": "Plazas autorizadas en la oferta de empleo público de 2026, Escala Básica, segunda categoría",
+          "valor": "2.704",
+          "fuente": "BOE-A-2026-5999",
+          "donde": "Real Decreto 207/2026, artículo 2"
+        },
+        {
+          "etiqueta": "Plazas autorizadas en la oferta de empleo público de 2026, Escala Ejecutiva, segunda categoría",
+          "valor": "150",
+          "fuente": "BOE-A-2026-5999",
+          "donde": "Real Decreto 207/2026, artículo 2"
+        }
+      ],
+      "sueldo": {
+        "mostrar": false,
+        "motivo": "La Policía Nacional no tiene un subgrupo verificado en el criterio de la guía de sueldos oficiales, y no se le atribuye el complemento específico de la relación de puestos de trabajo. No se muestra ninguna cifra de sueldo."
+      },
+      "patrones": [
+        "polic[ií]a nacional"
+      ],
+      "excluir": [],
+      "publicaciones_curadas": [
+        {
+          "id": "BOE-A-2026-5999",
+          "titulo": "Real Decreto 207/2026, de 11 de marzo, por el que se aprueba la oferta de empleo público en la Policía Nacional para el año 2026.",
+          "tipo": "oferta",
+          "fecha": ""
+        },
+        {
+          "id": "BOE-A-2026-15055",
+          "titulo": "Resolución de 7 de julio de 2026, de la Dirección General de la Policía, por la que se convoca oposición libre para cubrir plazas de alumnos/as de la Escuela Nacional de Policía, aspirantes a ingreso en la Escala Básica, categoría de Policía, de la Policía Nacional.",
+          "tipo": "convocatoria",
+          "fecha": ""
+        }
+      ]
+    },
+    {
+      "slug": "guardia-civil",
+      "nombre": "Guardia Civil",
+      "title": "Oposiciones Guardia Civil 2026: requisitos y plazas",
+      "meta": "Oposiciones a la Guardia Civil: qué es el cuerpo, requisitos de la última convocatoria, plazas convocadas y publicaciones en el BOE.",
+      "h1": "Oposiciones a la Guardia Civil",
+      "entradilla": "Qué es la Guardia Civil, requisitos y plazas de la última convocatoria publicada en el BOE, y las publicaciones de este cuerpo que recoge el sitio.",
+      "que_es": [
+        {
+          "texto": "La Guardia Civil es un instituto armado de naturaleza militar. Depende del Ministro del Interior en las funciones que le atribuye la Ley Orgánica 2/1986, y del Ministro de Defensa en las misiones de carácter militar.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo noveno"
+        },
+        {
+          "texto": "Ejerce, en el resto del territorio nacional y su mar territorial, las funciones comunes de las Fuerzas y Cuerpos de Seguridad del Estado: proteger el libre ejercicio de los derechos y libertades y garantizar la seguridad ciudadana.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo once"
+        },
+        {
+          "texto": "Además le corresponden, entre otras, las funciones derivadas de la legislación vigente sobre armas y explosivos, el resguardo fiscal del Estado y la vigilancia del tráfico en las vías públicas interurbanas.",
+          "fuente": "BOE-A-1986-6859",
+          "donde": "Ley Orgánica 2/1986, artículo doce"
+        }
+      ],
+      "convocatoria_requisitos": {
+        "id": "BOE-A-2026-9982",
+        "titulo": "Resolución 160/38243/2026, de 5 de mayo, acceso directo, concurso-oposición, Escala de Cabos y Guardias",
+        "base": "base 2.1"
+      },
+      "requisitos": [
+        {
+          "texto": "Poseer la nacionalidad española.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.1"
+        },
+        {
+          "texto": "No estar privado de los derechos civiles.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.2"
+        },
+        {
+          "texto": "Carecer de antecedentes penales.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.3"
+        },
+        {
+          "texto": "No hallarse incurso en un procedimiento judicial por delito doloso como procesado, investigado o acusado con apertura de juicio oral.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.4"
+        },
+        {
+          "texto": "No haber sido separado mediante expediente disciplinario del servicio de las Administraciones públicas ni hallarse inhabilitado con carácter firme para funciones públicas.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.5"
+        },
+        {
+          "texto": "Tener cumplidos 18 años en el año 2026.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.6"
+        },
+        {
+          "texto": "No superar durante el año 2026 la edad de 40 años, en los términos de la base.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.7"
+        },
+        {
+          "texto": "Poseer la aptitud psicofísica necesaria, acreditada con el reconocimiento médico y las pruebas de la convocatoria.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.8"
+        },
+        {
+          "texto": "Cumplir alguno de los requisitos del sistema educativo para acceder a ciclos formativos de Formación Profesional de Grado Medio, entre ellos el título de Graduado en Educación Secundaria Obligatoria o superior.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.9"
+        },
+        {
+          "texto": "No haber causado baja en un centro docente por las razones que cita la base.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.10"
+        },
+        {
+          "texto": "No haber causado baja en un centro de formación de la Escala de Cabos y Guardias por no superar las pruebas y materias de los planes de estudios.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.11"
+        },
+        {
+          "texto": "No haberse resuelto el compromiso como militar de tropa y marinería por las causas disciplinarias que cita la base.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.12"
+        },
+        {
+          "texto": "Comprometerse a portar armas y, en su caso, llegar a utilizarlas.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.13"
+        },
+        {
+          "texto": "Estar en posesión del permiso de conducción de la clase B.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.14"
+        },
+        {
+          "texto": "Carecer de tatuajes con los contenidos que prohíbe la base.",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 2.1.15"
+        }
+      ],
+      "plazas": [
+        {
+          "etiqueta": "Plazas convocadas para ingreso por acceso directo en la Escala de Cabos y Guardias",
+          "valor": "3.240",
+          "fuente": "BOE-A-2026-9982",
+          "donde": "base 1.1",
+          "detalle": "Distribuidas en 1.296 plazas para militares profesionales de tropa y marinería, 240 para alumnos del Colegio de Guardias Jóvenes y 1.704 plazas libres."
+        },
+        {
+          "etiqueta": "Plazas autorizadas en la oferta de empleo público de 2026 para ingreso directo en la Escala de Cabos y Guardias",
+          "valor": "3.240",
+          "fuente": "BOE-A-2026-5998",
+          "donde": "Real Decreto 206/2026, artículo 2"
+        }
+      ],
+      "sueldo": {
+        "mostrar": false,
+        "motivo": "La Guardia Civil no tiene un subgrupo verificado en el criterio de la guía de sueldos oficiales, y no se le atribuye el complemento específico de la relación de puestos de trabajo. No se muestra ninguna cifra de sueldo."
+      },
+      "patrones": [
+        "guardia civil"
+      ],
+      "excluir": [
+        "instructor/?a? de tiro",
+        "concurso espec[ií]fico",
+        "seguridad privada"
+      ],
+      "publicaciones_curadas": [
+        {
+          "id": "BOE-A-2026-5998",
+          "titulo": "Real Decreto 206/2026, de 11 de marzo, por el que se aprueba la oferta de empleo público del Cuerpo de la Guardia Civil para el año 2026.",
+          "tipo": "oferta",
+          "fecha": ""
+        },
+        {
+          "id": "BOE-A-2026-9982",
+          "titulo": "Resolución 160/38243/2026, de 5 de mayo, por la que se convocan pruebas selectivas para el ingreso por acceso directo en la Escala de Cabos y Guardias de la Guardia Civil.",
+          "tipo": "convocatoria",
+          "fecha": ""
+        }
+      ]
+    },
+    {
+      "slug": "agentes-hacienda-publica",
+      "nombre": "Agentes de la Hacienda Pública",
+      "title": "Oposiciones Agentes de la Hacienda Pública: requisitos y plazas",
+      "meta": "Oposiciones a Agentes de la Hacienda Pública: qué es la especialidad, requisitos de la última convocatoria, plazas y sueldo oficial del subgrupo C1.",
+      "h1": "Oposiciones a Agentes de la Hacienda Pública",
+      "entradilla": "Qué es la especialidad de Agentes de la Hacienda Pública, requisitos y plazas de la última convocatoria publicada en el BOE, y el sueldo oficial del subgrupo C1.",
+      "que_es": [
+        {
+          "texto": "Agentes de la Hacienda Pública es una especialidad del Cuerpo General Administrativo de la Administración del Estado. La convocatoria la dirige a las necesidades de personal de la Agencia Estatal de Administración Tributaria.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "encabezamiento y base 2.2"
+        }
+      ],
+      "convocatoria_requisitos": {
+        "id": "BOE-A-2026-26950",
+        "titulo": "Resolución de 3 de diciembre de 2026, de la Presidencia de la Agencia Estatal de Administración Tributaria",
+        "base": "apartado 3"
+      },
+      "requisitos": [
+        {
+          "texto": "Tener la nacionalidad española.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 3.2"
+        },
+        {
+          "texto": "Poseer la capacidad funcional para el desempeño de las tareas.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 3.3"
+        },
+        {
+          "texto": "Tener cumplidos dieciséis años y no exceder, en su caso, de la edad máxima de jubilación forzosa.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 3.4"
+        },
+        {
+          "texto": "No haber sido separado mediante expediente disciplinario del servicio de las Administraciones públicas ni hallarse en inhabilitación para empleos o cargos públicos, ni pertenecer al mismo cuerpo o escala.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 3.5"
+        },
+        {
+          "texto": "Estar en posesión o en condiciones de obtener el título de Bachiller o Técnico.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 3.7"
+        },
+        {
+          "texto": "En promoción interna, pertenecer a alguno de los colectivos del subgrupo C2 que indica la base, o ser personal laboral fijo del grupo profesional que cita, y tener al menos dos años de servicio activo.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "bases 3.9 a 3.11"
+        }
+      ],
+      "plazas": [
+        {
+          "etiqueta": "Plazas convocadas por acceso libre",
+          "valor": "1.065",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 2.2",
+          "detalle": "De las plazas de acceso libre, 144 se reservan a personas con un grado de discapacidad igual o superior al 33 por 100."
+        },
+        {
+          "etiqueta": "Plazas convocadas por promoción interna",
+          "valor": "500",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 2.2",
+          "detalle": "De las plazas de promoción interna, 40 se reservan a personas con un grado de discapacidad igual o superior al 33 por 100."
+        }
+      ],
+      "sueldo": {
+        "mostrar": true,
+        "grupo": "C1",
+        "motivo": "El sitio clasifica el Cuerpo General Administrativo de la Administración del Estado, especialidad de Agentes de la Hacienda Pública, en el subgrupo C1. Se muestran las mismas cifras oficiales de ese subgrupo que la guía de sueldos."
+      },
+      "patrones": [
+        "agentes de la hacienda p[uú]blica"
+      ],
+      "excluir": [],
+      "publicaciones_curadas": []
+    }
+  ]
+}

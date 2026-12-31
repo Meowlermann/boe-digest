@@ -101,6 +101,7 @@ INDEXNOW_TOPE = 1000                       # máximo de URLs por aviso
 INDEXNOW_CLAVE_REPINTADO = (
     "", "diputados/", "elecciones/2026/", "investidura/", "empleo/",
     "empleo/sueldos-funcionarios.html", "normas/", "pensiones/",
+    "empleo/policia-nacional/", "empleo/guardia-civil/", "empleo/agentes-hacienda-publica/",
 )
 REPINTADO = False                          # True con --render (publicar.yml, modo render)
 REQUEST_TIMEOUT = 45
@@ -8928,7 +8929,10 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
     hoy_iso = dt.date.today().isoformat()
     fichas_hoy = [f["url"] for f in fichas if f["lastmod"] == hoy_iso]
     urls = list(dict.fromkeys([SITE_URL, f"{SITE_URL}ediciones/"]
-                              + DIAG.get("urls_cambiadas", []) + fichas_hoy))[:INDEXNOW_TOPE]
+                              + DIAG.get("urls_cambiadas", []) + fichas_hoy
+                              + [SITE_URL + r for r in (
+                                  "empleo/policia-nacional/", "empleo/guardia-civil/",
+                                  "empleo/agentes-hacienda-publica/")]))[:INDEXNOW_TOPE]
     if REPINTADO:
         urls = lista_indexnow_repintado(DIAG.get("urls_cambiadas", []))
     INDEXNOW_JSON.write_text(json.dumps({
