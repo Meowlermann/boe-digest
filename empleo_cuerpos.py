@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import unicodedata
 import re
 
 import empleo_sueldos
@@ -82,6 +83,91 @@ def publicaciones(cuerpo: dict, regs: list[dict]) -> list[dict]:
     return sorted(por_id.values(), key=lambda p: (p["fecha"], p["id"]), reverse=True)
 
 
+RE_ANUNCIO_CONVOCATORIA = re.compile(
+    r"\bse convocan?\b|\bconvoca(?:n)?\b|\bpublica la convocatoria\b")
+RE_NO_ES_CONVOCATORIA = re.compile(
+    r"correccion de errores|desiert|\bmodifica|\bmodifican|\banula|deja sin efecto|"
+    r"\bsuspende|\bamplia|\brelacion de\b|\blistas? de\b|\badmitidos\b|\btribunal|"
+    r"\bnombra|libre designacion|provision de puestos|concurso especifico|"
+    r"concurso de traslados|\btraslados\b|concurso de meritos")
+RE_FECHA_TITULO = re.compile(
+    r"\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|"
+    r"setiembre|octubre|noviembre|diciembre) de (\d{4})\b", re.I)
+
+
+def _plano(texto: str) -> str:
+    return unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower()
+
+
+def anio_convocatoria(p: dict) -> str:
+    """Año literal de la fecha de publicación o, si no consta, de la fecha del título oficial."""
+    fecha = str(p.get("fecha") or "")
+    m = re.match(r"^(\d{4})-\d{2}-\d{2}", fecha)
+    if m:
+        return m.group(1)
+    m = RE_FECHA_TITULO.search(p.get("titulo") or "")
+    if m:
+        return m.group(1)
+    # «Resolución 160/38243/2026, de 5 de mayo, ...»: el año va en el número.
+    m = re.match(r"\s*(?:Resoluci[oó]n|Orden)\s+(?:[A-Z]+/)?\d+(?:/\d+)*/(\d{4})\b", p.get("titulo") or "")
+    return m.group(1) if m else ""
+
+
+def es_convocatoria_ingreso(p: dict) -> bool:
+    """Convocatorias que anuncian un proceso de ingreso; no ofertas, listas ni correcciones."""
+    if p.get("tipo") != "convocatoria":
+        return False
+    t = _plano(p.get("titulo") or "")
+    return bool(RE_ANUNCIO_CONVOCATORIA.search(t)) and not RE_NO_ES_CONVOCATORIA.search(t)
+
+
+def _clave_convocatoria(p: dict) -> tuple:
+    m = re.fullmatch(r"BOE-A-(\d{4})-(\d+)", p["id"])
+    return (p["anio"], int(m.group(1)) if m else 0, int(m.group(2)) if m else 0)
+
+
+def convocatorias(cuerpo: dict, regs: list[dict]) -> list[dict]:
+    salida = []
+    for p in publicaciones(cuerpo, regs):
+        if not es_convocatoria_ingreso(p):
+            continue
+        anio = anio_convocatoria(p)
+        if anio:
+            salida.append({**p, "anio": anio})
+    return sorted(salida, key=_clave_convocatoria, reverse=True)
+
+
+def anio_build(h: dict) -> str:
+    m = re.match(r"^(\d{4})-\d{2}-\d{2}", str(h.get("hoy") or ""))
+    if not m:
+        raise ValueError("Falta la fecha de generación para las páginas por oposición")
+    return m.group(1)
+
+
+def estado_anual(cuerpo: dict, regs: list[dict], anio: str) -> dict:
+    lista = [c for c in convocatorias(cuerpo, regs) if c["anio"] <= anio]
+    actuales = [c for c in lista if c["anio"] == anio]
+    if actuales:
+        return {"actual": True, "convocatoria": actuales[0]}
+    if lista:
+        return {"actual": False, "convocatoria": lista[0]}
+    return {"actual": False, "convocatoria": None}
+
+
+def linea_anual(cuerpo: dict, regs: list[dict], anio: str, esc, attr) -> str:
+    e = estado_anual(cuerpo, regs, anio)
+    c = e["convocatoria"]
+    if not c:
+        return ""
+    enlace = f'<a href="{attr(_boe(c["id"]))}">{esc(c["id"])}</a>'
+    if e["actual"]:
+        texto = f'<b>Convocatoria {esc(anio)}:</b> publicada en el BOE ({enlace}).'
+    else:
+        texto = (f'<b>Convocatoria {esc(anio)}:</b> aún no publicada en el BOE. '
+                 f'La última es la de {esc(c["anio"])} ({enlace}).')
+    return f'<p class="em-cuerpo-anual">{texto}</p>'
+
+
 def _fuente(esc, attr, ident: str, donde: str) -> str:
     return (f'<span class="em-cuerpo-fuente">Fuente: <a href="{attr(_boe(ident))}" '
             f'target="_blank" rel="noopener">{esc(ident)}</a>, {esc(donde)}.</span>')
@@ -134,14 +220,18 @@ def bloque_sueldo(cuerpo: dict, esc, attr) -> str:
     )
 
 
-def pagina(h: dict, cuerpo: dict, regs: list[dict]) -> dict:
+def pagina(h: dict, cuerpo: dict, regs: list[dict], regs_anuales: list[dict] | None = None) -> dict:
     esc, attr = h["esc_html"], h["esc_attr"]
     site = h["site_url"]
     slug = cuerpo["slug"]
     carpeta = pathlib.Path(h["carpeta"]) / slug
     url = f"{site}empleo/{slug}/"
     req = cuerpo["convocatoria_requisitos"]
-    partes = ['<div class="em-cuerpo">']
+    anio = anio_build(h)
+    historico = regs if regs_anuales is None else regs_anuales
+    estado = estado_anual(cuerpo, historico, anio)
+    meta = cuerpo["meta"].replace("{anio}", anio)
+    partes = ['<div class="em-cuerpo">', linea_anual(cuerpo, historico, anio, esc, attr)]
     partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-que"><h2 id="em-c-que">Qué es y qué hace</h2>')
     for p in cuerpo["que_es"]:
         partes.append(f'<p>{esc(p["texto"])} {_fuente(esc, attr, p["fuente"], p["donde"])}</p>')
@@ -149,7 +239,7 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict]) -> dict:
 
     partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-req"><h2 id="em-c-req">Requisitos</h2>')
     partes.append(
-        f'<p>Requisitos que recoge la última convocatoria publicada en el BOE, '
+        f'<p>{"Requisitos que recoge la última convocatoria publicada en el BOE," if not estado["convocatoria"] or estado["convocatoria"]["id"] == req["id"] else "Requisitos que recoge la convocatoria"} '
         f'<a href="{attr(_boe(req["id"]))}">{esc(req["id"])}</a> ({esc(req["base"])}). '
         f'El texto oficial es el de esa convocatoria.</p>'
     )
@@ -213,7 +303,7 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict]) -> dict:
     # La página vive en /empleo/<cuerpo>/, un nivel más abajo que /empleo/.
     plantilla = plantilla.replace('href="../', 'href="../../').replace('src="../', 'src="../../')
     jsonld = h["jsonld_script"]([
-        {"@type": "WebPage", "url": url, "name": cuerpo["h1"], "description": cuerpo["meta"],
+        {"@type": "WebPage", "url": url, "name": cuerpo["h1"], "description": meta,
          "inLanguage": "es-ES",
          "isPartOf": {"@type": "WebSite", "name": "La Tercera Cámara", "url": site}},
         {"@type": "BreadcrumbList", "itemListElement": [
@@ -224,7 +314,7 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict]) -> dict:
     ])
     h["pagina_suelta"](plantilla, carpeta, "index.html", {
         "TITLE": esc(f'{cuerpo["title"]} | La Tercera Cámara'),
-        "META_DESC": attr(cuerpo["meta"]),
+        "META_DESC": attr(meta),
         "CANONICAL": url,
         "JSONLD": jsonld,
         "EDITION_DATE": esc("Empleo público"),
@@ -242,9 +332,9 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict]) -> dict:
     return {"url": url, "lastmod": cargar()["comprobado"], "indexable": True}
 
 
-def generar(h: dict, regs: list[dict]) -> list[dict]:
+def generar(h: dict, regs: list[dict], regs_anuales: list[dict] | None = None) -> list[dict]:
     datos = cargar()
-    return [pagina(h, c, regs) for c in datos["cuerpos"]]
+    return [pagina(h, c, regs, regs_anuales) for c in datos["cuerpos"]]
 
 
 def bloque_hub(esc, attr) -> str:

@@ -1593,7 +1593,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         modo["lista"] = False
         hub_llano = False
     salidas.extend(hubs)
-    salidas.extend(empleo_cuerpos.generar(h, regs))
+    # La línea anual mira todo el estado guardado, no solo la ventana de 90 días:
+    # una convocatoria publicada este año no deja de estar publicada al salir de ella.
+    salidas.extend(empleo_cuerpos.generar(
+        {**h, "hoy": hoy}, regs,
+        [{"id": k, **v} for k, v in estado["registros"].items()]))
 
     organismos = (f'<section aria-labelledby="organismos"><h2 id="organismos">Por organismo convocante</h2>'
                   f'<p><a href="{ENLACE_ORGANISMOS}">Los {len(por_dept)} organismos que han publicado en '

@@ -5,9 +5,9 @@
     {
       "slug": "policia-nacional",
       "nombre": "Policía Nacional",
-      "title": "Oposiciones Policía Nacional 2026: requisitos y plazas",
-      "meta": "Oposiciones a la Policía Nacional: qué es el cuerpo, requisitos de la última convocatoria, plazas convocadas y publicaciones en el BOE.",
-      "h1": "Oposiciones a la Policía Nacional",
+      "title": "Oposiciones a Policía Nacional: requisitos, plazas y última convocatoria",
+      "meta": "Policía Nacional: requisitos y plazas según el BOE, y si ya se ha publicado la convocatoria de {anio}.",
+      "h1": "Oposiciones a Policía Nacional: requisitos, plazas y última convocatoria",
       "entradilla": "Qué es la Policía Nacional, requisitos y plazas de la última convocatoria publicada en el BOE, y las publicaciones de este cuerpo que recoge el sitio.",
       "que_es": [
         {
@@ -104,7 +104,8 @@
         "motivo": "La Policía Nacional no tiene un subgrupo verificado en el criterio de la guía de sueldos oficiales, y no se le atribuye el complemento específico de la relación de puestos de trabajo. No se muestra ninguna cifra de sueldo."
       },
       "patrones": [
-        "polic[ií]a nacional"
+        "polic[ií]a nacional",
+        "cuerpo nacional de polic[ií]a"
       ],
       "excluir": [],
       "publicaciones_curadas": [
@@ -116,18 +117,18 @@
         },
         {
           "id": "BOE-A-2026-15055",
-          "titulo": "Resolución de 7 de julio de 2026, de la Dirección General de la Policía, por la que se convoca oposición libre para cubrir plazas de alumnos/as de la Escuela Nacional de Policía, aspirantes a ingreso en la Escala Básica, categoría de Policía, de la Policía Nacional.",
+          "titulo": "Resolución de 7 de julio de 2026, de la Dirección General de la Policía, por la que se convoca oposición libre para cubrir plazas de alumnos/as de la Escuela Nacional de Policía, aspirantes a ingreso en la Escala Básica, categoría de Policía, del Cuerpo Nacional de Policía.",
           "tipo": "convocatoria",
-          "fecha": ""
+          "fecha": "2026-07-10"
         }
       ]
     },
     {
       "slug": "guardia-civil",
       "nombre": "Guardia Civil",
-      "title": "Oposiciones Guardia Civil 2026: requisitos y plazas",
-      "meta": "Oposiciones a la Guardia Civil: qué es el cuerpo, requisitos de la última convocatoria, plazas convocadas y publicaciones en el BOE.",
-      "h1": "Oposiciones a la Guardia Civil",
+      "title": "Oposiciones a Guardia Civil: requisitos, plazas y última convocatoria",
+      "meta": "Guardia Civil: requisitos y plazas según el BOE, y si ya se ha publicado la convocatoria de {anio}.",
+      "h1": "Oposiciones a Guardia Civil: requisitos, plazas y última convocatoria",
       "entradilla": "Qué es la Guardia Civil, requisitos y plazas de la última convocatoria publicada en el BOE, y las publicaciones de este cuerpo que recoge el sitio.",
       "que_es": [
         {
@@ -264,18 +265,18 @@
         },
         {
           "id": "BOE-A-2026-9982",
-          "titulo": "Resolución 160/38243/2026, de 5 de mayo, por la que se convocan pruebas selectivas para el ingreso por acceso directo en la Escala de Cabos y Guardias de la Guardia Civil.",
+          "titulo": "Resolución 160/38243/2026, de 5 de mayo, de la Dirección General de la Guardia Civil, por la que se convocan pruebas selectivas para ingreso en los centros docentes de formación para la incorporación a la Escala de Cabos y Guardias del Cuerpo de la Guardia Civil.",
           "tipo": "convocatoria",
-          "fecha": ""
+          "fecha": "2026-05-08"
         }
       ]
     },
     {
       "slug": "agentes-hacienda-publica",
       "nombre": "Agentes de la Hacienda Pública",
-      "title": "Oposiciones Agentes de la Hacienda Pública: requisitos y plazas",
-      "meta": "Oposiciones a Agentes de la Hacienda Pública: qué es la especialidad, requisitos de la última convocatoria, plazas y sueldo oficial del subgrupo C1.",
-      "h1": "Oposiciones a Agentes de la Hacienda Pública",
+      "title": "Oposiciones a Agentes de la Hacienda Pública: requisitos, plazas y última convocatoria",
+      "meta": "Agentes de la Hacienda Pública: requisitos, plazas y sueldo según el BOE, y si ya se ha publicado la convocatoria de {anio}.",
+      "h1": "Oposiciones a Agentes de la Hacienda Pública: requisitos, plazas y última convocatoria",
       "entradilla": "Qué es la especialidad de Agentes de la Hacienda Pública, requisitos y plazas de la última convocatoria publicada en el BOE, y el sueldo oficial del subgrupo C1.",
       "que_es": [
         {
@@ -346,7 +347,14 @@
         "agentes de la hacienda p[uú]blica"
       ],
       "excluir": [],
-      "publicaciones_curadas": []
+      "publicaciones_curadas": [
+        {
+          "id": "BOE-A-2026-26950",
+          "titulo": "Resolución de 3 de diciembre de 2026, de la Presidencia de la Agencia Estatal de Administración Tributaria, por la que se convocan procesos selectivos para ingreso, por el sistema general de acceso libre y promoción interna, en el Cuerpo General Administrativo de la Administración del Estado, especialidad de Agentes de la Hacienda Pública.",
+          "tipo": "convocatoria",
+          "fecha": "2026-12-23"
+        }
+      ]
     }
   ]
 }
