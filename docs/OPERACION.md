@@ -95,8 +95,37 @@ en el grupo `escritura-datos`, de uno en uno. Los render van en
 `publicar-render`, para que un push de código no cancele una edición. Los
 despliegues comparten el grupo `pages`.
 
-Una prueba lanzada desde otra rama escribe en `datos-pruebas` (parte de
-`datos` sin tocarla) y no se despliega.
+Solo se despliega desde `main` (`github.ref == 'refs/heads/main'`), en cualquier
+modo y desde cualquier disparador. El trabajo `desplegar`, que también avisa a
+IndexNow, se omite en cualquier otra rama o etiqueta. Si allí se lanzó con
+`desplegar=true`, el registro y el resumen dicen que no se ha desplegado.
+Una prueba en modo `diario` o `archivo` lanzada desde otra rama escribe en
+`datos-pruebas` (se creó partiendo de `datos`, sin tocarla) y no se despliega.
+
+### Vista previa de otra rama
+
+La rama tiene que contener esta versión de `publicar.yml`. Fuera de las
+ventanas bloqueadas y sin otras ejecuciones de Actions:
+
+```bash
+gh workflow run publicar.yml -R Meowlermann/boe-digest --ref rediseno/sala-y-diario -f modo=render -F desplegar=false
+```
+
+También desde **Actions › Publicar › Run workflow**, eligiendo la rama,
+`modo` = `render` y desmarcando `desplegar`. La ejecución lee, sin escribir,
+los datos actuales de `datos`, construye y verifica el sitio, y sube el
+artefacto `vista-previa`, que se conserva 7 días. No despliega, no avisa a
+IndexNow y no usa servicios externos. Si hay un hallazgo grave, no se sube.
+Para descargarla y abrirla en local:
+
+```bash
+gh run download <id-de-la-ejecución> -R Meowlermann/boe-digest -n vista-previa -D /tmp/vista-previa
+python3 -m http.server 8000 --directory /tmp/vista-previa
+```
+
+Los render de otras ramas van en su propia cola
+(`publicar-render-<referencia>`), separada de `publicar-render`, que sigue
+usando `main`.
 
 Antes de fusionar una PR: la integración continua (`ci.yml`) tiene que estar
 en verde. Desde el 29-12-2026, por decisión del dueño, basta un APTA del cliente
