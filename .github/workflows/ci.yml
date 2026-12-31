@@ -1,7 +1,8 @@
 name: Integración continua
 
 # Comprueba cada PR contra main o contra la rama de integración del rediseño
-sala-y-diario) antes de fusionar, y cada push a esa rama de integración: que todo compila, que las$/sala-y-diario) antes de fusionar, y cada push a esa rama de integración: que todo compila, que las
+# (rediseno/sala-y-diario) antes de fusionar, y cada push a esa rama de
+# integración: que todo compila, que las
 # pruebas pasan, que el sitio se regenera entero sin red desde data/ y state/
 # y que el resultado pasa tools/verificar.py. Nunca hace commit ni push: lo que
 # genera el render se queda en la máquina del job.
