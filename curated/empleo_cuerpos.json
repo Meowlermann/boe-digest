@@ -12,16 +12,19 @@
       "que_es": [
         {
           "texto": "La Policía Nacional es el Cuerpo Nacional de Policía. Es un cuerpo armado de carácter civil, dependiente del Ministerio del Interior.",
+          "articulo": "9",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo noveno"
         },
         {
-          "texto": "Trabaja sobre todo en las capitales de provincia y en los núcleos urbanos. Protege el libre ejercicio de los derechos y las libertades y garantiza la seguridad ciudadana.",
+          "texto": "Trabaja en las capitales de provincia y en los municipios y zonas urbanas que determine el Gobierno. Allí protege los derechos y las libertades y garantiza la seguridad ciudadana.",
+          "articulo": "11",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo once"
         },
         {
-          "texto": "También expide el documento nacional de identidad y los pasaportes, y controla la entrada y la salida del territorio nacional.",
+          "texto": "También expide el documento nacional de identidad y los pasaportes, controla la entrada y la salida del país e investiga los delitos relacionados con las drogas.",
+          "articulo": "12",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo doce"
         }
@@ -127,7 +130,7 @@
         }
       ],
       "resumen": {
-        "trabajo": "Protege derechos y libertades y garantiza la seguridad ciudadana.",
+        "trabajo": "Trabaja sobre todo en las ciudades y expide el DNI y los pasaportes.",
         "trabajo_fuente": "BOE-A-1986-6859",
         "trabajo_donde": "Ley Orgánica 2/1986, artículos once y doce",
         "plazas_etiqueta": "plazas convocadas para Policía",
@@ -162,16 +165,19 @@
       "que_es": [
         {
           "texto": "La Guardia Civil es un cuerpo armado de carácter militar. Depende del Ministerio del Interior en sus funciones de seguridad ciudadana y del Ministerio de Defensa en las misiones militares.",
+          "articulo": "9",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo noveno"
         },
         {
-          "texto": "Trabaja sobre todo fuera de las ciudades y en el mar territorial. Protege el libre ejercicio de los derechos y las libertades y garantiza la seguridad ciudadana.",
+          "texto": "Actúa en el territorio que no tiene asignado la Policía Nacional, sobre todo en zonas rurales, y en el mar territorial. Allí protege los derechos y las libertades y garantiza la seguridad ciudadana.",
+          "articulo": "11",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo once"
         },
         {
-          "texto": "También se ocupa de armas y explosivos, del resguardo fiscal del Estado, es decir, de la vigilancia para evitar el fraude en aduanas y fronteras, y del tráfico en las carreteras.",
+          "texto": "También vigila el tráfico en las carreteras entre poblaciones, controla las armas y los explosivos, lucha contra el contrabando y protege la naturaleza.",
+          "articulo": "12",
           "fuente": "BOE-A-1986-6859",
           "donde": "Ley Orgánica 2/1986, artículo doce"
         }
@@ -303,9 +309,9 @@
         }
       ],
       "resumen": {
-        "trabajo": "Protege derechos y libertades y garantiza la seguridad ciudadana.",
+        "trabajo": "Cuerpo militar: trabaja sobre todo en zonas rurales y en carreteras entre poblaciones.",
         "trabajo_fuente": "BOE-A-1986-6859",
-        "trabajo_donde": "Ley Orgánica 2/1986, artículos once y doce",
+        "trabajo_donde": "Ley Orgánica 2/1986, artículos nueve, once y doce",
         "plazas_etiqueta": "plazas convocadas para Guardia Civil",
         "edad": "18 años cumplidos en 2026 y no cumplir 41 durante 2026.",
         "edad_fuente": "BOE-A-2026-9982",
@@ -324,9 +330,14 @@
       "entradilla": "",
       "que_es": [
         {
-          "texto": "Agentes de la Hacienda Pública es una especialidad del Cuerpo General Administrativo de la Administración del Estado. La convocatoria la dirige a las necesidades de personal de la Agencia Estatal de Administración Tributaria.",
+          "texto": "Los Agentes de la Hacienda Pública trabajan en la Agencia Estatal de Administración Tributaria y pertenecen al Cuerpo General Administrativo de la Administración del Estado.",
           "fuente": "BOE-A-2026-26950",
           "donde": "encabezamiento y base 2.2"
+        },
+        {
+          "texto": "Según su convocatoria, sus tareas incluyen ayudar a los contribuyentes, comprobar declaraciones, inspeccionar los impuestos, cobrar deudas con Hacienda y tramitar asuntos de aduanas.",
+          "fuente": "BOE-A-2026-26950",
+          "donde": "base 6.2, segundo ejercicio, y anexo I, materias específicas"
         }
       ],
       "convocatoria_requisitos": {
@@ -341,12 +352,12 @@
           "donde": "base 3.2"
         },
         {
-          "texto": "Tener la capacidad funcional para hacer las tareas.",
+          "texto": "Tener la capacidad física y psíquica necesaria para hacer el trabajo.",
           "fuente": "BOE-A-2026-26950",
           "donde": "base 3.3"
         },
         {
-          "texto": "Tener 16 años cumplidos y no pasar, en su caso, de la edad máxima de jubilación forzosa.",
+          "texto": "Tener 16 años cumplidos y no haber llegado a la edad de jubilación forzosa.",
           "fuente": "BOE-A-2026-26950",
           "donde": "base 3.4"
         },
@@ -361,7 +372,7 @@
           "donde": "base 3.7"
         },
         {
-          "texto": "Para la promoción interna, es decir, para quien ya trabaja en la Administración y quiere pasar a este cuerpo: ser funcionario de carrera de un cuerpo del subgrupo C dos de la Administración General del Estado o de los cuerpos postales, o de otro cuerpo del subgrupo C dos si tiene destino definitivo en la Administración General del Estado; o ser personal laboral fijo del grupo profesional uno del área de información y asistencia de la Agencia Tributaria. En todos los casos, llevar al menos dos años de servicio activo.",
+          "texto": "Para acceder por promoción interna, dirigida a quienes ya trabajan en la Administración: ser funcionario de carrera de un cuerpo del subgrupo C2 de la Administración General del Estado o de los cuerpos postales, o de otro cuerpo del subgrupo C2 si se tiene un puesto definitivo en la Administración General del Estado; o ser personal laboral fijo del grupo profesional I1 del área de información y asistencia de la Agencia Tributaria. En todos los casos, llevar al menos dos años de servicio activo.",
           "fuente": "BOE-A-2026-26950",
           "donde": "bases 3.9 a 3.11"
         }
@@ -372,16 +383,16 @@
           "valor": "1.065",
           "fuente": "BOE-A-2026-26950",
           "donde": "base 2.2",
-          "detalle": "De ellas, 144 se reservan a personas con una discapacidad del 33 por 100 o más.",
+          "detalle": "De ellas, 144 se reservan a personas con una discapacidad del 33 % o más.",
           "grupo": "convocadas",
           "donde_reserva": "base 2.3"
         },
         {
-          "etiqueta": "Plazas convocadas por promoción interna, para quien ya es funcionario",
+          "etiqueta": "Plazas convocadas por promoción interna, para quienes ya trabajan en la Administración",
           "valor": "500",
           "fuente": "BOE-A-2026-26950",
           "donde": "base 2.2",
-          "detalle": "De ellas, 40 se reservan a personas con una discapacidad del 33 por 100 o más.",
+          "detalle": "De ellas, 40 se reservan a personas con una discapacidad del 33 % o más.",
           "grupo": "convocadas",
           "donde_reserva": "base 2.3"
         }
@@ -404,10 +415,10 @@
         }
       ],
       "resumen": {
-        "trabajo": "Trabajan en la Agencia Tributaria.",
+        "trabajo": "En la Agencia Tributaria, sus tareas incluyen revisar declaraciones, cobrar deudas y tramitar aduanas.",
         "trabajo_fuente": "BOE-A-2026-26950",
-        "trabajo_donde": "encabezamiento",
-        "plazas_etiqueta": "plazas convocadas por acceso libre",
+        "trabajo_donde": "base 6.2, segundo ejercicio, y anexo I, materias específicas",
+        "plazas_etiqueta": "plazas convocadas para nuevos aspirantes",
         "edad": "16 años cumplidos, sin pasar de la jubilación forzosa.",
         "edad_fuente": "BOE-A-2026-26950",
         "edad_donde": "base 3.4",
@@ -430,6 +441,9 @@
     "destino_mes": "486,71",
     "destino_anual": "6.813,94",
     "total_anual": "19.734,76",
+    "total_min_anual": "19.324,84",
+    "total_max_anual": "22.250,84",
+    "niveles_norma": "BOE-A-2023-25758",
     "destino_min_anual": "6.404,02",
     "destino_max_anual": "9.330,02",
     "nivel": "17",

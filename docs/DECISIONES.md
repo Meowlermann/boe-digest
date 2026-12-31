@@ -187,3 +187,9 @@ La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones l
 - Las plazas convocadas y las autorizadas en la oferta se muestran por separado y no se suman.
 - El sueldo de Policía Nacional y Guardia Civil usa las cifras de Hacienda de 2027: sueldo base de C1 y complemento de destino del nivel 17. El total anual es el que publica Hacienda para sueldo base y complemento de destino, sin trienios; no se calcula. Se indica lo que no incluye y lo que se cobra durante la academia. Agentes de la Hacienda Pública mantiene el sueldo base de C1 y el intervalo de complemento de destino de C1, con el mismo año y el enlace a la tabla de Hacienda.
 - Los H1 pasan a «Oposiciones a {cuerpo}» para que las tres páginas usen el mismo estilo de titular. El título SEO no cambia.
+
+## Empleo: presentación del sueldo en las páginas por oposición (informe 97, 2026-12-31)
+
+- Las tres páginas destacan sueldo base y complemento de destino. Todos los totales se copian de la columna C1 de «TOTAL SUELDO Y COMPLEMENTO DE DESTINO (Sin Trienios)», página 1 de la tabla oficial de Hacienda de 2027: nivel 17, 19.734,76 €; niveles 16 y 22, 19.324,84 € y 22.250,84 €. Nunca se calcula un total.
+- Policía Nacional y Guardia Civil indican que el sueldo real es mayor porque el Real Decreto 950/2005 les reconoce un complemento específico general según su categoría (artículo 4). Agentes de la Hacienda Pública usa la fórmula «el sueldo total incluye más conceptos».
+- Las referencias del resumen quedan al final de cada sección correspondiente. El trabajo de Agentes de la Hacienda Pública se describe con las materias específicas de su convocatoria.

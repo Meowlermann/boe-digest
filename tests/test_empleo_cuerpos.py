@@ -250,7 +250,7 @@ class TestRediseno(unittest.TestCase):
             with self.subTest(slug=slug):
                 for cifra in ("941,16", "12.920,82", "486,71", "6.813,94", "19.734,76"):
                     self.assertIn(cifra, cuerpo)
-                self.assertIn("Qué no incluye", cuerpo)
+                self.assertIn("Otros pagos no incluidos", cuerpo)
                 self.assertIn("academia", cuerpo.lower())
                 self.assertNotIn("sueldo completo</", cuerpo)
 
@@ -259,6 +259,47 @@ class TestRediseno(unittest.TestCase):
         self.assertIn("min-height:44px", css.replace(" ", ""))
         self.assertIn(".em-cuerpo-saltos a", css)
         self.assertIn("nav.miga a", css)
+
+
+    def test_sueldo_mismo_criterio_y_avisos(self):
+        for hoy in ("2026-12-31", "2027-01-01"):
+            paginas = self.pintar(hoy)
+            trabajos = []
+            for slug, frag in paginas.items():
+                cuerpo = frag["CUERPO"]
+                with self.subTest(hoy=hoy, slug=slug):
+                    resumen = cuerpo.split('<section class="em-cuerpo-resumen"', 1)[1].split("</section>", 1)[0]
+                    sueldo = cuerpo.split('id="em-c-sueldo"', 1)[1].split("</section>", 1)[0]
+                    destacado = resumen.split('class="cifra cifra-sueldo"', 1)[1].split('class="cifra-aviso"', 1)[0]
+                    self.assertIn("al año: sueldo base y complemento de destino", destacado)
+                    self.assertNotIn("12.920,82", destacado)
+                    aviso = re.search(r'<li class="cifra-aviso">(.*?)</li>', resumen).group(1)
+                    self.assertLess(sueldo.index(aviso), sueldo.index('<dl class="em-sueldos-dl'))
+                    self.assertNotIn("ni el general ni el singular", sueldo)
+                    if slug == "agentes-hacienda-publica":
+                        self.assertIn("19.324,84", destacado)
+                        self.assertIn("22.250,84", destacado)
+                        self.assertIn("el nivel depende del puesto", destacado)
+                        self.assertIn("el sueldo total incluye más conceptos", aviso)
+                        self.assertNotIn("es mayor", aviso)
+                        self.assertIn("comprobar declaraciones", cuerpo)
+                        self.assertIn("BOE-A-2023-25758", sueldo)
+                    else:
+                        self.assertIn("19.734,76", destacado)
+                        self.assertIn("el sueldo real es mayor", aviso)
+                        self.assertIn("Ley Orgánica 2/1986, artículo 11", cuerpo)
+                        self.assertIn("Ley Orgánica 2/1986, artículo 12", cuerpo)
+                    trabajos.append(re.search(r'<p class="em-cuerpo-trabajo">(.*?)</p>', resumen).group(1))
+            self.assertEqual(len(set(trabajos)), 3)
+
+    def test_importes_no_separan_el_euro(self):
+        css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".em-importe{white-space:nowrap}", css)
+        for frag in self.pintar("2026-12-31").values():
+            importes = re.findall(r'<span class="em-importe">(.*?)</span></span>', frag["CUERPO"])
+            self.assertTrue(importes)
+            for importe in importes:
+                self.assertTrue(importe.endswith("&nbsp;€"), importe)
 
 
 if __name__ == "__main__":

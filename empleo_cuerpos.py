@@ -225,6 +225,26 @@ def _enlace_tabla(esc, attr) -> str:
             f'Tabla oficial de Hacienda de {esc(s["anio"])} →</a>')
 
 
+def _euros(esc, valor: str, ident: str) -> str:
+    return f'<span class="em-importe">{_cifra(esc, valor, ident)}&nbsp;€</span>'
+
+
+def _importe_resumen(esc, cuerpo: dict) -> str:
+    """Importes copiados de la tabla oficial de Hacienda; nunca se suman."""
+    s = _sueldo()
+    norma = s["norma_id"]
+    if cuerpo["sueldo"]["tipo"] == "nivel17":
+        return _euros(esc, s["total_anual"], norma)
+    return (f'{_euros(esc, s["total_min_anual"], norma)} '
+            f'<span class="em-rango-a">a&nbsp;{_euros(esc, s["total_max_anual"], norma)}</span>')
+
+
+def _aviso_corto(cuerpo: dict) -> str:
+    if cuerpo["sueldo"]["tipo"] == "nivel17":
+        return "Sin complementos específicos, productividad ni trienios: el sueldo real es mayor"
+    return "Sin complementos específicos, productividad ni trienios: el sueldo total incluye más conceptos"
+
+
 def bloque_resumen(h: dict, cuerpo: dict, historico: list[dict], anio: str, esc, attr) -> str:
     r = cuerpo["resumen"]
     estado = estado_anual(cuerpo, historico, anio)
@@ -239,26 +259,22 @@ def bloque_resumen(h: dict, cuerpo: dict, historico: list[dict], anio: str, esc,
         '</li>'
     ]
     if cuerpo["sueldo"]["tipo"] == "nivel17":
-        cifras.append(
-            '<li class="cifra">'
-            f'<span class="cifra-valor">{_cifra(esc, s["total_anual"], s["norma_id"])} €</span>'
-            '<span class="cifra-etiqueta">al año: sueldo base y complemento de destino</span>'
-            f'<span class="cifra-nota">Bruto, {esc(s["anio"])}, sin trienios</span>'
-            '</li>'
-        )
+        nota = f'Bruto, {esc(s["anio"])}.'
     else:
-        cifras.append(
-            '<li class="cifra">'
-            f'<span class="cifra-valor">{_cifra(esc, s["base_anual"], s["norma_id"])} €</span>'
-            '<span class="cifra-etiqueta">al año: solo el sueldo base</span>'
-            f'<span class="cifra-nota">Bruto, {esc(s["anio"])}, sin complementos</span>'
-            '</li>'
-        )
+        nota = f'Bruto, {esc(s["anio"])}. Varía porque el nivel depende del puesto.'
+    cifras.append(
+        '<li class="cifra cifra-sueldo">'
+        f'<span class="cifra-valor">{_importe_resumen(esc, cuerpo)}</span>'
+        '<span class="cifra-etiqueta">al año: sueldo base y complemento de destino</span>'
+        f'<span class="cifra-nota">{nota}</span>'
+        '</li>'
+    )
+    cifras.append(f'<li class="cifra-aviso">{esc(_aviso_corto(cuerpo))}.</li>')
     partes = [
         '<section class="em-cuerpo-resumen" aria-labelledby="em-c-resumen">',
         '<h2 id="em-c-resumen" class="em-cuerpo-resumen-t">En 10 segundos</h2>',
         f'<p class="em-cuerpo-trabajo">{esc(r["trabajo"])}</p>',
-        f'<ul class="cifras-clave em-cuerpo-cifras" data-n="{len(cifras)}">{"".join(cifras)}</ul>',
+        f'<ul class="cifras-clave em-cuerpo-cifras em-cuerpo-cifras-{esc(cuerpo["sueldo"]["tipo"])}" data-n="2">{"".join(cifras)}</ul>',
         '<dl class="em-cuerpo-datos">',
         f'<div><dt>Edad</dt><dd>{_marcar(esc, r["edad"], r["edad_fuente"])}</dd></div>',
         f'<div><dt>Estudios</dt><dd>{_marcar(esc, r["estudios"], r["estudios_fuente"])}</dd></div>',
@@ -275,16 +291,6 @@ def bloque_resumen(h: dict, cuerpo: dict, historico: list[dict], anio: str, esc,
     elif anual:
         partes.append(anual)
     partes.append("</dl>")
-    bases = []
-    for ident, donde in ((r["edad_fuente"], r["edad_donde"]), (r["estudios_fuente"], r["estudios_donde"]), (plazas["fuente"], plazas["donde"])):
-        if ident not in [x[0] for x in bases]:
-            bases.append([ident, [donde]])
-        else:
-            for item in bases:
-                if item[0] == ident and donde not in item[1]:
-                    item[1].append(donde)
-    fuente_txt = "; ".join(f'{_ref(esc, attr, ident)}, {esc(", ".join(dondes))}' for ident, dondes in bases)
-    partes.append(f'<p class="em-cuerpo-base">Edad, estudios y plazas: {fuente_txt}.</p>')
     saltos = [
         ("#em-c-plazas", "Plazas"),
         ("#em-c-req", "Requisitos"),
@@ -324,7 +330,7 @@ def bloque_plazas(cuerpo: dict, esc, attr) -> str:
     fuentes = [(p["fuente"], p["donde"]) for p in convocadas]
     if oferta:
         partes.append('<h3>Plazas autorizadas en la oferta de empleo público</h3>')
-        partes.append('<p>La oferta de empleo público es la norma que autoriza cuántas plazas puede haber ese año. No abre por sí sola el proceso: eso lo hace la convocatoria. Estas cifras no se suman a las convocadas.</p>')
+        partes.append('<p>La oferta de empleo público es la norma que autoriza cuántas plazas puede haber ese año. No abre por sí sola el proceso: eso lo hace la convocatoria. Son independientes de las plazas convocadas.</p>')
         partes.append('<ul class="em-cuerpo-plazas">')
         partes.extend(_fila_plaza(esc, p) for p in oferta)
         partes.append("</ul>")
@@ -339,16 +345,19 @@ def bloque_requisitos(cuerpo: dict, estado: dict, esc, attr) -> str:
     partes = ['<section class="em-cuerpo-sec" id="em-c-req" aria-labelledby="em-c-req-t">',
               '<h2 id="em-c-req-t">Requisitos</h2>']
     conv = estado.get("convocatoria")
+    ref = _ref(esc, attr, req["id"])
     if conv and conv["id"] != req["id"]:
-        intro = "Requisitos de la convocatoria"
+        intro = f"Estos requisitos corresponden a la convocatoria {ref}."
     else:
-        intro = "Para presentarse, la última convocatoria publicada en el BOE pide"
-    partes.append(
-        f'<p>{intro} {_ref(esc, attr, req["id"])}. El texto oficial es el de esa convocatoria.</p>'
-    )
+        intro = f"La última convocatoria publicada en el BOE ({ref}) establece estos requisitos."
+    partes.append(f"<p>{intro} Prevalece siempre el texto oficial.</p>")
+    partes.append('<ul class="em-cuerpo-lista">')
     partes.append('<ul class="em-cuerpo-lista">')
     for item in cuerpo["requisitos"]:
         partes.append(f'<li>{_marcar(esc, item["texto"], item["fuente"])}</li>')
+        for codigo in ("C2", "I1"):
+            marca = f'<span class="em-cifra" data-fuente="{attr(item["fuente"])}">{codigo}</span>'
+            partes[-1] = partes[-1].replace(f" {codigo}", " " + marca)
     partes.append("</ul>")
     partes.append(_fuentes_seccion(esc, attr, [(i["fuente"], i["donde"]) for i in cuerpo["requisitos"]]))
     partes.append("</section>")
@@ -363,20 +372,20 @@ def bloque_sueldo(cuerpo: dict, esc, attr) -> str:
               '<h2 id="em-c-sueldo-t">Sueldo</h2>']
     if tipo == "nivel17":
         if cuerpo["slug"] == "policia-nacional":
-            clasif = ("A efectos de sueldo, la Escala Básica de la Policía Nacional está en el subgrupo C1, "
-                      "el grupo de los puestos que piden Bachiller o Técnico.")
+            clasif = ("El sueldo de partida de la Policía Nacional, en la categoría de Policía (Escala Básica), "
+                      "corresponde al subgrupo C1, para el que normalmente se pide Bachiller o Técnico.")
             clasif_fuente = ("BOE-A-2015-8468", "Ley Orgánica 9/2015, artículo 17, apartado 3, letra c")
         else:
-            clasif = ("A efectos de sueldo, de Cabo Mayor a Guardia Civil se aplica el subgrupo C1, "
-                      "el grupo de los puestos que piden Bachiller o Técnico.")
+            clasif = ("El sueldo desde Guardia Civil hasta Cabo Mayor corresponde al subgrupo C1, "
+                      "para el que normalmente se pide Bachiller o Técnico.")
             clasif_fuente = ("BOE-A-2014-12408", "Ley 29/2014, artículo 105, apartado 2")
-        partes.append(f'<p>{esc(clasif)} El complemento de destino de Policía y de Guardia Civil es el del nivel {_marcar(esc, s["nivel"], "BOE-A-2005-13122")}.</p>')
         partes.append(
-            '<p class="em-cuerpo-sueldo-principal">'
-            f'<span class="em-cuerpo-sueldo-cifra">{_cifra(esc, s["total_anual"], norma)} €</span> '
-            f'al año en {esc(s["anio"])}. Es el total de sueldo base y complemento de destino del nivel '
-            f'{_marcar(esc, s["nivel"], "BOE-A-2005-13122")} que publica Hacienda, sin trienios. '
-            'Es un importe bruto.</p>'
+            f'<p>{esc(clasif)} La categoría de entrada tiene asignado el nivel '
+            f'{_marcar(esc, s["nivel"], "BOE-A-2005-13122")}.</p>'
+        )
+        explicacion = (
+            f'Es el importe bruto anual de {esc(s["anio"])} que publica Hacienda para el nivel '
+            f'{_marcar(esc, s["nivel"], "BOE-A-2005-13122")}, es decir, antes de impuestos y otros descuentos.'
         )
         filas = [
             ("Sueldo base mensual", f'{s["base_mes"]} €'),
@@ -387,49 +396,79 @@ def bloque_sueldo(cuerpo: dict, esc, attr) -> str:
         fuentes = [
             (norma, f'{s["norma"]}, {s["norma_donde"]}'),
             (clasif_fuente[0], clasif_fuente[1]),
-            ("BOE-A-2005-13122", "Real Decreto 950/2005, anexo II"),
+            ("BOE-A-2005-13122", "Real Decreto 950/2005, artículo 4, artículo 5 y anexo II"),
         ]
-    else:
-        partes.append(
-            '<p>Los Agentes de la Hacienda Pública están en el subgrupo C1, el grupo de los puestos '
-            'que piden Bachiller o Técnico. El complemento de destino depende del puesto.</p>'
+        detalle = (
+            '<p class="em-cuerpo-aviso"><b>Otros pagos no incluidos.</b> '
+            'En activo, policías y guardias civiles cobran además un complemento específico por el riesgo '
+            'y la dedicación de su trabajo. Una parte depende de su categoría y, en algunos puestos, hay otra '
+            'por sus condiciones particulares. También pueden cobrar por un rendimiento especial (productividad), '
+            'por antigüedad (trienios) o por vivir en determinados lugares. Durante la formación en la academia, '
+            'se aplica el sueldo que se explica a continuación.</p>'
         )
+    else:
+        niveles = s["niveles_norma"]
         partes.append(
-            '<p class="em-cuerpo-sueldo-principal">'
-            f'<span class="em-cuerpo-sueldo-cifra">{_cifra(esc, s["base_anual"], norma)} €</span> '
-            f'al año en {esc(s["anio"])}. Es solo el sueldo base del subgrupo C1, en '
-            f'{_marcar(esc, "14", norma)} pagas. No incluye el complemento de destino ni otros complementos. '
-            'Es un importe bruto.</p>'
+            '<p>Los Agentes de la Hacienda Pública pertenecen al subgrupo C1, para el que normalmente se pide '
+            'Bachiller o Técnico. Se muestra un intervalo porque el nivel depende del puesto: en este subgrupo '
+            f'va del {_cifra(esc, s["nivel_min"], niveles)} al {_cifra(esc, s["nivel_max"], niveles)}.</p>'
+        )
+        explicacion = (
+            f'Son los importes brutos anuales de {esc(s["anio"])} que publica Hacienda para los niveles '
+            f'{_cifra(esc, s["nivel_min"], niveles)} y {_cifra(esc, s["nivel_max"], niveles)}, '
+            'es decir, antes de impuestos y otros descuentos.'
         )
         filas = [
             ("Sueldo base mensual", f'{s["base_mes"]} €'),
             ("Sueldo base anual, en 14 pagas", f'{s["base_anual"]} €'),
-            (f'Complemento de destino anual, niveles {s["nivel_min"]} a {s["nivel_max"]}',
-             f'de {s["destino_min_anual"]} € a {s["destino_max_anual"]} €'),
+            (f'Complemento de destino anual del nivel {s["nivel_min"]}', f'{s["destino_min_anual"]} €'),
+            (f'Complemento de destino anual del nivel {s["nivel_max"]}', f'{s["destino_max_anual"]} €'),
         ]
-        fuentes = [(norma, f'{s["norma"]}, {s["norma_donde"]}')]
-    partes.append('<dl class="em-sueldos-dl">')
-    for etq, val in filas:
-        partes.append(f'<dt>{_marcar(esc, etq, norma)}</dt><dd>{_marcar(esc, val, norma)}</dd>')
+        fuentes = [
+            (norma, f'{s["norma"]}, {s["norma_donde"]}'),
+            (niveles, "Real Decreto-ley 6/2023, disposición transitoria sexta"),
+        ]
+        detalle = (
+            '<p class="em-cuerpo-aviso"><b>Otros pagos no incluidos.</b> '
+            'El sueldo total incluye más conceptos. Según el puesto, puede cobrarse una cantidad adicional '
+            'por sus condiciones particulares (complemento específico). También puede haber pagos por un '
+            'rendimiento especial (productividad), por antigüedad (trienios) o por vivir en determinados lugares.</p>'
+        )
+
+    partes.append(
+        '<p class="em-cuerpo-sueldo-principal">'
+        f'<span class="em-cuerpo-sueldo-cifra {"em-cuerpo-rango" if tipo != "nivel17" else ""}">{_importe_resumen(esc, cuerpo)}</span> '
+        f'{explicacion}</p>'
+    )
+    partes.append(f'<p class="em-cuerpo-aviso em-cuerpo-aviso-corto"><b>{esc(_aviso_corto(cuerpo))}.</b></p>')
+    partes.append(
+        '<p>Incluye el sueldo base y el complemento de destino. El sueldo base es el mismo para todo el subgrupo; '
+        'el complemento de destino es una cantidad adicional que depende del nivel del puesto. '
+        'Los importes anuales comprenden los doce meses y las dos pagas extraordinarias.</p>'
+    )
+    partes.append('<dl class="em-sueldos-dl em-cuerpo-sueldos">')
+    for n, (etq, val) in enumerate(filas):
+        fuente_etq = norma
+        if tipo != "nivel17" and n >= 2:
+            fuente_etq = s["niveles_norma"]
+        elif tipo == "nivel17" and n >= 2 and "nivel" in etq:
+            fuente_etq = "BOE-A-2005-13122"
+        valor = _marcar(esc, val, norma).replace(" €", "&nbsp;€")
+        partes.append(f'<dt>{_marcar(esc, etq, fuente_etq)}</dt><dd>{valor}</dd>')
     partes.append("</dl>")
     partes.append(
         f'<p>Importes de las tablas oficiales de Hacienda de {esc(s["anio"])}, '
-        f'con efectos desde el {esc(s["desde"])}. {_enlace_tabla(esc, attr)}</p>'
+        f'aplicables desde el {esc(s["desde"])}. {_enlace_tabla(esc, attr)}</p>'
     )
-    partes.append(
-        '<p class="em-cuerpo-aviso"><b>Qué no incluye.</b> No incluye el complemento específico, '
-        'ni el general ni el singular, ni la productividad, ni los trienios, ni las indemnizaciones '
-        'por residencia. No es el sueldo completo.</p>'
-    )
+    partes.append(detalle)
     if tipo == "nivel17":
         if cuerpo["slug"] == "policia-nacional":
             academia = ("Durante el curso en la escuela, quien está en prácticas cobra, por lo general, "
                         "el sueldo y las pagas extraordinarias del grupo de la categoría a la que aspira.")
             academia_fuente = ("BOE-A-2013-10494", "Real Decreto 741/2013, artículo 2")
         else:
-            academia = ("Durante el curso en el centro de formación, el alumnado de acceso directo a la "
-                        "Escala de Cabos y Guardias cobra el sueldo y las pagas extraordinarias del empleo "
-                        "de Guardia Civil.")
+            academia = ("Durante el curso en el centro de formación, quienes acceden directamente a la "
+                        "Escala de Cabos y Guardias cobran el sueldo y las pagas extraordinarias de un guardia civil.")
             academia_fuente = ("BOE-A-2018-3764", "Real Decreto 131/2018, reglamento, artículo 81, apartado 2")
         partes.append(f'<p><b>En la academia.</b> {esc(academia)}</p>')
         fuentes.append(academia_fuente)
@@ -507,7 +546,10 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict], regs_anuales: list[dict] | N
 
     partes.append('<section class="em-cuerpo-sec" id="em-c-que" aria-labelledby="em-c-que-t"><h2 id="em-c-que-t">Qué es y qué hace</h2>')
     for p in cuerpo["que_es"]:
-        partes.append(f'<p>{esc(p["texto"])}</p>')
+        articulo = ""
+        if p.get("articulo"):
+            articulo = f' <span class="em-cuerpo-articulo">(Ley Orgánica 2/1986, artículo {esc(p["articulo"])})</span>'
+        partes.append(f'<p>{esc(p["texto"])}{articulo}</p>')
     partes.append(_fuentes_seccion(esc, attr, [(p["fuente"], p["donde"]) for p in cuerpo["que_es"]]))
     partes.append("</section>")
 
