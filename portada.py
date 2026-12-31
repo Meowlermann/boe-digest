@@ -156,8 +156,7 @@ def render_puerta_entrada(
     accesos = [_acceso("/empleo/", "Empleo público", "Oposiciones, plazas y sueldos")]
     if lista_temas:
         primero = lista_temas[0]
-        descripcion = ", ".join(t["etiqueta"] for t in lista_temas[:2])
-        accesos.append(_acceso(primero["href"], "Lo que te cambia", descripcion))
+        accesos.append(_acceso(primero["href"], primero["etiqueta"], "Lo que te cambia"))
     accesos.append(_acceso("/investidura/", "Cortes", "Investidura y Gobierno en funciones"))
     accesos.append(_acceso("#h-boe", "El BOE de hoy", "Las disposiciones que publica el Estado"))
 
@@ -318,8 +317,54 @@ def render_cifras_portada(
         nuevo = (f'<span class="cifra-nota"><a href="{_attr(destino)}">{_esc(accion)}'
                  '&nbsp;→</a></span>')
         html = html.replace(viejo, nuevo, 1)
-    return ('<div class="portada-cifras">' + html
+    clase = "portada-cifras"
+    if len(items) == 3 and items[1].get("fuente") == "nombramientos.del_dia":
+        clase += " portada-cifras-nombramientos"
+    return (f'<div class="{clase}">' + html
             + '<p class="portada-fuentes">Fuentes: ' + " · ".join(fuentes) + '</p></div>')
+
+
+def _claves_noticia(s: dict) -> set[str]:
+    """Identifica una pieza aunque sus bloques la enlacen por rutas distintas."""
+    claves = set()
+    ref = str(s.get("ref") or "").strip()
+    tit = " ".join(str(s.get("headline") or "").split()).casefold()
+    if ref:
+        claves.add("ref:" + ref)
+    if tit:
+        claves.add("titular:" + tit)
+    return claves
+
+
+def repartir_noticias(day: dict) -> tuple[list[tuple[int, dict]], list[tuple[int, dict]]]:
+    """Reparte las piezas sin repetir: hasta 3 en «Ahora en el BOE» (la principal
+    primero) y hasta 2 distintas en «El BOE de hoy». Conserva el índice original."""
+    stories = ((day.get("boe") or {}).get("stories") or []) if isinstance(day, dict) else []
+    orden = list(enumerate(stories))
+    lead = next(((i, s) for i, s in orden if s.get("size") == "lead"), None)
+    if lead is not None:
+        orden = [lead] + [(i, s) for i, s in orden if i != lead[0]]
+    vistos: set[str] = set()
+    unicas = []
+    for i, s in orden:
+        if not str(s.get("headline") or "").strip():
+            continue
+        claves = _claves_noticia(s)
+        if claves & vistos:
+            vistos.update(claves)
+            continue
+        vistos.update(claves)
+        unicas.append((i, s))
+    return unicas[:MAX_AHORA_BOE], unicas[MAX_AHORA_BOE:MAX_AHORA_BOE + 2]
+
+
+def enlace_noticia(s: dict, i: int, permalink: str, ancla_fn=None) -> str:
+    ref = str(s.get("ref") or "").strip()
+    if ref:
+        return f"/normas/{ref}.html"
+    if ancla_fn is not None:
+        return f"{permalink}#{ancla_fn(s, i)}"
+    return permalink
 
 
 def render_ahora_boe(
@@ -331,23 +376,11 @@ def render_ahora_boe(
 ) -> str:
     """Lista estática «Ahora en el BOE»: un titular principal con su resumen ya
     existente y hasta 2 titulares más. No genera texto nuevo."""
-    stories = ((day0.get("boe") or {}).get("stories") or []) if isinstance(day0, dict) else []
-    orden = list(enumerate(stories))
-    lead = next(((i, s) for i, s in orden if s.get("size") == "lead"), None)
-    if lead is not None:
-        orden = [lead] + [(i, s) for i, s in orden if i != lead[0]]
+    entrada, _ = repartir_noticias(day0)
     items = []
-    for i, s in orden:
+    for i, s in entrada:
         tit = str(s.get("headline") or "").strip()
-        if not tit:
-            continue
-        ref = str(s.get("ref") or "").strip()
-        if ref:
-            href = f"/normas/{ref}.html"
-        elif ancla_fn is not None:
-            href = f"{permalink}#{ancla_fn(s, i)}"
-        else:
-            href = permalink
+        href = enlace_noticia(s, i, permalink, ancla_fn)
         extra = ""
         if not items and resumen_fn is not None:
             resumen = str(resumen_fn(s, 190) or s.get("standfirst") or "").strip()
@@ -413,13 +446,8 @@ def render_boe_destacados_portada(
     una_linea_fn,
     ancla_fn,
 ) -> str:
-    """Lista compacta de las 3 piezas secundarias del BOE en portada (sin tarjetas)."""
-    stories = (day.get("boe", {}) or {}).get("stories") or []
-    lead = next((x for x in stories if x.get("size") == "lead"), stories[0] if stories else None)
-    resto = [(i, x) for i, x in enumerate(stories) if x is not lead]
-    destacados = [(i, x) for i, x in resto if x.get("size") == "md"][:3]
-    if not destacados:
-        destacados = resto[:3]
+    """Hasta 2 piezas de «El BOE de hoy» distintas de las de la entrada."""
+    _, destacados = repartir_noticias(day)
     if not destacados:
         return ""
     lis = []
@@ -428,8 +456,7 @@ def render_boe_destacados_portada(
         et = cat_label.get(cat, "Varios")
         linea = una_linea_fn(s, 110)
         sub = f'<span class="blp-s">{_esc(linea)}</span>' if linea else ""
-        ref = str(s.get("ref") or "").strip()
-        href = f"/normas/{ref}.html" if ref else f"{permalink}#{ancla_fn(s, i)}"
+        href = enlace_noticia(s, i, permalink, ancla_fn)
         lis.append(
             f'<li><a href="{_attr(href)}">'
             f'<span class="blp-k">{_esc(et)}</span>'

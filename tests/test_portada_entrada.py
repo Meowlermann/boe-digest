@@ -402,5 +402,112 @@ class TestContrastesYPrivacidad(unittest.TestCase):
             self.assertIsNone(re.search(r"\bxavi\b", txt, re.I), rel)
 
 
+class TestInforme94(unittest.TestCase):
+    def _pagina(self, dia):
+        permalink = f'ediciones/{dia["id"]}.html'
+        return (
+            portada.render_ahora_boe(dia, permalink, ancla_fn=build.ancla_de,
+                                     resumen_fn=build.una_linea, marca_fn=build.marca_ia_corta_html)
+            + '<section aria-labelledby="h-boe">'
+            + build.render_boe_lead_ssr(dia, permalink)
+            + portada.render_boe_destacados_portada(
+                dia, permalink, cat_label=build.CAT_LABEL,
+                una_linea_fn=build.una_linea, ancla_fn=build.ancla_de)
+            + build.render_boe_resto_ssr(dia, permalink)
+            + "</section>"
+        )
+
+    def _dia(self, n, con_ref=True):
+        dia = copy.deepcopy(DIA_EJEMPLO)
+        base = dia["boe"]["stories"][1]
+        stories = []
+        for i in range(n):
+            s = copy.deepcopy(base)
+            s.update({
+                "size": "md",
+                "headline": f"Noticia de prueba número {i + 1}",
+                "standfirst": f"Resumen de prueba número {i + 1}.",
+                "ref": f"BOE-A-2026-{28000 + i}" if con_ref else "",
+            })
+            stories.append(s)
+        if len(stories) > 1:
+            stories[1]["size"] = "lead"
+        dia["boe"]["stories"] = stories
+        return dia
+
+    def test_ninguna_noticia_se_repite_en_los_bloques_de_noticias(self):
+        for con_ref in (True, False):
+            for n in range(0, 9):
+                with self.subTest(con_ref=con_ref, n=n):
+                    dia = self._dia(n, con_ref=con_ref)
+                    html = self._pagina(dia)
+                    self.assertEqual(html, self._pagina(dia))
+                    soup = BeautifulSoup(html, "html.parser")
+                    arriba = soup.select(".ahora-boe .ahora-l > li > a")
+                    abajo = soup.select(".boe-lista-portada > li > a")
+                    enlaces = arriba + abajo
+                    urls = [a["href"] for a in enlaces]
+                    self.assertEqual(len(urls), len(set(urls)))
+
+                    # La misma pieza puede tener URLs distintas (norma, edición o BOE):
+                    # se compara tanto el titular como el identificador de la norma.
+                    bloques = soup.select('.ahora-boe, section[aria-labelledby="h-boe"]')
+                    titulares = [x.get_text(" ", strip=True) for x in soup.select(
+                        ".ahora-boe .ahora-l > li > a, .boe-lista-portada .blp-t, "
+                        'section[aria-labelledby="h-boe"] h3')]
+                    self.assertEqual(len(titulares), len(set(titulares)))
+                    self.assertEqual(len(titulares), min(n, 5))
+                    ids = []
+                    if con_ref:
+                        for x in bloques:
+                            for enlace in x.select("a[href]"):
+                                ids.extend(re.findall(r"BOE-A-[0-9-]+", enlace["href"]))
+                        self.assertEqual(len(ids), len(set(ids)))
+                    self.assertIsNone(soup.select_one('section[aria-labelledby="h-boe"] article.lead'))
+                    self.assertEqual(len(arriba), min(n, 3))
+                    self.assertEqual(len(abajo), max(0, min(n - 3, 2)))
+
+                    orden = list(range(n))
+                    if n > 1:
+                        orden = [1] + [i for i in orden if i != 1]
+                    for posicion, a in enumerate(arriba):
+                        self.assertEqual(a.get_text(), dia["boe"]["stories"][orden[posicion]]["headline"])
+                    for posicion, a in enumerate(abajo):
+                        i = orden[3 + posicion]
+                        self.assertEqual(a.select_one(".blp-t").get_text(), dia["boe"]["stories"][i]["headline"])
+                        if not con_ref:
+                            self.assertEqual(abajo[posicion]["href"], f"ediciones/2026-12-30.html#pieza-{i + 1}")
+                    resto = soup.select_one(".sigue-n")
+                    self.assertEqual(int(resto.get_text()[1:]) if resto else 0, max(0, n - 5))
+
+    def test_datos_con_piezas_duplicadas_solo_muestran_una(self):
+        dia = self._dia(7)
+        dia["boe"]["stories"].insert(2, copy.deepcopy(dia["boe"]["stories"][0]))
+        soup = BeautifulSoup(self._pagina(dia), "html.parser")
+        urls = [a["href"] for a in soup.select(".ahora-boe .ahora-l > li > a, .boe-lista-portada > li > a")]
+        self.assertEqual(len(urls), 5)
+        self.assertEqual(len(urls), len(set(urls)))
+        self.assertEqual(soup.select_one(".sigue-n").get_text(), "+3")
+
+    def test_acceso_tematico_nombra_pensiones_en_la_propia_etiqueta(self):
+        temas = portada.temas_disponibles()
+        self.assertTrue(temas)
+        soup = BeautifulSoup(portada.render_puerta_entrada(temas), "html.parser")
+        acceso = soup.select_one('.portada-accesos a.pa-enlace[href="/pensiones/"]')
+        self.assertIsNotNone(acceso)
+        etiqueta = acceso.select_one(".pa-k")
+        self.assertEqual(etiqueta.get_text(strip=True), "Pensiones 2027")
+        self.assertFalse(etiqueta.has_attr("hidden"))
+        self.assertIsNotNone(acceso.select_one(".pa-flecha"))
+        css = (RAIZ / "assets/style.css").read_text(encoding="utf-8")
+        # En móvil se ocultan los subtítulos (.pa-d), pero no la etiqueta principal.
+        self.assertIsNone(re.search(r"\.pa-k\s*\{[^}]*display\s*:\s*none", css))
+
+    def test_hemiciclo_conserva_contraste_y_separacion(self):
+        css = (RAIZ / "assets/style.css").read_text(encoding="utf-8")
+        self.assertIn(".portada .hemiciclo .hemi-total{transform:translateY(-46px)}", css)
+        self.assertIn(".portada .hemiciclo .hemi-pie{fill:var(--ink);opacity:1;font-size:18px}", css)
+
+
 if __name__ == "__main__":
     unittest.main()

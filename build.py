@@ -3222,23 +3222,12 @@ def render_dateline_ssr(day: dict, permalink: str) -> str:
 
 
 def render_boe_lead_ssr(day: dict, permalink: str) -> str:
+    """La pieza principal se muestra solo en «Ahora en el BOE»; «El BOE de hoy»
+    lista las piezas siguientes (portada.render_boe_destacados_portada)."""
     stories = (day.get("boe", {}) or {}).get("stories") or []
     if not stories:
-        return ('<p class="aside-note">Hoy no se pudo leer el sumario del BOE.</p>')
-    s = next((x for x in stories if x.get("size") == "lead"), stories[0])
-    i = stories.index(s)
-    cat = s.get("cat") or "otros"
-    return (
-        f'<article class="lead" style="--cat:var(--{cat});--catsoft:var(--{cat}-soft)">'
-        f'<div class="lead-marca">{icono(cat)}</div>'
-        f'<div class="kicker"><span class="pill">{icono(cat)}{esc_html(CAT_LABEL.get(cat,"Varios"))}</span>'
-        f'<span class="ref mono">{esc_html(s.get("ref",""))}</span></div>'
-        f'<h3 class="lead-h">{esc_html(s.get("headline"))}</h3>'
-        f'{_parrafo("lead-sub", una_linea(s, 190))}'
-        f'{("<p class=\"ia-pieza-wrap\">" + marca_ia_html(s) + "</p>") if s.get("redaccion_ia") else ""}'
-        f'<div class="foot"><span>{esc_html(s.get("dept"))}</span>'
-        f'<a class="srclink" href="{permalink}#{esc_attr(ancla_de(s,i))}">Leer la pieza completa&nbsp;→</a></div>'
-        f'</article>')
+        return '<p class="aside-note">Hoy no se pudo leer el sumario del BOE.</p>'
+    return ""
 
 
 def render_boe_destacados_ssr(day: dict, permalink: str) -> str:
@@ -3266,8 +3255,11 @@ def render_boe_destacados_ssr(day: dict, permalink: str) -> str:
 def render_boe_resto_ssr(day: dict, permalink: str) -> str:
     """El resto del día no se vuelca como lista de titulares en el pie: se
     anuncia y se enlaza. La portada enseña, la edición contiene."""
+    import portada as _portada
     stories = (day.get("boe", {}) or {}).get("stories") or []
-    n = max(len(stories) - 4, 0)
+    entrada, siguientes = _portada.repartir_noticias(day)
+    # Piezas que no aparecen en ninguno de los dos bloques de noticias.
+    n = max(len(stories) - len(entrada) - len(siguientes), 0)
     if not n:
         return ""
     return (f'<p class="sigue"><a href="{permalink}">'

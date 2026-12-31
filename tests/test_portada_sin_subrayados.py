@@ -82,7 +82,7 @@ class FlechasPortada(unittest.TestCase):
         self.assertIsNone(self.ESPACIO_FLECHA.search(tpl), "template.html")
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
         for frag in ("ARCHIVO&nbsp;→", ">Edición completa&nbsp;→", "del pleno&nbsp;→", "Ver en Empleo&nbsp;→",
-                     "Leer la pieza completa&nbsp;→", ">Leer&nbsp;→"):
+                     ">Leer&nbsp;→"):
             self.assertIn(frag, src)
         self.assertTrue(build.MARCA_IA_TEXTO.endswith("\u00a0→"))
         nb = (RAIZ / "nombramientos.py").read_text(encoding="utf-8")

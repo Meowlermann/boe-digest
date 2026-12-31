@@ -2712,3 +2712,25 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
   .tema-tabla.tema-tabla-resumen thead th:nth-child(2){width:37%}
   .tema-tabla.tema-tabla-resumen thead th:nth-child(3){width:22%}
 }
+
+/* Portada v4: separación del hemiciclo y cifras junto al buscador en tablet. */
+.portada .hemiciclo .hemi-total{transform:translateY(-46px)}
+@media (max-width:720px){
+ .portada .hemiciclo .hemi-pie{font-size:28px;transform:translateY(-12px)}
+ .portada .pa-enlace .pa-k{overflow-wrap:normal;word-break:normal}
+}
+@media (min-width:721px) and (max-width:1050px){
+ body.portada .portada-hero{
+  grid-template-areas:"presenta ahora" "cifras ahora" "espacio ahora" "accesos accesos";
+  grid-template-rows:auto auto 1fr auto;
+  row-gap:0;
+ }
+ body.portada .portada-presentacion{margin-bottom:0}
+ body.portada .portada-cifras{align-self:start;margin-top:36px}
+ body.portada .portada-accesos{margin-top:24px}
+ body.portada .portada-secundarios{margin-top:12px}
+}
+
+@media (max-width:1050px){
+ .portada .portada-cifras-nombramientos .cifras-clave[data-n="3"]{grid-template-columns:minmax(0,.76fr) minmax(0,1.32fr) minmax(0,.92fr)}
+}

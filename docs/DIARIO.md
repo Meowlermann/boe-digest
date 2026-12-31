@@ -11,6 +11,7 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 - **Accesibilidad y limpieza (#150):** placeholder corto «Buscar normas u oposiciones…» que cabe entero a 360 px con borde ≥3:1; contrastes ≥4,5:1 incluidos el placeholder del buscador del menú en oscuro y «ESCAÑOS» del hemiciclo en claro; «Lo que te cambia» se oculta mientras no haya guías temáticas (nunca «en preparación») y «Lo más consultado» baja debajo de «El BOE de hoy».
 
 - **Ajuste de «Normas relacionadas» en `/pensiones/` (informe 93, en #150):** se retira la propia norma fuente (`BOE-A-2026-26373`) de la lista de relacionadas, se añade la convalidación (`BOE-A-2026-27038`) en primer lugar y se pasa el RD de deportistas profesionales (RD 739/2026, `BOE-A-2026-19849`) al desplegable `<details>` mediante `plegar_refs`. Tras fusionar #149 en `main`, la portada muestra automáticamente «Lo que te cambia · Pensiones 2027» → `/pensiones/`.
+- **Correcciones de #150 «Portada: puerta de entrada a lo que la gente busca» (informe 94):** «Ahora en el BOE» muestra las tres primeras noticias y «El BOE de hoy» lista las dos siguientes, sin repetir ninguna; el acceso temático se llama «Pensiones 2027» en todos los anchos, también en móvil; en el hemiciclo, «ESCAÑOS» queda separado de «350»; a 768 px las cifras suben junto al buscador. Los detalles de baja gravedad pendientes pasan a la futura PR «Diseño: sistema común».
 
 ## 2026-12-30
 
