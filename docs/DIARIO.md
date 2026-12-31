@@ -6,6 +6,8 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 
 ## 2026-12-31
 
+- **«CI: rama de rediseño y pensiones en .gitignore»** (rama `ci/rama-rediseno`, PR a `main`): `ci.yml` se ejecuta también en las PR hacia `rediseno/sala-y-diario` y en los push a esa rama; en `main` sigue comprobando solo las PR. `.gitignore` ignora la carpeta generada `/pensiones/`, que faltaba. Pendiente de aprobación de Dirección.
+
 - **Decisión (#153 «Rediseño fase 0: inventario de partida»):** tras incorporar `main` (`b0508ad1`, #152 «Publicar: desplegar solo desde main y vista previa sin coste»), se regenera la línea base con un render completo de `c06c62f8` y la rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. El resultado es idéntico al anterior: 9473 rutas, 9418 URL en 22 sitemaps y 567608 enlaces internos. El commit de datos queda en el resumen JSON y en el README.
 - **Decisiones de Dirección para el rediseño (#153 «Rediseño fase 0: inventario de partida»):** comparar con el mismo commit de datos y regenerar la base solo al incorporar `main`, con una entrada en el diario cada vez; usar las categorías existentes (pendiente de confirmación del responsable); mostrar territorio solo si `provincias.py` lo determina sin ambigüedad; butacas deterministas con `orden_hemiciclo()` y aviso de colocación ilustrativa; prototipo fuera del repositorio. La fase 1 espera las decisiones visuales del responsable.
 
