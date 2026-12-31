@@ -98,7 +98,6 @@ RE_FECHA_TITULO = re.compile(
 def _plano(texto: str) -> str:
     return unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower()
 
-
 def anio_convocatoria(p: dict) -> str:
     """Año literal de la fecha de publicación o, si no consta, de la fecha del título oficial."""
     fecha = str(p.get("fecha") or "")
@@ -154,12 +153,17 @@ def estado_anual(cuerpo: dict, regs: list[dict], anio: str) -> dict:
     return {"actual": False, "convocatoria": None}
 
 
+def _ref(esc, attr, ident: str) -> str:
+    return (f'<a class="em-ref em-cuerpo-fuente-enlace" href="{attr(_boe(ident))}" target="_blank" rel="noopener">'
+            f'{esc(ident)}</a>')
+
+
 def linea_anual(cuerpo: dict, regs: list[dict], anio: str, esc, attr) -> str:
     e = estado_anual(cuerpo, regs, anio)
     c = e["convocatoria"]
     if not c:
         return ""
-    enlace = f'<a href="{attr(_boe(c["id"]))}">{esc(c["id"])}</a>'
+    enlace = _ref(esc, attr, c["id"])
     if e["actual"]:
         texto = f'<b>Convocatoria {esc(anio)}:</b> publicada en el BOE ({enlace}).'
     else:
@@ -168,56 +172,322 @@ def linea_anual(cuerpo: dict, regs: list[dict], anio: str, esc, attr) -> str:
     return f'<p class="em-cuerpo-anual">{texto}</p>'
 
 
-def _fuente(esc, attr, ident: str, donde: str) -> str:
-    return (f'<span class="em-cuerpo-fuente">Fuente: <a href="{attr(_boe(ident))}" '
-            f'target="_blank" rel="noopener">{esc(ident)}</a>, {esc(donde)}.</span>')
+def _cifra(esc, valor: str, ident: str) -> str:
+    return f'<span class="em-cifra" data-fuente="{ident}">{esc(valor)}</span>'
 
 
-def _cifra(esc, attr, valor: str, ident: str) -> str:
-    return (f'<span class="em-cifra" data-fuente="{attr(ident)}">{esc(valor)}</span>')
+def _marcar(esc, texto: str, ident: str) -> str:
+    """Marca cada cifra visible con su fuente, sin tocar las que ya van dentro de un enlace."""
+    partes = re.split(r"(<a\b.*?</a>)", esc(texto), flags=re.S)
+    salida = []
+    for parte in partes:
+        if parte.startswith("<a"):
+            salida.append(parte)
+        else:
+            salida.append(re.sub(
+                r"(?<![A-Za-z])\d[\d.]*(?:,\d+)?",
+                lambda m: _cifra(esc, m.group(0), ident),
+                parte,
+            ))
+    return "".join(salida)
+
+
+def _fecha_corta(h: dict, iso: str) -> str:
+    texto = h["fmt_date_es"](iso) if iso else ""
+    return re.sub(r"^[^,]+,\s*", "", texto)
+
+
+def _fuentes_seccion(esc, attr, fuentes: list[tuple[str, str]]) -> str:
+    orden = []
+    por_id: dict[str, list[str]] = {}
+    for ident, donde in fuentes:
+        if ident not in por_id:
+            orden.append(ident)
+            por_id[ident] = []
+        if donde and donde not in por_id[ident]:
+            por_id[ident].append(donde)
+    if not orden:
+        return ""
+    trozos = []
+    for ident in orden:
+        donde = "; ".join(por_id[ident])
+        trozos.append(f'{_ref(esc, attr, ident)}, {esc(donde)}' if donde else _ref(esc, attr, ident))
+    return f'<p class="em-cuerpo-fuente">Fuente: {"; ".join(trozos)}.</p>'
+
+
+def _sueldo() -> dict:
+    return cargar()["sueldo_oficial"]
+
+
+def _enlace_tabla(esc, attr) -> str:
+    s = _sueldo()
+    return (f'<a class="em-cuerpo-enlace" href="{attr(s["tabla_url"])}" target="_blank" rel="noopener">'
+            f'Tabla oficial de Hacienda de {esc(s["anio"])} →</a>')
+
+
+def bloque_resumen(h: dict, cuerpo: dict, historico: list[dict], anio: str, esc, attr) -> str:
+    r = cuerpo["resumen"]
+    estado = estado_anual(cuerpo, historico, anio)
+    conv = estado["convocatoria"]
+    s = _sueldo()
+    plazas = next(p for p in cuerpo["plazas"] if p.get("grupo") == "convocadas")
+    cifras = [
+        '<li class="cifra">'
+        f'<span class="cifra-valor">{_cifra(esc, plazas["valor"], plazas["fuente"])}</span>'
+        f'<span class="cifra-etiqueta">{esc(r["plazas_etiqueta"])}</span>'
+        f'<span class="cifra-nota">Convocatoria de {esc(conv["anio"]) if conv else ""}</span>'
+        '</li>'
+    ]
+    if cuerpo["sueldo"]["tipo"] == "nivel17":
+        cifras.append(
+            '<li class="cifra">'
+            f'<span class="cifra-valor">{_cifra(esc, s["total_anual"], s["norma_id"])} €</span>'
+            '<span class="cifra-etiqueta">al año: sueldo base y complemento de destino</span>'
+            f'<span class="cifra-nota">Bruto, {esc(s["anio"])}, sin trienios</span>'
+            '</li>'
+        )
+    else:
+        cifras.append(
+            '<li class="cifra">'
+            f'<span class="cifra-valor">{_cifra(esc, s["base_anual"], s["norma_id"])} €</span>'
+            '<span class="cifra-etiqueta">al año: solo el sueldo base</span>'
+            f'<span class="cifra-nota">Bruto, {esc(s["anio"])}, sin complementos</span>'
+            '</li>'
+        )
+    partes = [
+        '<section class="em-cuerpo-resumen" aria-labelledby="em-c-resumen">',
+        '<h2 id="em-c-resumen" class="em-cuerpo-resumen-t">En 10 segundos</h2>',
+        f'<p class="em-cuerpo-trabajo">{esc(r["trabajo"])}</p>',
+        f'<ul class="cifras-clave em-cuerpo-cifras" data-n="{len(cifras)}">{"".join(cifras)}</ul>',
+        '<dl class="em-cuerpo-datos">',
+        f'<div><dt>Edad</dt><dd>{_marcar(esc, r["edad"], r["edad_fuente"])}</dd></div>',
+        f'<div><dt>Estudios</dt><dd>{_marcar(esc, r["estudios"], r["estudios_fuente"])}</dd></div>',
+    ]
+    anual = linea_anual(cuerpo, historico, anio, esc, attr)
+    if conv:
+        fecha = _fecha_corta(h, conv.get("fecha") or "")
+        cuando = f' Publicada el {esc(fecha)}.' if fecha else ""
+        partes.append(
+            f'<div><dt>Convocatoria</dt><dd>{anual}{cuando} '
+            f'<a class="em-cuerpo-enlace em-cuerpo-ver" href="{attr(_boe(conv["id"]))}" target="_blank" rel="noopener">'
+            'Ver la convocatoria en el BOE →</a></dd></div>'
+        )
+    elif anual:
+        partes.append(anual)
+    partes.append("</dl>")
+    bases = []
+    for ident, donde in ((r["edad_fuente"], r["edad_donde"]), (r["estudios_fuente"], r["estudios_donde"]), (plazas["fuente"], plazas["donde"])):
+        if ident not in [x[0] for x in bases]:
+            bases.append([ident, [donde]])
+        else:
+            for item in bases:
+                if item[0] == ident and donde not in item[1]:
+                    item[1].append(donde)
+    fuente_txt = "; ".join(f'{_ref(esc, attr, ident)}, {esc(", ".join(dondes))}' for ident, dondes in bases)
+    partes.append(f'<p class="em-cuerpo-base">Edad, estudios y plazas: {fuente_txt}.</p>')
+    saltos = [
+        ("#em-c-plazas", "Plazas"),
+        ("#em-c-req", "Requisitos"),
+        ("#em-c-sueldo", "Sueldo"),
+        ("#em-c-pub", "Publicaciones"),
+    ]
+    partes.append("</section>")
+    partes.append('<nav class="em-cuerpo-saltos" aria-label="Ir a una sección"><ul>'
+                  + "".join(f'<li><a href="{href}">{esc(txt)}</a></li>' for href, txt in saltos)
+                  + "</ul></nav>")
+    return "".join(partes)
+
+
+def _fila_plaza(esc, p: dict) -> str:
+    detalle = ""
+    if p.get("detalle"):
+        detalle = " " + _marcar(esc, p["detalle"], p["fuente"])
+    reserva = ""
+    if p.get("donde_reserva"):
+        reserva = f' <span class="em-cuerpo-donde">Reserva por discapacidad: {esc(p["donde_reserva"])}.</span>'
+    return (
+        f'<li><span class="em-cuerpo-plaza-valor">{_cifra(esc, p["valor"], p["fuente"])}</span> '
+        f'<span class="em-cuerpo-plaza-etq">{esc(p["etiqueta"])}.</span>{detalle}{reserva}</li>'
+    )
+
+
+def bloque_plazas(cuerpo: dict, esc, attr) -> str:
+    convocadas = [p for p in cuerpo["plazas"] if p.get("grupo") == "convocadas"]
+    oferta = [p for p in cuerpo["plazas"] if p.get("grupo") == "oferta"]
+    partes = ['<section class="em-cuerpo-sec" id="em-c-plazas" aria-labelledby="em-c-plazas-t">',
+              '<h2 id="em-c-plazas-t">Plazas</h2>']
+    partes.append('<h3>Plazas convocadas</h3>')
+    partes.append('<p>Son las plazas que abre la última convocatoria publicada en el BOE.</p>')
+    partes.append('<ul class="em-cuerpo-plazas">')
+    partes.extend(_fila_plaza(esc, p) for p in convocadas)
+    partes.append("</ul>")
+    fuentes = [(p["fuente"], p["donde"]) for p in convocadas]
+    if oferta:
+        partes.append('<h3>Plazas autorizadas en la oferta de empleo público</h3>')
+        partes.append('<p>La oferta de empleo público es la norma que autoriza cuántas plazas puede haber ese año. No abre por sí sola el proceso: eso lo hace la convocatoria. Estas cifras no se suman a las convocadas.</p>')
+        partes.append('<ul class="em-cuerpo-plazas">')
+        partes.extend(_fila_plaza(esc, p) for p in oferta)
+        partes.append("</ul>")
+        fuentes.extend((p["fuente"], p["donde"]) for p in oferta)
+    partes.append(_fuentes_seccion(esc, attr, fuentes))
+    partes.append("</section>")
+    return "".join(partes)
+
+
+def bloque_requisitos(cuerpo: dict, estado: dict, esc, attr) -> str:
+    req = cuerpo["convocatoria_requisitos"]
+    partes = ['<section class="em-cuerpo-sec" id="em-c-req" aria-labelledby="em-c-req-t">',
+              '<h2 id="em-c-req-t">Requisitos</h2>']
+    conv = estado.get("convocatoria")
+    if conv and conv["id"] != req["id"]:
+        intro = "Requisitos de la convocatoria"
+    else:
+        intro = "Para presentarse, la última convocatoria publicada en el BOE pide"
+    partes.append(
+        f'<p>{intro} {_ref(esc, attr, req["id"])}. El texto oficial es el de esa convocatoria.</p>'
+    )
+    partes.append('<ul class="em-cuerpo-lista">')
+    for item in cuerpo["requisitos"]:
+        partes.append(f'<li>{_marcar(esc, item["texto"], item["fuente"])}</li>')
+    partes.append("</ul>")
+    partes.append(_fuentes_seccion(esc, attr, [(i["fuente"], i["donde"]) for i in cuerpo["requisitos"]]))
+    partes.append("</section>")
+    return "".join(partes)
 
 
 def bloque_sueldo(cuerpo: dict, esc, attr) -> str:
-    s = cuerpo["sueldo"]
-    if not s.get("mostrar"):
-        return (
-            '<section class="em-cuerpo-sec" aria-labelledby="em-c-sueldo">'
-            '<h2 id="em-c-sueldo">Sueldo</h2>'
-            f'<p>{esc(s["motivo"])}</p>'
-            '<p><a href="../sueldos-funcionarios.html">Sueldos oficiales de funcionarios por grupo</a></p>'
-            '</section>'
+    s = _sueldo()
+    tipo = cuerpo["sueldo"]["tipo"]
+    norma = s["norma_id"]
+    partes = ['<section class="em-cuerpo-sec" id="em-c-sueldo" aria-labelledby="em-c-sueldo-t">',
+              '<h2 id="em-c-sueldo-t">Sueldo</h2>']
+    if tipo == "nivel17":
+        if cuerpo["slug"] == "policia-nacional":
+            clasif = ("A efectos de sueldo, la Escala Básica de la Policía Nacional está en el subgrupo C1, "
+                      "el grupo de los puestos que piden Bachiller o Técnico.")
+            clasif_fuente = ("BOE-A-2015-8468", "Ley Orgánica 9/2015, artículo 17, apartado 3, letra c")
+        else:
+            clasif = ("A efectos de sueldo, de Cabo Mayor a Guardia Civil se aplica el subgrupo C1, "
+                      "el grupo de los puestos que piden Bachiller o Técnico.")
+            clasif_fuente = ("BOE-A-2014-12408", "Ley 29/2014, artículo 105, apartado 2")
+        partes.append(f'<p>{esc(clasif)} El complemento de destino de Policía y de Guardia Civil es el del nivel {_marcar(esc, s["nivel"], "BOE-A-2005-13122")}.</p>')
+        partes.append(
+            '<p class="em-cuerpo-sueldo-principal">'
+            f'<span class="em-cuerpo-sueldo-cifra">{_cifra(esc, s["total_anual"], norma)} €</span> '
+            f'al año en {esc(s["anio"])}. Es el total de sueldo base y complemento de destino del nivel '
+            f'{_marcar(esc, s["nivel"], "BOE-A-2005-13122")} que publica Hacienda, sin trienios. '
+            'Es un importe bruto.</p>'
         )
-    g = s["grupo"]
-    r = empleo_sueldos.resumen_grupo(g)
-    nombre = r["nombre"]
-    fuente = empleo_sueldos.FUENTE["norma_id"]
-    filas = [
-        ("Sueldo base anual", f'{r["anual_txt"]} (14 pagas)'),
-        ("Sueldo base mensual", r["mensual_txt"]),
-        ("Paga extra", f'{r["extra_txt"]} de sueldo base en cada una de las 2 pagas extra'),
-        ("Complemento de destino anual",
-         f'{r["destino_min_txt"]} – {r["destino_max_txt"]} (niveles {r["nivel_min"]} a {r["nivel_max"]})'),
-    ]
-    dl = []
+        filas = [
+            ("Sueldo base mensual", f'{s["base_mes"]} €'),
+            ("Sueldo base anual, en 14 pagas", f'{s["base_anual"]} €'),
+            (f'Complemento de destino del nivel {s["nivel"]}, mensual', f'{s["destino_mes"]} €'),
+            (f'Complemento de destino del nivel {s["nivel"]}, anual, en 14 pagas', f'{s["destino_anual"]} €'),
+        ]
+        fuentes = [
+            (norma, f'{s["norma"]}, {s["norma_donde"]}'),
+            (clasif_fuente[0], clasif_fuente[1]),
+            ("BOE-A-2005-13122", "Real Decreto 950/2005, anexo II"),
+        ]
+    else:
+        partes.append(
+            '<p>Los Agentes de la Hacienda Pública están en el subgrupo C1, el grupo de los puestos '
+            'que piden Bachiller o Técnico. El complemento de destino depende del puesto.</p>'
+        )
+        partes.append(
+            '<p class="em-cuerpo-sueldo-principal">'
+            f'<span class="em-cuerpo-sueldo-cifra">{_cifra(esc, s["base_anual"], norma)} €</span> '
+            f'al año en {esc(s["anio"])}. Es solo el sueldo base del subgrupo C1, en '
+            f'{_marcar(esc, "14", norma)} pagas. No incluye el complemento de destino ni otros complementos. '
+            'Es un importe bruto.</p>'
+        )
+        filas = [
+            ("Sueldo base mensual", f'{s["base_mes"]} €'),
+            ("Sueldo base anual, en 14 pagas", f'{s["base_anual"]} €'),
+            (f'Complemento de destino anual, niveles {s["nivel_min"]} a {s["nivel_max"]}',
+             f'de {s["destino_min_anual"]} € a {s["destino_max_anual"]} €'),
+        ]
+        fuentes = [(norma, f'{s["norma"]}, {s["norma_donde"]}')]
+    partes.append('<dl class="em-sueldos-dl">')
     for etq, val in filas:
-        # Marca cada cifra visible con la norma de las tablas de 2026.
-        marcado = re.sub(
-            r"\d[\d.]*(?:,\d+)?",
-            lambda m: _cifra(esc, attr, m.group(0), fuente),
-            esc(val),
-        )
-        dl.append(f"<dt>{esc(etq)}</dt><dd>{marcado}</dd>")
-    return (
-        '<section class="em-cuerpo-sec" aria-labelledby="em-c-sueldo">'
-        f'<h2 id="em-c-sueldo">Sueldo oficial del {esc(nombre)} en {r["anio"]}</h2>'
-        f'<p>{esc(s["motivo"])} {esc(empleo_sueldos.FUENTE["vigencia"])}. '
-        'Son importes brutos de las tablas oficiales de Hacienda.</p>'
-        f'<dl class="em-sueldos-dl">{"".join(dl)}</dl>'
-        f'<p class="aside-note">{esc(empleo_sueldos.AVISO)} '
-        f'<a href="../sueldos-funcionarios.html#grupo-{attr(g.lower())}">Ver el detalle del sueldo del {esc(nombre)}</a>. '
-        f'{_fuente(esc, attr, fuente, "Real Decreto-ley 14/2025, tablas oficiales de 2026")}</p>'
-        '</section>'
+        partes.append(f'<dt>{_marcar(esc, etq, norma)}</dt><dd>{_marcar(esc, val, norma)}</dd>')
+    partes.append("</dl>")
+    partes.append(
+        f'<p>Importes de las tablas oficiales de Hacienda de {esc(s["anio"])}, '
+        f'con efectos desde el {esc(s["desde"])}. {_enlace_tabla(esc, attr)}</p>'
     )
+    partes.append(
+        '<p class="em-cuerpo-aviso"><b>Qué no incluye.</b> No incluye el complemento específico, '
+        'ni el general ni el singular, ni la productividad, ni los trienios, ni las indemnizaciones '
+        'por residencia. No es el sueldo completo.</p>'
+    )
+    if tipo == "nivel17":
+        if cuerpo["slug"] == "policia-nacional":
+            academia = ("Durante el curso en la escuela, quien está en prácticas cobra, por lo general, "
+                        "el sueldo y las pagas extraordinarias del grupo de la categoría a la que aspira.")
+            academia_fuente = ("BOE-A-2013-10494", "Real Decreto 741/2013, artículo 2")
+        else:
+            academia = ("Durante el curso en el centro de formación, el alumnado de acceso directo a la "
+                        "Escala de Cabos y Guardias cobra el sueldo y las pagas extraordinarias del empleo "
+                        "de Guardia Civil.")
+            academia_fuente = ("BOE-A-2018-3764", "Real Decreto 131/2018, reglamento, artículo 81, apartado 2")
+        partes.append(f'<p><b>En la academia.</b> {esc(academia)}</p>')
+        fuentes.append(academia_fuente)
+    partes.append(_fuentes_seccion(esc, attr, fuentes))
+    partes.append(
+        '<p><a class="em-cuerpo-enlace" href="../sueldos-funcionarios.html">Sueldos oficiales de funcionarios por grupo →</a></p>'
+    )
+    partes.append("</section>")
+    return "".join(partes)
+
+
+def _es_del_proceso(cuerpo: dict, p: dict) -> bool:
+    proc = cuerpo.get("proceso")
+    if not proc:
+        return True
+    t = _plano(p.get("titulo") or "")
+    if p.get("tipo") == "oferta":
+        return True
+    if any(_plano(x) in t for x in proc.get("excluye") or []):
+        return False
+    return any(_plano(x) in t for x in proc.get("incluye") or [])
+
+
+def _item_pub(h: dict, p: dict, esc, attr) -> str:
+    tipo = ETIQUETA_TIPO.get(p["tipo"], p["tipo"])
+    if re.search(r"relaci[oó]n de aspirantes propuestos", p["titulo"], re.I):
+        tipo = "Relación de aspirantes propuestos"
+    fecha = ""
+    if p["fecha"]:
+        fecha = f' · <time datetime="{attr(p["fecha"])}">{esc(h["fmt_date_es"](p["fecha"]))}</time>'
+    return (
+        f'<li><a href="{attr(_boe(p["id"]))}">{esc(p["titulo"])}</a>'
+        f'<span class="em-cuerpo-meta">{esc(tipo)} · <span class="em-ref">{esc(p["id"])}</span>{fecha}</span></li>'
+    )
+
+
+def bloque_publicaciones(h: dict, cuerpo: dict, regs: list[dict], esc, attr) -> str:
+    pubs = publicaciones(cuerpo, regs)
+    partes = ['<section class="em-cuerpo-sec" id="em-c-pub" aria-labelledby="em-c-pub-t">',
+              '<h2 id="em-c-pub-t">Publicaciones en el BOE</h2>']
+    if not pubs:
+        partes.append("<p>No hay publicaciones de este cuerpo.</p></section>")
+        return "".join(partes)
+    propias = [p for p in pubs if _es_del_proceso(cuerpo, p)]
+    otras = [p for p in pubs if not _es_del_proceso(cuerpo, p)]
+    if otras:
+        partes.append("<h3>De este proceso</h3>")
+    partes.append('<ul class="em-cuerpo-lista em-cuerpo-pubs">')
+    partes.extend(_item_pub(h, p, esc, attr) for p in propias)
+    partes.append("</ul>")
+    if otras:
+        partes.append("<h3>De otros procesos de la Policía Nacional</h3>")
+        partes.append('<ul class="em-cuerpo-lista em-cuerpo-pubs">')
+        partes.extend(_item_pub(h, p, esc, attr) for p in otras)
+        partes.append("</ul>")
+    partes.append('<p class="aside-note">El plazo de cada convocatoria es el que dice el BOE.</p>')
+    partes.append("</section>")
+    return "".join(partes)
 
 
 def pagina(h: dict, cuerpo: dict, regs: list[dict], regs_anuales: list[dict] | None = None) -> dict:
@@ -226,81 +496,27 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict], regs_anuales: list[dict] | N
     slug = cuerpo["slug"]
     carpeta = pathlib.Path(h["carpeta"]) / slug
     url = f"{site}empleo/{slug}/"
-    req = cuerpo["convocatoria_requisitos"]
     anio = anio_build(h)
     historico = regs if regs_anuales is None else regs_anuales
     estado = estado_anual(cuerpo, historico, anio)
     meta = cuerpo["meta"].replace("{anio}", anio)
-    partes = ['<div class="em-cuerpo">', linea_anual(cuerpo, historico, anio, esc, attr)]
-    partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-que"><h2 id="em-c-que">Qué es y qué hace</h2>')
-    for p in cuerpo["que_es"]:
-        partes.append(f'<p>{esc(p["texto"])} {_fuente(esc, attr, p["fuente"], p["donde"])}</p>')
-    partes.append("</section>")
-
-    partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-req"><h2 id="em-c-req">Requisitos</h2>')
-    partes.append(
-        f'<p>{"Requisitos que recoge la última convocatoria publicada en el BOE," if not estado["convocatoria"] or estado["convocatoria"]["id"] == req["id"] else "Requisitos que recoge la convocatoria"} '
-        f'<a href="{attr(_boe(req["id"]))}">{esc(req["id"])}</a> ({esc(req["base"])}). '
-        f'El texto oficial es el de esa convocatoria.</p>'
-    )
-    partes.append('<ul class="em-cuerpo-lista">')
-    for item in cuerpo["requisitos"]:
-        texto_req = re.sub(
-                r"\d[\d.]*(?:,\d+)?",
-                lambda m: _cifra(esc, attr, m.group(0), item["fuente"]),
-                esc(item["texto"]),
-            )
-        partes.append(
-            f'<li>{texto_req} {_fuente(esc, attr, item["fuente"], item["donde"])}</li>'
-        )
-    partes.append("</ul></section>")
-
-    partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-plazas"><h2 id="em-c-plazas">Plazas</h2>')
-    partes.append('<dl class="em-cuerpo-dl">')
-    for p in cuerpo["plazas"]:
-        detalle = ""
-        if p.get("detalle"):
-            detalle = " " + re.sub(
-                r"\d[\d.]*(?:,\d+)?",
-                lambda m: _cifra(esc, attr, m.group(0), p["fuente"]),
-                esc(p["detalle"]),
-            )
-        partes.append(
-            f'<dt>{esc(p["etiqueta"])}</dt>'
-            f'<dd>{_cifra(esc, attr, p["valor"], p["fuente"])}.{detalle} '
-            f'{_fuente(esc, attr, p["fuente"], p["donde"])}</dd>'
-        )
-    partes.append("</dl></section>")
-
+    partes = ['<div class="em-cuerpo">', bloque_resumen(h, cuerpo, historico, anio, esc, attr)]
+    partes.append(bloque_plazas(cuerpo, esc, attr))
+    partes.append(bloque_requisitos(cuerpo, estado, esc, attr))
     partes.append(bloque_sueldo(cuerpo, esc, attr))
 
-    pubs = publicaciones(cuerpo, regs)
-    partes.append('<section class="em-cuerpo-sec" aria-labelledby="em-c-pub">'
-                  '<h2 id="em-c-pub">Publicaciones en el BOE</h2>')
-    if pubs:
-        partes.append('<ul class="em-cuerpo-lista em-cuerpo-pubs">')
-        for p in pubs:
-            tipo = ETIQUETA_TIPO.get(p["tipo"], p["tipo"])
-            if re.search(r"relaci[oó]n de aspirantes propuestos", p["titulo"], re.I):
-                tipo = "Relación de aspirantes propuestos"
-            fecha = ""
-            if p["fecha"]:
-                fecha = f' · <time datetime="{attr(p["fecha"])}">{esc(h["fmt_date_es"](p["fecha"]))}</time>'
-            partes.append(
-                f'<li><a href="{attr(_boe(p["id"]))}">{esc(p["titulo"])}</a>'
-                f'<span class="em-cuerpo-meta">{esc(tipo)} · {esc(p["id"])}{fecha}</span></li>'
-            )
-        partes.append("</ul>")
-    else:
-        partes.append("<p>No hay publicaciones de este cuerpo en los datos recogidos.</p>")
-    partes.append('<p class="aside-note">La lista sale de los datos de empleo del sitio y de las disposiciones curadas anteriores a ese archivo. El plazo de cada convocatoria es el que dice el BOE.</p>')
+    partes.append('<section class="em-cuerpo-sec" id="em-c-que" aria-labelledby="em-c-que-t"><h2 id="em-c-que-t">Qué es y qué hace</h2>')
+    for p in cuerpo["que_es"]:
+        partes.append(f'<p>{esc(p["texto"])}</p>')
+    partes.append(_fuentes_seccion(esc, attr, [(p["fuente"], p["donde"]) for p in cuerpo["que_es"]]))
     partes.append("</section>")
-    partes.append('<p><a href="../">Empleo público</a></p></div>')
+
+    partes.append(bloque_publicaciones(h, cuerpo, regs, esc, attr))
+    partes.append('<p><a class="em-cuerpo-enlace" href="../">Empleo público →</a></p></div>')
 
     plantilla = h["plantilla"].replace(
         '<meta name="robots" content="noindex, follow">',
         '<meta name="robots" content="index, follow">', 1)
-    # La página vive en /empleo/<cuerpo>/, un nivel más abajo que /empleo/.
     plantilla = plantilla.replace('href="../', 'href="../../').replace('src="../', 'src="../../')
     jsonld = h["jsonld_script"]([
         {"@type": "WebPage", "url": url, "name": cuerpo["h1"], "description": meta,
@@ -322,10 +538,10 @@ def pagina(h: dict, cuerpo: dict, regs: list[dict], regs_anuales: list[dict] | N
                 f'<span aria-current="page">{esc(cuerpo["nombre"])}</span>',
         "KICKER": "Empleo público · Oposiciones",
         "HEADLINE": esc(cuerpo["h1"]),
-        "STANDFIRST": esc(cuerpo["entradilla"]),
+        "STANDFIRST": "",
         "FICHA": "",
         "CUERPO": "".join(partes),
-        "FUENTE": "Fuente: disposiciones publicadas en el BOE y, para el sueldo, las tablas oficiales de Hacienda de 2026. El texto oficial es el publicado en boe.es.",
+        "FUENTE": f'Fuente: disposiciones publicadas en el BOE y, para el sueldo, las tablas oficiales de Hacienda de {_sueldo()["anio"]}. El texto oficial es el publicado en boe.es.',
         "RELACIONADAS": "",
         "RELACIONADAS_HIDDEN": "hidden",
     })

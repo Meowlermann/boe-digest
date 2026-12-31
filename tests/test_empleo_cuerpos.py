@@ -54,6 +54,7 @@ class TestPaginas(unittest.TestCase):
             # Toda cifra visible del contenido propio lleva data-fuente BOE.
             sin_marcas = re.sub(r'<span class="em-cifra" data-fuente="BOE-A-\d{4}-\d+">.*?</span>', "", cuerpo)
             sin_marcas = re.sub(r"BOE-A-\d{4}-\d+", "", sin_marcas)
+            sin_marcas = sin_marcas.replace("En 10 segundos", " ")
             sin_marcas = re.sub(r"<[^>]+>", " ", sin_marcas)
             # Años de normas y fechas de publicación no son cifras de plazas o sueldo.
             sin_marcas = re.sub(r"\b\d{1,2} de [a-záéíóú]+ de \d{4}", " ", sin_marcas, flags=re.I)
@@ -205,13 +206,59 @@ class TestLineaAnual(unittest.TestCase):
                 desc = html_lib.unescape(f["META_DESC"]).lower()
                 self.assertIn("2028", desc)
                 self.assertIn("según el boe", desc)
-                if slug == "agentes-hacienda-publica":
-                    self.assertIn("sueldo", desc)
-                else:
-                    self.assertNotIn("sueldo", desc)
+                self.assertIn("sueldo", desc)
                 self.assertNotRegex(desc, r"alerta|avís|aviso|notific")
         fuente = (ROOT / "empleo_cuerpos.py").read_text(encoding="utf-8")
         self.assertNotIn("2027", fuente)
+
+
+class TestRediseno(unittest.TestCase):
+    def pintar(self, hoy, regs=()):
+        paginas = {}
+        esc = lambda s: html_lib.escape(str(s), quote=True)
+
+        def guardar(_pl, carpeta, nombre, frag):
+            paginas[pathlib.Path(carpeta).name] = frag
+
+        h = {"esc_html": esc, "esc_attr": esc, "fmt_date_es": lambda s: s,
+             "jsonld_script": lambda o: json.dumps(o, ensure_ascii=False),
+             "pagina_suelta": guardar, "plantilla": "", "site_url": "https://terceracamara.es/",
+             "carpeta": pathlib.Path("/tmp"), "hoy": hoy}
+        empleo_cuerpos.generar(h, list(regs))
+        return paginas
+
+    def test_resumen_y_orden(self):
+        paginas = self.pintar("2026-12-31")
+        for slug, frag in paginas.items():
+            cuerpo = frag["CUERPO"]
+            with self.subTest(slug=slug):
+                self.assertIn("En 10 segundos", cuerpo)
+                self.assertLess(cuerpo.index("em-cuerpo-resumen"), cuerpo.index('id="em-c-plazas"'))
+                self.assertLess(cuerpo.index('id="em-c-plazas"'), cuerpo.index('id="em-c-req"'))
+                for ancla in ("#em-c-plazas", "#em-c-req", "#em-c-sueldo", "#em-c-pub"):
+                    self.assertIn(f'href="{ancla}"', cuerpo)
+                self.assertIn("Ver la convocatoria en el BOE", cuerpo)
+                self.assertNotIn("el sitio", cuerpo.lower())
+                self.assertNotIn("según la base", cuerpo.lower())
+                self.assertIn("19.734,76" if slug != "agentes-hacienda-publica" else "12.920,82", cuerpo)
+                self.assertIn("Personal%20Funcionario%202027.pdf", cuerpo)
+
+    def test_sueldo_policia_y_guardia(self):
+        paginas = self.pintar("2026-12-31")
+        for slug in ("policia-nacional", "guardia-civil"):
+            cuerpo = paginas[slug]["CUERPO"]
+            with self.subTest(slug=slug):
+                for cifra in ("941,16", "12.920,82", "486,71", "6.813,94", "19.734,76"):
+                    self.assertIn(cifra, cuerpo)
+                self.assertIn("Qué no incluye", cuerpo)
+                self.assertIn("academia", cuerpo.lower())
+                self.assertNotIn("sueldo completo</", cuerpo)
+
+    def test_areas_tactiles_en_css(self):
+        css = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertIn("min-height:44px", css.replace(" ", ""))
+        self.assertIn(".em-cuerpo-saltos a", css)
+        self.assertIn("nav.miga a", css)
 
 
 if __name__ == "__main__":
