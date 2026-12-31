@@ -50,9 +50,18 @@ SECCIONES = ("ediciones", "empleo", "diputados", "personas", "votaciones", "tram
 # Las fichas de provincia son lo único que hoy trae clics; el 29-N, el hub y
 # las páginas por circunscripción. Qué URL existen no se decide aquí: solo se
 # reparten las que ya llegan (indexables y con su lastmod real).
+def _patron_temas() -> str:
+    try:
+        import temas as _temas
+        rutas = [re.escape(r) for r in _temas.rutas_publicables() if r]
+        return ("|" + "|".join(rutas)) if rutas else ""
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+
 RE_PRIORITARIA = re.compile(
     r"^(?:|diputados/|elecciones/2026/|elecciones/2026/[a-z0-9-]+\.html|"
-    r"diputados/provincia-[a-z0-9-]+\.html)$")
+    r"diputados/provincia-[a-z0-9-]+\.html" + _patron_temas() + r")$")
 
 # PR-E1/PR-E2: /empleo/, sus fichas de provincia y las fichas propias
 # /empleo/BOE-A-*.html (estatales, autonómicas y universitarias) van en su propio

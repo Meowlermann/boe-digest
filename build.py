@@ -100,7 +100,7 @@ INDEXNOW_TOPE = 1000                       # máximo de URLs por aviso
 # siempre, junto con sitemap-prioritario.xml y sitemap-empleo.xml.
 INDEXNOW_CLAVE_REPINTADO = (
     "", "diputados/", "elecciones/2026/", "investidura/", "empleo/",
-    "empleo/sueldos-funcionarios.html", "normas/",
+    "empleo/sueldos-funcionarios.html", "normas/", "pensiones/",
 )
 REPINTADO = False                          # True con --render (publicar.yml, modo render)
 REQUEST_TIMEOUT = 45
@@ -4426,7 +4426,7 @@ def renderizar_index(dias: list[dict]) -> None:
         "VOTACIONES_BANNER": (legislatura.bloque_portada()
                               or _leer_fragmento("votaciones-banner.html")),
         "EMPLEO_HOY": render_empleo_portada_ssr(day0),
-        "CAMPANA": linea_campana_portada(),
+        "CAMPANA": linea_campana_portada() + _linea_temas_portada(),
         "PIE_MATERIAS": pie_materias(),
         "IA_ETIQUETA": "",
     }
@@ -4811,6 +4811,22 @@ def norma_enlaza_empleo(s: dict) -> bool:
     return cita_ebep(s)
 
 
+def _linea_temas_portada() -> str:
+    try:
+        import temas as _temas
+        return _temas.linea_portada()
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+
+def bloque_tema_norma(s: dict, _cache: list | None = None) -> str:
+    try:
+        import temas as _temas
+        return _temas.bloque_norma(s, _cache)
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+
 def bloque_empleo_norma(s: dict) -> str:
     """Párrafo discreto con enlaces a /empleo/ y a la guía de sueldos, o ''.
 
@@ -4943,7 +4959,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     "FICHA": _ficha_filas(s, day) + materias_enlaces(s),
                     # PR-E6: enlace discreto a /empleo/ tras el texto, solo en
                     # normas de materia laboral o que citan el EBEP.
-                    "CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s),
+                    "CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s) + bloque_tema_norma(s),
                     "HISTORIAL": _historial_norma(s, idx_refs, existentes_refs),
                     "FUENTE": (f'Texto oficial: <a class="srclink" href="{esc_attr(s.get("url",""))}" '
                                f'target="_blank" rel="noopener">{esc_html(s.get("ref",""))} en el BOE ↗</a>'
@@ -8692,7 +8708,12 @@ def lista_indexnow_repintado(urls_ediciones: list) -> list:
     actualiza la huella cuando el lastmod de entrada es «hoy», así que la
     huella guardada de muchas páginas se queda antigua y las marcaría como
     cambiadas en cada repintado."""
-    clave = [SITE_URL + r for r in INDEXNOW_CLAVE_REPINTADO]
+    try:
+        import temas as _temas
+        rutas_temas = _temas.rutas_publicables()
+    except Exception:                                         # noqa: BLE001
+        rutas_temas = ()
+    clave = [SITE_URL + r for r in dict.fromkeys((*INDEXNOW_CLAVE_REPINTADO, *rutas_temas))]
     urls = (clave + _locs_sitemap("sitemap-prioritario.xml")
             + _locs_sitemap("sitemap-empleo.xml") + list(urls_ediciones))
     return list(dict.fromkeys(urls))[:INDEXNOW_TOPE]
@@ -8850,6 +8871,16 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
         extras += renderizar_investidura(todos)
     except Exception as exc:                                  # noqa: BLE001
         log(f"investidura/: no se pudo generar ({exc})")
+    try:
+        import temas as _temas
+        extras += _temas.generar_paginas({
+            "esc_html": esc_html, "esc_attr": esc_attr, "fmt_date_es": fmt_date_es,
+            "jsonld_script": jsonld_script, "pagina_suelta": _pagina_suelta,
+            "plantilla": TEMPLATE_NORMA.read_text(encoding="utf-8"),
+            "site_url": SITE_URL, "raiz": ROOT,
+        }, todos)
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"guías temáticas: no se pudieron generar ({exc})")
     fichas = indice_normas(todos)
     extras += renderizar_temas(todos) + renderizar_plazos(todos)
     try:

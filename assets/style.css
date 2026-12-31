@@ -88,7 +88,8 @@
   #buscar-recientes .ia-pieza, .indice .ia-pieza, .res .ia-pieza, .res-lista .ia-pieza{
     white-space:nowrap; }
   .foot .ia-pieza{ display:inline; margin-right:10px; }
-  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); text-align:right; }
+  /* Fecha de cabecera: --ink para que el trazo fino de 12 px llegue a 4,5:1 tambien en los pixeles suavizados (claro y oscuro). */
+  .edition-date{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink); text-align:right; }
   .tabs{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   .tab{
     font-family:'Anton',sans-serif; text-transform:uppercase; font-size:14px; padding:9px 16px;
@@ -2357,3 +2358,109 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 /* Ficha de norma: materias oficiales del análisis del BOE (PR «Normas: títulos y descripciones que dicen la materia»). */
 .norma .materias-boe{margin:-8px 0 18px;font:400 14px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
 .norma .materias-boe .materias-boe-rotulo{font-weight:700}
+
+/* Guías temáticas evergreen (temas.py, p. ej. /pensiones/). Sin tarjetas ni subrayados. */
+.tema-portada{margin:8px 0 14px;padding:6px 0;border-top:1px solid var(--filete-29n,var(--border));border-bottom:1px solid var(--filete-29n,var(--border));font-size:14px}
+.tema-portada a,.tema-portada a:hover,.tema-portada a:focus,.tema-portada a:visited{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;border-bottom:0}
+.norma .cuerpo p.norma-tema{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--border);font:400 14px/1.6 "Work Sans",system-ui,sans-serif;color:var(--ink-soft)}
+.norma .cuerpo p.norma-tema a,.norma .cuerpo p.norma-tema a:hover,.norma .cuerpo p.norma-tema a:focus,.norma .cuerpo p.norma-tema a:visited,.norma .cuerpo p.norma-tema a:active{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;border-bottom:0}
+.norma .cuerpo p.norma-tema a:hover{color:var(--red)}
+.norma .cuerpo p.norma-tema a:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
+.tema-respuesta{margin:0 0 24px;padding:12px 0 14px 14px;border-left:3px solid var(--red);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.tema-estado{margin:0 0 24px;padding:10px 0;border-bottom:1px solid var(--border)}
+.tema-sec{margin:0 0 26px}
+.norma .cuerpo .tema-h2{margin:0 0 10px;font:600 19px/1.25 'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.tema-resumen{margin:0 0 12px;font-size:16px;line-height:1.55;color:var(--ink)}
+.tema-intro{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--ink-soft)}
+.tema-tabla-wrap{width:100%;max-width:100%;min-width:0;margin:12px 0 16px}
+.tema-tabla{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font:400 14px/1.38 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.tema-tabla caption{text-align:left;font-size:13px;color:var(--ink-soft);padding:0 0 6px;font-weight:600}
+.tema-tabla th,.tema-tabla td{padding:6px 5px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.tema-tabla thead th{font-size:12px;color:var(--ink-soft);font-weight:600;text-align:right;border-bottom:2px solid var(--border)}
+.tema-tabla thead th:first-child{text-align:left;width:44%}
+.tema-tabla tbody th{text-align:left;font-weight:500}
+.tema-tabla td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tema-tabla td:last-child{text-align:right}
+.tema-tabla-fuente{margin:6px 0 0;font-size:13px;color:var(--ink-soft)}
+.tema-dl,.tema-faq{margin:0;padding:0}
+.tema-dl dt,.tema-faq dt{margin:12px 0 3px;font:600 15px/1.4 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.tema-dl dd,.tema-faq dd{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--border);font-size:15px;line-height:1.58;color:var(--ink)}
+.tema-rel{list-style:none;margin:0;padding:0}
+.tema-rel li{margin:0;padding:8px 0;border-bottom:1px solid var(--border);font-size:14.5px;line-height:1.45}
+.tema-rel a{display:block;color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+.tema-rel a:hover{color:var(--red)}
+.tema-rel-meta{display:block;margin-top:2px;font:400 12.5px/1.4 'IBM Plex Mono',monospace;color:var(--ink-soft)}
+.tema-cita{font-size:13.5px;color:var(--ink-soft)}
+.tema-src,.tema-src:hover,.tema-src:focus,.tema-src:visited,.tema-src:active{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;border-bottom:0}
+.tema-src:hover{color:var(--red)}
+.tema-src:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:2px}
+@media (max-width:480px){
+  .tema-respuesta{padding:10px 0 12px 10px}
+  .tema-tabla{font-size:12px;line-height:1.3}
+  .tema-tabla th,.tema-tabla td{padding:5px 3px}
+  .tema-tabla thead th{font-size:11px}
+  .tema-tabla thead th:first-child{width:38%}
+  .tema-tabla td.num{white-space:normal}
+}
+
+/* Cifras clave (cifras_clave.py): fila de 2-3 cifras destacadas, sin cajas ni subrayados. */
+.cifras-clave{list-style:none;margin:6px 0 16px;padding:10px 0;display:flex;gap:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--border)}
+.cifras-clave .cifra{display:flex;flex-direction:column;flex:1 1 0;gap:2px;padding:0 10px;border-left:1px solid var(--border);min-width:0}
+.cifras-clave .cifra:first-child{border-left:0;padding-left:0}
+.cifras-clave .cifra:last-child{padding-right:0}
+.cifra-valor{font:600 clamp(26px,7.2vw,40px)/1.02 'Oswald','Arial Narrow',sans-serif;color:var(--red-ink,var(--red));white-space:nowrap;overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none}
+.cifra-etiqueta{font:500 13px/1.3 "Work Sans",system-ui,sans-serif;color:var(--ink);overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none}
+.cifra-nota{font:400 12px/1.3 'IBM Plex Mono',monospace;color:var(--ink-soft);overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none}
+.cifra-nota a,.cifra-nota a:hover,.cifra-nota a:focus{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+@media (max-width:480px){
+  .cifras-clave .cifra{padding:0 6px}
+  .cifras-clave .cifra:first-child{padding-left:0}
+  .cifras-clave .cifra:last-child{padding-right:0}
+}
+@supports (grid-template-rows:subgrid){
+  .cifras-clave{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(3,auto);row-gap:2px;column-gap:0;justify-content:normal}
+  .cifras-clave .cifra{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:2px}
+  .cifras-clave .cifra-valor{grid-row:1}
+  .cifras-clave .cifra-etiqueta{grid-row:2}
+  .cifras-clave .cifra-nota{grid-row:3}
+}
+@media (max-width:480px){
+  .cifras-clave[data-n="3"] .cifra{padding-left:5px;padding-right:5px}
+  .cifras-clave[data-n="3"] .cifra:first-child{flex:27 1 0;padding-left:0}
+  .cifras-clave[data-n="3"] .cifra:nth-child(2){flex:34 1 0}
+  .cifras-clave[data-n="3"] .cifra:last-child{flex:39 1 0;padding-right:0}
+  .cifras-clave[data-n="3"]{grid-template-columns:minmax(0,27fr) minmax(0,34fr) minmax(0,39fr)}
+}
+/* Fin de cifras clave. */
+.norma dl.ficha:empty,.norma .entradilla:empty{display:none}
+.norma .cuerpo p.tema-ficha-linea{margin:10px 0 0;font:400 13.5px/1.5 "Work Sans",system-ui,sans-serif;color:var(--ink-soft);white-space:nowrap}
+.tema-ficha-linea a{color:var(--red-ink,var(--red));font-weight:600;text-decoration:none}
+.tema-ficha-linea .tema-ficha-seg{white-space:nowrap}
+.tema-ficha-linea .tema-ficha-seg.tema-ficha-flexible{white-space:normal}
+.tema-ficha-br{display:none}
+.tema-tabla th,.tema-tabla td,.tema-tabla thead th{overflow-wrap:normal;word-break:normal;-webkit-hyphens:none;hyphens:none}
+.tema-tabla td.tema-colspan{text-align:center;white-space:nowrap}
+.tema-art-movil{display:none}
+.norma .cuerpo p.tema-tabla-nota{margin:0 0 6px;font:600 13px/1.4 "Work Sans",system-ui,sans-serif;color:var(--ink)}
+.tema-tabla.tema-tabla-dos thead th:first-child{width:66%}
+.tema-rel-mas{margin:6px 0 0}
+.tema-rel-mas summary{cursor:pointer;padding:8px 0;font:600 14px/1.4 "Work Sans",system-ui,sans-serif;color:var(--red-ink,var(--red))}
+.tema-rel-mas summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (max-width:480px){
+  .norma .cuerpo p.tema-ficha-linea{white-space:normal;font-size:13px;line-height:1.6}
+  .norma .cuerpo .tema-ficha-linea .tema-ficha-corte{display:none}
+  .norma .cuerpo .tema-ficha-linea .tema-ficha-br{display:inline}
+  .tema-tabla-resumen thead th:last-child,.tema-tabla-resumen td.tema-art{display:none}
+  .tema-tabla-resumen thead th:first-child{width:52%}
+  .tema-tabla-resumen .tema-art-movil{display:block;margin-top:2px;font-size:11.5px;font-weight:400}
+  .tema-tabla-resumen td.num{white-space:normal}
+  .tema-tabla.tema-tabla-cuatro thead th:first-child{width:29%}
+  .tema-tabla.tema-tabla-cuatro thead th:nth-child(2),
+  .tema-tabla.tema-tabla-cuatro thead th:nth-child(4){width:22%}
+  .tema-tabla.tema-tabla-cuatro thead th:nth-child(3){width:27%}
+}
+@media (min-width:481px){
+  .tema-tabla.tema-tabla-resumen thead th:first-child{width:41%}
+  .tema-tabla.tema-tabla-resumen thead th:nth-child(2){width:37%}
+  .tema-tabla.tema-tabla-resumen thead th:nth-child(3){width:22%}
+}
