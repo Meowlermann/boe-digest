@@ -352,7 +352,6 @@ def bloque_requisitos(cuerpo: dict, estado: dict, esc, attr) -> str:
         intro = f"La última convocatoria publicada en el BOE ({ref}) establece estos requisitos."
     partes.append(f"<p>{intro} Prevalece siempre el texto oficial.</p>")
     partes.append('<ul class="em-cuerpo-lista">')
-    partes.append('<ul class="em-cuerpo-lista">')
     for item in cuerpo["requisitos"]:
         partes.append(f'<li>{_marcar(esc, item["texto"], item["fuente"])}</li>')
         for codigo in ("C2", "I1"):

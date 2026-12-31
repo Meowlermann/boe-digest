@@ -242,6 +242,7 @@ class TestRediseno(unittest.TestCase):
                 self.assertNotIn("según la base", cuerpo.lower())
                 self.assertIn("19.734,76" if slug != "agentes-hacienda-publica" else "12.920,82", cuerpo)
                 self.assertIn("Personal%20Funcionario%202027.pdf", cuerpo)
+                self.assertNotIn('<ul class="em-cuerpo-lista"><ul', cuerpo)
 
     def test_sueldo_policia_y_guardia(self):
         paginas = self.pintar("2026-12-31")
