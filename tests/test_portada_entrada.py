@@ -130,7 +130,9 @@ class TestLoQueTeCambia(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"temas": None}):
             self.assertEqual(portada.temas_disponibles(), [])
             html = portada.render_puerta_entrada()
-            self.assertIn("Lo que te cambia", html)
+            self.assertNotIn("Lo que te cambia", html)
+            self.assertNotIn("en preparación", html.lower())
+            self.assertEqual(len(BeautifulSoup(html, "html.parser").select(".pa-enlace")), 3)
             self.assertNotIn("/pensiones/", html)
 
     def test_con_modulo_temas_muestra_pensiones_automaticamente(self):
@@ -186,12 +188,14 @@ class TestSeoYOrdenPortada(unittest.TestCase):
     def test_orden_primera_pantalla_y_accesos(self):
         tpl = (RAIZ / "template.html").read_text(encoding="utf-8")
         orden = [
+            '<div class="portada-hero">',
             "__SSR_PUERTA_ENTRADA__",
             "__SSR_CIFRAS_PORTADA__",
             "__SSR_AHORA_BOE__",
-            "__SSR_DESTACADOS_PORTADA__",
             "__SSR_VOTACIONES_BANNER__",
             'id="h-boe"',
+            "__SSR_DESTACADOS_PORTADA__",
+            'id="h-cortes"',
         ]
         pos = [tpl.index(m) for m in orden]
         self.assertEqual(pos, sorted(pos))
@@ -252,9 +256,9 @@ class TestRigorCifrasYBuscador(unittest.TestCase):
                                              fecha_corta="30 de diciembre")
         empleo_item = next(x for x in items if x["fuente"] == "empleo.convocatorias_del_dia")
         self.assertEqual((empleo_item["valor"], empleo_item["etiqueta"]),
-                         ("2", "Convocatorias de empleo hoy"))
+                         ("2", "Convocatorias hoy"))
         pares = self.pares(portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=n, nombramientos_hoy=7))
-        self.assertIn(("2", "Convocatorias de empleo hoy"), pares)
+        self.assertIn(("2", "Convocatorias hoy"), pares)
         self.assertNotIn(("7", "Nombramientos y ceses hoy"), pares)
 
     def test_sin_convocatorias_hoy_muestra_otra_cifra_del_dia(self):
@@ -269,11 +273,11 @@ class TestRigorCifrasYBuscador(unittest.TestCase):
         dia["cortes"]["feed"] = [{"headline": "A"}, {"headline": "B"}]
         items = portada.items_cifras_portada(dia, empleo_hoy=0, nombramientos_hoy=0)
         self.assertEqual((items[1]["valor"], items[1]["etiqueta"], items[1]["fuente"]),
-                         ("2", "Piezas de las Cortes hoy", "cortes.feed"))
+                         ("2", "Piezas de Cortes hoy", "cortes.feed"))
 
         html = portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=0)
-        self.assertEqual(self.pares(html), [("4", "Disposiciones desarrolladas hoy"),
-                                           ("350", "Escaños en el Congreso")])
+        self.assertEqual(self.pares(html), [("4", "Piezas del BOE hoy"),
+                                           ("350", "Escaños del Congreso")])
 
     def test_build_no_pasa_totales_acumulados(self):
         src = (RAIZ / "build.py").read_text(encoding="utf-8")
@@ -312,7 +316,7 @@ class TestRigorCifrasYBuscador(unittest.TestCase):
 
         # La comprobación detecta un acumulado presentado como dato de hoy.
         with self.assertRaises(AssertionError):
-            self.comprobar_hoy(self, [{"valor": "2650", "etiqueta": "Convocatorias de empleo hoy",
+            self.comprobar_hoy(self, [{"valor": "2650", "etiqueta": "Convocatorias hoy",
                                        "fuente": "empleo.registros"}])
         otro_items = portada.items_cifras_portada(otro, empleo_hoy=3, nombramientos_hoy=2)
         self.assertFalse(any("hoy" in (x["etiqueta"] + " " + x["nota"]).lower() for x in otro_items))
@@ -321,13 +325,53 @@ class TestRigorCifrasYBuscador(unittest.TestCase):
         items = portada.items_cifras_portada(DIA_EJEMPLO, empleo_hoy=0, nombramientos_hoy=5)
         por_fuente = {x["fuente"]: x for x in items}
         self.assertEqual(por_fuente["boe.stories"]["valor"], str(len(DIA_EJEMPLO["boe"]["stories"])))
-        self.assertEqual(por_fuente["boe.stories"]["etiqueta"], "Disposiciones desarrolladas hoy")
+        self.assertEqual(por_fuente["boe.stories"]["etiqueta"], "Piezas del BOE hoy")
 
     def test_un_solo_buscador_por_ancho(self):
         css = (RAIZ / "assets/style.css").read_text(encoding="utf-8")
-        movil = css.index("@media (max-width:720px){\n  body{ padding-bottom")
-        self.assertGreater(css.index(".nav-marca, .pilar-b, .nav-buscar{ display:none; }", movil), movil)
-        self.assertIn("@media not all and (max-width:720px){\n  .portada-buscar{display:none}\n}", css)
+        self.assertIn("@media (min-width:721px){\n body.portada .nav .nav-buscar{display:none}\n}", css)
+        self.assertNotIn(".portada-buscar{display:none}", css)
+        self.assertIn('placeholder="Buscar normas u oposiciones…"', portada.render_puerta_entrada())
+
+    def test_formato_real_de_temas_y_accesos_completos(self):
+        falso = types.ModuleType("temas")
+        falso.cargar_temas = lambda carpeta=None: [{
+            "slug": "pensiones", "ruta": "pensiones/", "miga": "Pensiones",
+            "headline": "Pensiones 2027: cuánto suben, según el BOE",
+            "enlace_portada": {"texto": "Pensiones 2027", "activo": True},
+        }]
+        with mock.patch.dict(sys.modules, {"temas": falso}):
+            soup = BeautifulSoup(portada.render_puerta_entrada(), "html.parser")
+        enlaces = soup.select(".pa-lista > li > a.pa-enlace")
+        self.assertEqual(len(enlaces), 4)
+        tema = soup.select_one('.pa-enlace[href="/pensiones/"]')
+        self.assertIsNotNone(tema)
+        self.assertIn("Pensiones 2027", tema.get_text())
+        for li in soup.select(".pa-lista > li"):
+            self.assertEqual(len(li.select("a")), 1)
+            self.assertIsNotNone(li.select_one(".pa-flecha"))
+
+    def test_ahora_muestra_resumen_existente_y_marca_ia(self):
+        dia = copy.deepcopy(DIA_EJEMPLO)
+        primero = dia["boe"]["stories"][0]
+        primero["redaccion_ia"] = True
+        html = portada.render_ahora_boe(dia, "ediciones/2026-12-30.html",
+                                       resumen_fn=lambda s, n: s.get("standfirst", ""),
+                                       marca_fn=lambda s: '<span class="ia-pieza">Titular con IA</span>')
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(soup.select_one(".ahora-resumen").get_text(), primero["standfirst"])
+        self.assertIn("Titular con IA", soup.select_one(".ahora-ia").get_text())
+
+    def test_cifras_enlazan_a_secciones_y_conservan_fuentes(self):
+        html = portada.render_cifras_portada(DIA_EJEMPLO, empleo_hoy=30)
+        soup = BeautifulSoup(html, "html.parser")
+        enlaces = soup.select(".cifra-nota a")
+        self.assertEqual([a["href"] for a in enlaces], ["/normas/", "/empleo/", "/diputados/"])
+        self.assertEqual([a.get_text().replace("\xa0", " ") for a in enlaces],
+                         ["Ver normas →", "Ver convocatorias →", "Ver diputados →"])
+        self.assertTrue(all(a.get("target") is None for a in enlaces))
+        self.assertIn("BOE núm. 323", soup.select_one(".portada-fuentes").get_text())
+        self.assertIn("Real Decreto 806/2026", soup.select_one(".portada-fuentes").get_text())
 
 
 class TestContrastesYPrivacidad(unittest.TestCase):

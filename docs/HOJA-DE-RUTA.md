@@ -15,7 +15,7 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 ## En curso
 
-- **Portada: puerta de entrada a lo que la gente busca** (PR en curso, rama `portada/puerta-de-entrada`): primera pantalla con buscador, accesos directos sin tarjetas, tres cifras clave (`cifras_clave.py`), lista estática «Ahora en el BOE» en lugar de la cinta animada, bloque curado «Lo más consultado» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y corrección de contrastes (A1, A3 y M5 del informe 89).
+- **#150 «Portada: puerta de entrada a lo que la gente busca»** (PR en curso, rama `portada/puerta-de-entrada`): entrada sobre fondo diferenciado (`.portada-hero`) en dos columnas en escritorio y compacta en móvil (primer titular de «Ahora en el BOE» visible sobre la barra fija a 360×800), buscador único por ancho, accesos directos sin tarjetas ni subrayados con flecha, tres cifras clave honestas (`cifras_clave.py` sincronizado con #149 `810a1ae8`) con llamadas a la acción internas, «Lo más consultado» bajo «El BOE de hoy» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y contrastes ≥4,5:1 (informes 89 y 92).
 
 ### Estrategia de tráfico (desde el 30-12-2026)
 

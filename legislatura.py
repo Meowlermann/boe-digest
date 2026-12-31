@@ -209,9 +209,11 @@ def bloque_portada(valor: str | None = None) -> str | None:
         espera = (" La proclamación oficial de electos por la Junta Electoral Central "
                   "en el BOE está pendiente.")
     return ('<p class="leg-portada leg-banda" role="note">'
-            f'<b>{NUEVA}:</b> Las Cortes de la {NUEVA} se constituyeron el {FECHA_CONSTITUCION}. '
+            f'<span class="leg-larga"><b>{NUEVA}:</b> Las Cortes de la {NUEVA} se constituyeron el {FECHA_CONSTITUCION}. '
             f'Fichas de diputados: {LEG_NOMBRE} (archivo).{espera} '
-            '<a href="/investidura/">Investidura y Gobierno en funciones&nbsp;→</a></p>')
+            '<a href="/investidura/">Investidura y Gobierno en funciones&nbsp;→</a></span>'
+            f'<span class="leg-corta"><b>{NUEVA}:</b> las fichas de diputados son del archivo '
+            f'de la {LEG_NOMBRE}. <a href="/investidura/">Más info&nbsp;→</a></span></p>')
 
 
 # --- elecciones ---------------------------------------------------------------

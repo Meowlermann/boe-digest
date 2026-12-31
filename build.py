@@ -4419,12 +4419,14 @@ def renderizar_index(dias: list[dict]) -> None:
         "META_DESC": esc_attr(build_portada_description(day0)),
         "JSONLD": jsonld_portada(day0, f"{SITE_URL}{permalink}"),
         "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
+        "EDITION_DATE_CORTA": esc_html(_portada.fecha_corta_cabecera(day0["id"])),
         "PUERTA_ENTRADA": _portada.render_puerta_entrada(),
         "CIFRAS_PORTADA": _portada.render_cifras_portada(
             day0, empleo_hoy=emp_hoy, fecha_corta=_fecha_corta,
             nombramientos_hoy=len(_nomb_regs)
         ),
-        "AHORA_BOE": _portada.render_ahora_boe(day0, permalink, ancla_fn=ancla_de),
+        "AHORA_BOE": _portada.render_ahora_boe(
+            day0, permalink, ancla_fn=ancla_de, resumen_fn=una_linea, marca_fn=marca_ia_corta_html),
         "DESTACADOS_PORTADA": _portada.render_destacados(hoy=day0["id"]),
         "DAYSTRIP": _portada.render_daystrip_compacto(dias, day0["id"]),
         "DATELINE": render_dateline_ssr(day0, permalink),

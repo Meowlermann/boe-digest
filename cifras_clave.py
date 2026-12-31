@@ -4,19 +4,20 @@ Uso:
 
     from cifras_clave import cifras_clave
     html = cifras_clave([
-        {"valor": "3,5 %", "etiqueta": "Subida general",
+        {"valor": "3,5 %", "etiqueta": "subida general",
          "nota": "art. 2.1", "url": "https://www.boe.es/diario_boe/txt.php?id=…"},
         ...
     ])
 
 Cada item es un dict con:
-- ``valor`` (obligatorio): la cifra o expresión destacada, p. ej. «3,5 %».
-- ``etiqueta`` (opcional): texto breve bajo la cifra.
+- ``valor`` (obligatorio): solo la cifra o la fecha, en una línea, p. ej. «3,5 %», «3.481 €» o «1 ene. 2027».
+- ``etiqueta`` (opcional): texto breve bajo la cifra, p. ej. «subida general».
 - ``nota`` (opcional): referencia pequeña, p. ej. el artículo.
 - ``url`` (opcional): si existe, la nota enlaza a esa URL (enlace por color y peso).
 
 Se pinta como una lista <ul class="cifras-clave"> separada por filetes, sin
-cajas. Con 2 o 3 items caben en una fila a 360 px. Los estilos están en
+cajas. Con 2 o 3 items caben en una fila a 360 px. Todos los valores tienen el
+mismo tamaño y no se parten; las etiquetas quedan alineadas. Los estilos están en
 assets/style.css («Cifras clave»). Pensado para la portada, /diputados/ y las
 páginas temáticas.
 """
@@ -41,7 +42,8 @@ def cifras_clave(items: list[dict], etiqueta_lista: str = "Cifras clave") -> str
         return ""
     lis = []
     for x in validos:
-        partes = [f'<b class="cifra-valor">{_esc(x["valor"])}</b>']
+        valor = _esc(x["valor"]).replace(" ", "&nbsp;")
+        partes = [f'<b class="cifra-valor">{valor}</b>']
         if x.get("etiqueta"):
             partes.append(f'<span class="cifra-etiqueta">{_esc(x["etiqueta"])}</span>')
         if x.get("nota"):

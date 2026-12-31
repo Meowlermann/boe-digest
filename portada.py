@@ -39,6 +39,16 @@ def _attr(s) -> str:
     return html_mod.escape(str(s or ""), quote=True)
 
 
+def fecha_corta_cabecera(iso: str) -> str:
+    """Fecha breve para la cabecera móvil: «30 dic 2026»."""
+    try:
+        d = dt.date.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return str(iso or "")
+    meses = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+    return f"{d.day} {meses[d.month-1]} {d.year}"
+
+
 def _fecha_iso(hoy: str | dt.date | None = None) -> str:
     if isinstance(hoy, dt.date):
         return hoy.isoformat()
@@ -119,61 +129,66 @@ def temas_disponibles(
             destino = base / (rel + "index.html" if rel.endswith("/") else rel)
             if not destino.exists():
                 continue
-        etiqueta = str(t.get("titulo_corto") or t.get("h1") or t.get("titulo") or "").strip()
+        titular = str(t.get("headline") or "").strip()
+        etiq_tema = titular.split(":", 1)[0].strip() if ":" in titular else titular
+        etiqueta = str(t.get("titulo_corto") or t.get("h1") or t.get("titulo")
+                       or etiq_tema or t.get("miga") or "").strip()
         if not etiqueta:
             continue
         salida.append({"etiqueta": etiqueta, "href": href, "slug": str(t.get("slug") or "")})
     return salida
 
 
+def _acceso(href: str, titulo: str, descripcion: str) -> str:
+    return (
+        f'<li><a class="pa-enlace" href="{_attr(href)}">'
+        f'<span class="pa-k">{_esc(titulo)}</span>'
+        '<span class="pa-flecha" aria-hidden="true">→</span>'
+        f'<span class="pa-d">{_esc(descripcion)}</span></a></li>'
+    )
+
+
 def render_puerta_entrada(
     temas_lista: list[dict] | None = None,
 ) -> str:
-    """Bloque superior de la portada: qué es la web, buscador y accesos directos."""
+    """Titular, buscador y accesos principales; cada acceso es un enlace completo."""
     lista_temas = temas_disponibles() if temas_lista is None else temas_lista
+    accesos = [_acceso("/empleo/", "Empleo público", "Oposiciones, plazas y sueldos")]
     if lista_temas:
-        enlaces_temas = " · ".join(
-            f'<a href="{_attr(t["href"])}">{_esc(t["etiqueta"])}</a>'
-            for t in lista_temas
-        )
-        bloque_temas = (
-            '<li><span class="pa-k">Lo que te cambia</span>'
-            f'<span class="pa-v">{enlaces_temas}</span></li>'
-        )
-    else:
-        bloque_temas = (
-            '<li><span class="pa-k">Lo que te cambia</span>'
-            '<span class="pa-v pa-prox">Guías por tema en preparación</span></li>'
-        )
+        primero = lista_temas[0]
+        descripcion = ", ".join(t["etiqueta"] for t in lista_temas[:2])
+        accesos.append(_acceso(primero["href"], "Lo que te cambia", descripcion))
+    accesos.append(_acceso("/investidura/", "Cortes", "Investidura y Gobierno en funciones"))
+    accesos.append(_acceso("#h-boe", "El BOE de hoy", "Las disposiciones que publica el Estado"))
+
+    secundarios = [
+        ("/empleo/sueldos-funcionarios.html", "Sueldos de funcionarios"),
+        ("/elecciones/2026/", "Elecciones 29-N"),
+        ("/diputados/", "Diputados por provincia"),
+        ("/normas/", "Normas"),
+        ("/ediciones/", "Archivo del BOE"),
+    ]
+    for t in lista_temas[1:]:
+        secundarios.append((t["href"], t["etiqueta"]))
 
     return (
-        '<section class="portada-entrada" aria-label="Accesos principales">'
-        '<p class="portada-intro">Qué publica el BOE y qué hacen las Cortes, '
-        'en lenguaje claro y con enlace al documento oficial.</p>'
+        '<div class="portada-presentacion">'
+        '<h2 class="portada-intro">El BOE y las Cortes, explicados en claro</h2>'
+        '<p class="portada-sub">Qué publica el Estado y qué hace el Parlamento, '
+        'siempre con enlace al documento oficial.</p>'
         '<form class="portada-buscar" action="/buscar/" method="get" role="search">'
         '<label class="sr-only" for="portada-q">Buscar en La Tercera Cámara</label>'
         '<input id="portada-q" type="search" name="q" autocomplete="off" '
-        'placeholder="Buscar normas, oposiciones…">'
+        'placeholder="Buscar normas u oposiciones…">'
         '<button type="submit">Buscar</button>'
         '</form>'
+        '</div>'
         '<nav class="portada-accesos" aria-label="Secciones principales">'
-        '<ul class="pa-lista">'
-        '<li><span class="pa-k"><a href="/empleo/">Empleo público</a></span>'
-        '<span class="pa-v"><a href="/empleo/">Convocatorias</a> · '
-        '<a href="/empleo/grupo-a1.html">Oposiciones</a> · '
-        '<a href="/empleo/sueldos-funcionarios.html">Sueldos</a></span></li>'
-        + bloque_temas
-        + '<li><span class="pa-k"><a href="/investidura/">Cortes</a></span>'
-        '<span class="pa-v"><a href="/investidura/">Investidura y Gobierno en funciones</a> · '
-        '<a href="/elecciones/2026/">Elecciones 29-N</a> · '
-        '<a href="/diputados/">Diputados por provincia</a></span></li>'
-        '<li><span class="pa-k"><a href="#h-boe">El BOE de hoy</a></span>'
-        '<span class="pa-v"><a href="#h-boe">Resumen diario</a> · '
-        '<a href="/normas/">Normas</a> · '
-        '<a href="/ediciones/">Archivo</a></span></li>'
-        '</ul>'
+        f'<ul class="pa-lista" data-n="{len(accesos)}">{"".join(accesos)}</ul>'
         '</nav>'
-        '</section>'
+        '<nav class="portada-secundarios" aria-label="Más accesos">'
+        + "".join(f'<a href="{_attr(h)}">{_esc(t)}</a>' for h, t in secundarios)
+        + '</nav>'
     )
 
 
@@ -223,30 +238,39 @@ def items_cifras_portada(
 
     items: list[dict] = []
     if stories:
-        items.append(diaria(len(stories), "Disposiciones desarrolladas", "boe.stories"))
+        items.append(diaria(len(stories), "Piezas del BOE", "boe.stories"))
 
     cortes = (day0.get("cortes") or {}).get("feed") or []
     if empleo_hoy > 0:
         nota_emp = f"BOE del {fecha_corta}" if fecha_corta else ("Sumario del BOE" if otro_dia else "BOE de hoy")
-        items.append(diaria(empleo_hoy, "Convocatorias de empleo",
+        items.append(diaria(empleo_hoy, "Convocatorias",
                             "empleo.convocatorias_del_dia", nota_emp))
     elif nombramientos_hoy > 0:
         items.append(diaria(nombramientos_hoy, "Nombramientos y ceses", "nombramientos.del_dia"))
     elif cortes:
-        item = diaria(len(cortes), "Piezas de las Cortes", "cortes.feed", "Congreso de los Diputados")
+        item = diaria(len(cortes), "Piezas de Cortes", "cortes.feed", "Congreso de los Diputados")
         item.pop("url", None)
         items.append(item)
 
     if escanos > 0:
         items.append({
             "valor": str(escanos),
-            "etiqueta": "Escaños en el Congreso",
+            "etiqueta": "Escaños del Congreso",
             "nota": "BOE-A-2026-20742",
             "url": URL_RD_CONVOCATORIA,
             "fuente": "BOE-A-2026-20742",
         })
 
     return items[:3]
+
+
+ACCIONES_CIFRAS = {
+    "boe.stories": ("Ver normas", "/normas/"),
+    "empleo.convocatorias_del_dia": ("Ver convocatorias", "/empleo/"),
+    "nombramientos.del_dia": ("Ver nombramientos", "/personas/"),
+    "cortes.feed": ("Ver las Cortes", "#h-cortes"),
+    "BOE-A-2026-20742": ("Ver diputados", "/diputados/"),
+}
 
 
 def render_cifras_portada(
@@ -256,25 +280,64 @@ def render_cifras_portada(
     escanos: int = 350,
     nombramientos_hoy: int = 0,
 ) -> str:
-    """Hasta tres cifras clave reales y deterministas usando cifras_clave.py."""
+    """Cifras de la portada con el componente compartido y enlaces internos propios."""
     items = items_cifras_portada(day0, empleo_hoy=empleo_hoy, fecha_corta=fecha_corta,
                                  escanos=escanos, nombramientos_hoy=nombramientos_hoy)
-    return cifras_clave(items, etiqueta_lista="Cifras del día")
+    if not items:
+        return ""
+    visibles = []
+    fuentes = []
+    vistos = set()
+    for x in items:
+        accion, destino = ACCIONES_CIFRAS[x["fuente"]]
+        v = {k: x[k] for k in ("valor", "etiqueta", "fuente") if k in x}
+        # El componente compartido abre sus enlaces en otra pestaña: la acción
+        # interna se inserta después, solo en este envoltorio de la portada.
+        v["nota"] = accion
+        visibles.append(v)
+        url = x.get("url") or ""
+        nota = str(x.get("nota") or "")
+        if x["fuente"] == "BOE-A-2026-20742":
+            nota = "Real Decreto 806/2026"
+        elif x["fuente"] == "cortes.feed":
+            nota = "Congreso de los Diputados"
+        else:
+            boe = (day0.get("boe") or {})
+            nota = f'BOE núm. {boe["numero"]}' if boe.get("numero") else "Sumario del BOE"
+        clave = (nota, url)
+        if clave not in vistos:
+            vistos.add(clave)
+            if url:
+                fuentes.append(f'<a class="portada-ref" href="{_attr(url)}" target="_blank" rel="noopener">{_esc(nota)}</a>')
+            else:
+                fuentes.append(f'<span class="portada-ref">{_esc(nota)}</span>')
+    html = cifras_clave(visibles, etiqueta_lista="Cifras del día")
+    for x in items:
+        accion, destino = ACCIONES_CIFRAS[x["fuente"]]
+        viejo = f'<span class="cifra-nota">{_esc(accion)}</span>'
+        nuevo = (f'<span class="cifra-nota"><a href="{_attr(destino)}">{_esc(accion)}'
+                 '&nbsp;→</a></span>')
+        html = html.replace(viejo, nuevo, 1)
+    return ('<div class="portada-cifras">' + html
+            + '<p class="portada-fuentes">Fuentes: ' + " · ".join(fuentes) + '</p></div>')
 
 
 def render_ahora_boe(
     day0: dict,
     permalink: str,
     ancla_fn=None,
+    resumen_fn=None,
+    marca_fn=None,
 ) -> str:
-    """Lista estática «Ahora en el BOE» con hasta 3 titulares completos.
-
-    Sustituye a la cinta animada (.ticker) para evitar cortes de texto,
-    movimiento continuo y problemas de contraste en modo oscuro.
-    """
+    """Lista estática «Ahora en el BOE»: un titular principal con su resumen ya
+    existente y hasta 2 titulares más. No genera texto nuevo."""
     stories = ((day0.get("boe") or {}).get("stories") or []) if isinstance(day0, dict) else []
+    orden = list(enumerate(stories))
+    lead = next(((i, s) for i, s in orden if s.get("size") == "lead"), None)
+    if lead is not None:
+        orden = [lead] + [(i, s) for i, s in orden if i != lead[0]]
     items = []
-    for i, s in enumerate(stories[:MAX_AHORA_BOE]):
+    for i, s in orden:
         tit = str(s.get("headline") or "").strip()
         if not tit:
             continue
@@ -285,7 +348,19 @@ def render_ahora_boe(
             href = f"{permalink}#{ancla_fn(s, i)}"
         else:
             href = permalink
-        items.append(f'<li><a href="{_attr(href)}">{_esc(tit)}</a></li>')
+        extra = ""
+        if not items and resumen_fn is not None:
+            resumen = str(resumen_fn(s, 190) or s.get("standfirst") or "").strip()
+            if resumen:
+                extra += f'<p class="ahora-resumen">{_esc(resumen)}</p>'
+        if marca_fn is not None and s.get("redaccion_ia"):
+            marca = marca_fn(s)
+            if marca:
+                extra += f'<p class="ahora-ia">{marca}</p>'
+        clase = "ahora-principal" if not items else "ahora-secundaria"
+        items.append(f'<li class="{clase}"><a href="{_attr(href)}">{_esc(tit)}</a>{extra}</li>')
+        if len(items) >= MAX_AHORA_BOE:
+            break
     if not items:
         return ""
     return (

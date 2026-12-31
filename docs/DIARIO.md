@@ -4,6 +4,12 @@ Qué se ha hecho cada día de trabajo, con lo más reciente arriba. Horas de Eur
 
 Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DECISIONES.md](DECISIONES.md), el historial de PRs y los commits. Cada PR figura en el día en que se fusionó o se cerró. Los días sin entrada no tienen trabajo registrado en esas fuentes (las ediciones automáticas no cuentan). Antes del 22-11-2026 el resumen es semanal.
 
+## 2026-12-31
+
+- **Rediseño de #150 «Portada: puerta de entrada a lo que la gente busca» (informe 92):** entrada sobre fondo diferenciado (`.portada-hero`) con titular grande (46 px escritorio, 30 px móvil) y una línea secundaria; en escritorio, dos columnas (presentación, buscador y cifras a la izquierda; «Ahora en el BOE» con titular principal y resumen ya existente a la derecha) y accesos directos en toda su área con flecha; en móvil, cabecera compacta con fecha y lema en una línea, aviso de legislatura en 2 líneas y primer titular de «Ahora en el BOE» visible entero por encima de la barra fija a 360×800.
+- **Cifras y buscador (#150):** `cifras_clave.py` y su bloque CSS se sincronizan byte a byte con #149 (`810a1ae8`); los tamaños mayores de portada (60 px escritorio, 38 px móvil), las acciones internas («Ver normas →», «Ver convocatorias →», «Ver diputados →») y la línea de fuentes oficiales se resuelven en `.portada` y `portada.py`. Se mantienen las dos reglas de rigor: etiquetas exactas según origen (sin acumulados bajo «hoy») y un solo buscador visible en cada ancho (en la portada se deja el de la entrada y se oculta `.nav-buscar` desde 721 px).
+- **Accesibilidad y limpieza (#150):** placeholder corto «Buscar normas u oposiciones…» que cabe entero a 360 px con borde ≥3:1; contrastes ≥4,5:1 incluidos el placeholder del buscador del menú en oscuro y «ESCAÑOS» del hemiciclo en claro; «Lo que te cambia» se oculta mientras no haya guías temáticas (nunca «en preparación») y «Lo más consultado» baja debajo de «El BOE de hoy».
+
 ## 2026-12-30
 
 - **Respuesta a la caída de visitas:** se fusionaron #145 «Normas: títulos y descripciones que dicen la materia» (`28e53898`, 00:53), #146 «Indexación: provincias, elecciones, investidura y empleo» (`fab4bda5`, 01:05) y #147 «Normas: títulos pobres y descripciones únicas» (`49095f15`, 01:48).
