@@ -242,6 +242,11 @@
     if (document.getElementById("buscador-app")) return;
     if ((e.key === "/" && !escribiendo) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
       e.preventDefault();
+      var principal = document.getElementById("portada-q");
+      if (principal && !window.matchMedia("(max-width: 720px)").matches) {
+        principal.focus();
+        return;
+      }
       if (window.matchMedia("(max-width: 720px)").matches) {
         buscador.classList.add("abierto");
         document.body.classList.add("hoja-abierta");

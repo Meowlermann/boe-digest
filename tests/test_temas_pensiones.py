@@ -143,7 +143,7 @@ class TestReglasYEstado(unittest.TestCase):
             _dia("2026-12-16", [_story_26373()]),
             _dia("2027-01-20", [positivas[-1]]),
         ])
-        self.assertEqual([r["ref"] for r in rels], ["BOE-A-2027-100", "BOE-A-2026-26373"])
+        self.assertEqual([r["ref"] for r in rels], ["BOE-A-2027-100", "BOE-A-2026-27038"])
 
     def test_enlaces_portada_y_normas(self):
         self.assertIn('href="/pensiones/"', temas.linea_portada())

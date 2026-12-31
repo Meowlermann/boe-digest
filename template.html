@@ -49,25 +49,25 @@ __SSR_JSONLD__
       <div class="brand"><h1 class="title1">LA TERCERA<span>CÁMARA</span></h1></div>
       <div class="masthead-aux">
         
-        <div class="edition-date">__SSR_EDITION_DATE__</div>
+        <div class="edition-date"><span class="cab-larga">__SSR_EDITION_DATE__</span><span class="cab-corta">__SSR_EDITION_DATE_CORTA__</span></div>
       </div>
     </div>
-    <div class="tagline">El BOE y el Congreso bajo control ciudadano — el día a día del Estado, sin el somnífero</div>
+    <div class="tagline"><span class="cab-larga">El BOE y el Congreso bajo control ciudadano — el día a día del Estado, sin el somnífero</span><span class="cab-corta">Bajo control ciudadano</span></div>
   </header>
   __SSR_NAV__
   __SSR_IA_ETIQUETA__
 
-  <div class="ticker" aria-label="Titulares destacados"><div class="ticker-inner">__SSR_TICKER__</div></div>
+  <div class="portada-hero">
+  __SSR_PUERTA_ENTRADA__
 
-  <nav class="daystrip" aria-label="Ediciones recientes">__SSR_DAYSTRIP__</nav>
+  __SSR_CIFRAS_PORTADA__
 
-  <p class="dateline">__SSR_DATELINE__</p>
-
-  __SSR_CAMPANA__
+  __SSR_AHORA_BOE__
+  </div>
 
   __SSR_VOTACIONES_BANNER__
 
-  __SSR_EMPLEO_HOY__
+  __SSR_CAMPANA__
 
   <section class="view" aria-labelledby="h-boe">
     <div class="rotulo">
@@ -75,14 +75,21 @@ __SSR_JSONLD__
       <a class="srclink" href="__SSR_PERMALINK_HOY__">Edición completa del __SSR_FECHA_HOY__&nbsp;→</a>
     </div>
 
+    <div class="boe-meta">
+      <nav class="daystrip daystrip-compacto" aria-label="Ediciones recientes">__SSR_DAYSTRIP__</nav>
+      <p class="dateline">__SSR_DATELINE__</p>
+    </div>
+
     __SSR_BOE_LEAD__
 
-    <div class="rejilla">__SSR_BOE_DESTACADOS__</div>
+    __SSR_BOE_DESTACADOS__
 
     __SSR_BOE_RESTO__
 
     __SSR_NOMBRAMIENTOS__
   </section>
+
+  __SSR_DESTACADOS_PORTADA__
 
   <section class="view" aria-labelledby="h-cortes">
     <div class="rotulo cortes">

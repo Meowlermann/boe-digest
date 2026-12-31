@@ -82,8 +82,12 @@ class TextosConstituidas(unittest.TestCase):
         b = leg.bloque_portada()
         self.assertIn("Las Cortes de la XVI Legislatura se constituyeron el 23 de diciembre de 2026", b)
         self.assertIn("XV Legislatura (archivo)", b)
+        self.assertIn('href="/investidura/"', b)
+        self.assertIn("leg-banda", b)
+        import portada
+        puerta = portada.render_puerta_entrada()
         for href in ("#h-boe", "/normas/", "/empleo/"):
-            self.assertIn(f'href="{href}"', b)
+            self.assertIn(f'href="{href}"', puerta)
         self.assertNotIn("vt-banner", b)
         self.assertNotIn("¿Qué votó tu diputado?", b)
         self.assertEqual(build.linea_campana_portada(), "")

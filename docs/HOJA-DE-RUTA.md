@@ -15,6 +15,8 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 ## En curso
 
+- **#150 «Portada: puerta de entrada a lo que la gente busca»** (PR en curso, rama `portada/puerta-de-entrada`): entrada sobre fondo diferenciado (`.portada-hero`) en dos columnas en escritorio y compacta en móvil (primer titular de «Ahora en el BOE» visible sobre la barra fija a 360×800), buscador único por ancho, accesos directos sin tarjetas ni subrayados con flecha, tres cifras clave honestas (`cifras_clave.py` sincronizado con #149 `810a1ae8`) con llamadas a la acción internas, «Lo más consultado» bajo «El BOE de hoy» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y contrastes ≥4,5:1 (informes 89, 92 y 94); incluye noticias sin repetir entre la entrada y «El BOE de hoy», acceso «Pensiones 2027» legible en móvil y separación entre «350» y «ESCAÑOS» en el hemiciclo.
+
 ### Estrategia de tráfico (desde el 30-12-2026)
 
 1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por **#149 «Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`): guía en `/pensiones/` sobre la plantilla reutilizable `temas.py` + `curated/temas/pensiones.json`. Tras los informes 90 y 91 (NO APTA por presentación), incorpora las correcciones de tablas, fechas, cifras clave y orden de normas relacionadas; pendiente de nueva revisión y de fusión.
@@ -36,6 +38,9 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
   - **M4:** áreas táctiles de 44 px.
   - **Espaciado:** escala de 4/8 px.
   - **M3:** `/empleo/` más corta en móvil.
+  - **Informe 94, baja gravedad — titular técnico:** priorizar en la entrada de la portada una noticia que afecte a más gente o explicar en lenguaje llano las siglas del titular técnico.
+  - **Informe 94, baja gravedad — tarjetas de la zona inferior:** unificar los estilos de las tarjetas y paneles de la zona inferior de la portada (recuadro «+N», Cortes y diputados) y sus espaciados.
+  - **Informe 94, baja gravedad — ajuste fino de textos:** revisar las etiquetas y fuentes de las cifras, la repetición de «Titular con IA», los separadores dobles y los enlaces de «Lo más consultado».
 - **Prioridad media: pendientes de títulos y encabezados de normas** (revisión del cliente misterioso de #147 «Normas: títulos pobres y descripciones únicas», 30-12-2026; todavía sin abrir):
   - BOE-A-2026-10042: el title debe decir «tabaco» y el ámbito.
   - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.

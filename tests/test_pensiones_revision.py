@@ -130,16 +130,20 @@ class TestRevisionPensiones(unittest.TestCase):
             dia("2026-05-28", "BOE-A-2026-11474", "Real Decreto sobre jubilación parcial."),
             dia("2026-07-30", "BOE-A-2026-16549", "Real Decreto sobre jubilación demorada."),
         ]
-        esperado = ["BOE-A-2026-26373", "BOE-A-2026-6977", "BOE-A-2026-2548", "BOE-A-2026-100",
-                    "BOE-A-2026-19849", "BOE-A-2026-16549", "BOE-A-2026-16548", "BOE-A-2026-11474"]
+        esperado = ["BOE-A-2026-27038", "BOE-A-2026-6977", "BOE-A-2026-2548", "BOE-A-2026-100",
+                    "BOE-A-2026-16549", "BOE-A-2026-16548", "BOE-A-2026-11474", "BOE-A-2026-19849"]
         for datos in (todos, list(reversed(todos))):
             orden = temas.ordenar_relacionadas(self.tema, temas.normas_relacionadas(self.tema, datos))
             self.assertEqual([r["ref"] for r in orden], esperado)
+            self.assertNotIn("BOE-A-2026-26373", [r["ref"] for r in orden])
         html = temas.render_cuerpo(self.tema, todos)
         sec = html[html.index('id="normas-relacionadas"'):]
         sec = sec[:sec.index("</section>")]
         visible, resto = sec.split('<details class="tema-rel-mas">')
-        self.assertEqual(re.findall(r'href="/normas/(BOE-A-[0-9-]+).html"', visible), esperado[:5])
+        self.assertEqual(re.findall(r'BOE-A-[0-9-]+', visible)[::2], esperado[:5])
+        self.assertNotIn("BOE-A-2026-26373", sec)
+        self.assertNotIn("BOE-A-2026-19849", visible)
+        self.assertIn("BOE-A-2026-19849", resto)
         self.assertEqual(re.findall(r'href="/normas/(BOE-A-[0-9-]+).html"', resto), esperado[5:])
 
     def test_fechas(self):

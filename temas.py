@@ -219,13 +219,15 @@ RELACIONADAS_VISIBLES = 5
 
 
 def normas_relacionadas(tema: dict, todos: list[dict]) -> list[dict]:
-    """Normas de datos que encajan con las reglas de la guía, de más reciente a más antigua."""
+    """Normas de datos (y fuentes adicionales, como la convalidación) que encajan
+    con las reglas de la guía, excluyendo la propia fuente principal."""
+    principal = str((tema.get("fuente_principal") or {}).get("ref") or "").strip()
     vistos: dict[str, dict] = {}
     for d in todos:
         fecha = str(d.get("id") or "")
         for s in (d.get("boe") or {}).get("stories") or []:
             ref = str(s.get("ref") or "").strip()
-            if not ref or ref in vistos:
+            if not ref or ref == principal or ref in vistos:
                 continue
             if norma_encaja(s, tema):
                 vistos[ref] = {
@@ -235,28 +237,52 @@ def normas_relacionadas(tema: dict, todos: list[dict]) -> list[dict]:
                     "titulo_oficial": " ".join(str(s.get("titulo_oficial") or "").split()),
                     "url": f"/normas/{ref}.html",
                 }
+    for f in tema.get("fuentes_adicionales") or []:
+        if not isinstance(f, dict):
+            continue
+        ref = str(f.get("ref") or "").strip()
+        if not ref or ref == principal or ref in vistos:
+            continue
+        nombre = " ".join(str(f.get("nombre") or ref).split())
+        url = str(f.get("url_boe") or f"https://www.boe.es/diario_boe/txt.php?id={ref}").strip()
+        vistos[ref] = {
+            "ref": ref,
+            "fecha": str(f.get("fecha_boe") or "").strip(),
+            "titulo": nombre,
+            "titulo_oficial": nombre,
+            "url": url,
+            "externo": url.startswith("http"),
+        }
     return sorted(vistos.values(), key=lambda x: (x["fecha"], x["ref"]), reverse=True)
 
 
 def ordenar_relacionadas(tema: dict, rels: list[dict]) -> list[dict]:
     """Orden de presentación de «Normas relacionadas» (determinista).
 
-    Si reglas_relacion.orden_prioritario está definido:
-    1. primero, la fuente principal (fuente_principal.ref);
-    2. después, las normas cuyo título oficial coincide con alguna de esas
-       expresiones (en /pensiones/: «revalorización» o «pensiones públicas»);
-    3. al final, el resto.
+    1. primero, las fuentes adicionales (p. ej. la convalidación del RDL);
+    2. después, las normas cuyo título oficial coincide con orden_prioritario
+       (en /pensiones/: «revalorización» o «pensiones públicas»);
+    3. el resto de normas relacionadas generales;
+    4. al final, las referencias en reglas_relacion.plegar_refs (van al <details>).
     Dentro de cada grupo: fecha descendente y, a igual fecha, referencia descendente.
-    Si no está definido, se conserva el orden por fecha de normas_relacionadas.
     Solo afecta a la presentación; las fechas de actualización no cambian.
     """
-    patrones = (tema.get("reglas_relacion") or {}).get("orden_prioritario") or []
-    if not patrones:
+    reglas = tema.get("reglas_relacion") or {}
+    patrones = reglas.get("orden_prioritario") or []
+    plegar = {str(x).strip() for x in (reglas.get("plegar_refs") or []) if str(x).strip()}
+    adicionales = {
+        str(f.get("ref") or "").strip()
+        for f in (tema.get("fuentes_adicionales") or [])
+        if isinstance(f, dict) and str(f.get("ref") or "").strip()
+    }
+    if not patrones and not plegar and not adicionales:
         return list(rels)
-    principal = str((tema.get("fuente_principal") or {}).get("ref") or "").strip()
 
     def grupo(r: dict) -> int:
-        if principal and r["ref"] == principal:
+        ref = r["ref"]
+        if ref in plegar:
+            return 3
+        if ref in adicionales:
             return 0
         if any(re.search(p, str(r.get("titulo_oficial", r.get("titulo")) or ""), re.I) for p in patrones):
             return 1
@@ -451,13 +477,22 @@ def render_cuerpo(tema: dict, todos: list[dict], fmt_date=None, ficha_linea: str
         partes.append('<h2 id="normas-relacionadas" class="tema-h2">Normas relacionadas en el BOE</h2>')
         def _li(r):
             fecha_txt = fmt_date(r["fecha"]) if (fmt_date and r.get("fecha")) else r.get("fecha", "")
+            ext = ' target="_blank" rel="noopener"' if r.get("externo") or str(r.get("url") or "").startswith("http") else ""
             return (
-                f'<li><a href="{_attr(r["url"])}">{_esc(r["titulo"])}</a>'
+                f'<li><a href="{_attr(r["url"])}"{ext}>{_esc(r["titulo"])}</a>'
                 f'<span class="tema-rel-meta">{_esc(r["ref"])}'
                 + (f' · {_esc(fecha_txt)}' if fecha_txt else "")
                 + '</span></li>'
             )
-        visibles, resto = rels[:RELACIONADAS_VISIBLES], rels[RELACIONADAS_VISIBLES:]
+        plegar = {
+            str(x).strip()
+            for x in ((tema.get("reglas_relacion") or {}).get("plegar_refs") or [])
+            if str(x).strip()
+        }
+        principales = [r for r in rels if r["ref"] not in plegar]
+        plegadas = [r for r in rels if r["ref"] in plegar]
+        visibles = principales[:RELACIONADAS_VISIBLES]
+        resto = principales[RELACIONADAS_VISIBLES:] + plegadas
         partes.append('<ul class="tema-rel">' + "".join(_li(r) for r in visibles) + '</ul>')
         if resto:
             partes.append(
