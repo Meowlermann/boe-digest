@@ -65,7 +65,8 @@ jobs:
     # repintados (modo render) van en otro grupo para que un push de código
     # nunca cancele una edición pendiente.
     concurrency:
-      group: ${{ (inputs.modo || 'render') == 'render' && 'publicar-render' || 'escritura-datos' }}
+      # Un render fuera de main no ocupa la cola de los render de main.
+      group: ${{ (inputs.modo || 'render') != 'render' && 'escritura-datos' || (github.ref == 'refs/heads/main' && 'publicar-render' || format('publicar-render-{0}', github.ref)) }}
       cancel-in-progress: false
     permissions:
       contents: write         # solo para escribir en la rama datos (diario y archivo)
@@ -79,6 +80,18 @@ jobs:
       montado: ${{ steps.subir.outcome == 'success' }}
       indexnow: ${{ steps.indexnow.outputs.json }}
     steps:
+      - name: Avisar de que no se despliega fuera de main
+        if: github.ref != 'refs/heads/main' && github.event_name != 'push' && inputs.desplegar
+        run: |
+          echo "::warning::No se despliega: solo se publica la web desde main. La referencia actual es $GITHUB_REF y, aunque desplegar=true, el job de despliegue y el aviso a IndexNow se omiten. Para una vista previa, usa modo=render y desplegar=false."
+          {
+            echo "### Despliegue bloqueado"
+            echo ""
+            echo "No se despliega ni se avisa a IndexNow: solo se publica la web desde 'main'. La referencia actual es '$GITHUB_REF' y no se publica aunque 'desplegar=true'."
+            echo ""
+            echo "Para generar una vista previa, lanza el workflow con 'modo=render' y 'desplegar=false'."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Descargar el código (main)
         uses: actions/checkout@v4
         with:
@@ -93,6 +106,9 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Traer los datos (rama datos)
+        env:
+          # La vista previa lee los datos actuales de producción, sin escribirlos.
+          DATOS_RAMA: ${{ (github.ref == 'refs/heads/main' || (github.event_name != 'push' && (inputs.modo || 'render') == 'render' && !inputs.desplegar)) && 'datos' || 'datos-pruebas' }}
         run: bash tools/datos.sh traer
 
       - name: Construir
@@ -167,7 +183,7 @@ jobs:
         continue-on-error: ${{ (inputs.modo || 'render') != 'render' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          VERIFICAR_REF_DATOS: origin/${{ github.ref == 'refs/heads/main' && 'datos' || 'datos-pruebas' }}
+          VERIFICAR_REF_DATOS: origin/${{ (github.ref == 'refs/heads/main' || (github.event_name != 'push' && (inputs.modo || 'render') == 'render' && !inputs.desplegar)) && 'datos' || 'datos-pruebas' }}
         run: |
           export REPO_TAMANO_KB=$(gh api "repos/$GITHUB_REPOSITORY" --jq .size 2>/dev/null || true)
           case "$MODO" in
@@ -218,6 +234,27 @@ jobs:
         with:
           path: _site
 
+      # Vista previa sin servicios externos: el mismo contenido que se
+      # publicaría, como artefacto descargable de corta duración.
+      - name: Subir la vista previa
+        id: vista_previa
+        if: always() && steps.montar.outcome == 'success' && github.event_name != 'push' && (inputs.modo || 'render') == 'render' && !inputs.desplegar
+        uses: actions/upload-artifact@v4
+        with:
+          name: vista-previa
+          path: _site/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Resumen de la vista previa
+        if: always() && steps.vista_previa.outcome == 'success'
+        run: |
+          {
+            echo "### Vista previa"
+            echo ""
+            echo "El sitio está en el artefacto 'vista-previa' de esta ejecución (se conserva 7 días). Esta ejecución no despliega ni avisa a IndexNow."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Lista de IndexNow
         id: indexnow
         # También en modo render (repintado tras fusionar código): build.py deja
@@ -230,9 +267,10 @@ jobs:
 
   desplegar:
     needs: construir
-    # En un push solo despliega main; a mano o desde daily/archivo, según el input.
+    # Solo main despliega: en un push, a mano o desde daily/archivo, según el input.
     if: >-
-      always() && needs.construir.outputs.montado == 'true' &&
+      always() && github.ref == 'refs/heads/main' &&
+      needs.construir.outputs.montado == 'true' &&
       ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
        (github.event_name != 'push' && inputs.desplegar))
     runs-on: ubuntu-latest
@@ -263,7 +301,7 @@ jobs:
 
       - name: Desplegar en GitHub Pages
         id: despliegue
-        if: steps.fuente.outputs.tipo == 'workflow'
+        if: github.ref == 'refs/heads/main' && steps.fuente.outputs.tipo == 'workflow'
         uses: actions/deploy-pages@v4
 
       - name: Comprobar la web
