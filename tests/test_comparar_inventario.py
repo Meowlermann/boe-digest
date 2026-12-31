@@ -189,6 +189,19 @@ class Comparacion(SitioBase):
         with self.assertRaises(SystemExit):
             ci.cargar_justificados(f)
 
+    def test_registra_commits_de_origen(self):
+        base = self.sitio / "base.csv"
+        datos = "a" * 40
+        codigo = "b" * 40
+        self.assertEqual(ci.main(["generar", "--sitio", str(self.sitio), "--salida", str(base),
+                                  "--datos-commit", datos, "--codigo-commit", codigo]), 0)
+        inv = ci.leer_inventario(base)
+        self.assertEqual(inv["origen"], {"datos_commit": datos, "codigo_commit": codigo})
+        self.assertEqual(ci.comparar(inv, self.inventario(), [])["fallos"], [])
+        with self.assertRaises(SystemExit):
+            ci.main(["generar", "--sitio", str(self.sitio), "--salida", str(self.sitio / "otro.csv"),
+                     "--datos-commit", "no-es-un-sha"])
+
     def test_linea_de_ordenes_csv(self):
         base = self.sitio / "base.csv"
         self.assertEqual(ci.main(["generar", "--sitio", str(self.sitio), "--salida", str(base)]), 0)

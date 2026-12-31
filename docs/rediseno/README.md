@@ -7,8 +7,8 @@ sitemaps o pasa a `noindex`.
 
 ## De dónde sale
 
-- Código: `main` en `6301523a` (#150 «Portada: puerta de entrada a lo que la gente busca»), que es el punto de partida de la rama de integración `rediseno/sala-y-diario`.
-- Datos: rama `datos` en `5feae584`.
+- Código: `rediseno/fase-0-inventario` en `c06c62f80ef58c1a17cb7de32d0c0d1fd80f46c0`, con `main` incorporado hasta `b0508ad1` (#152 «Publicar: desplegar solo desde main y vista previa sin coste»). La rama de integración `rediseno/sala-y-diario` partió de `6301523a` (#150 «Portada: puerta de entrada a lo que la gente busca»).
+- Datos: rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. Línea base regenerada el 31-12-2026 tras incorporar `main`; el mismo commit figura en `origen.datos_commit` de `inventario-base-resumen.json`.
 - Generación: `python3 build.py --render --sin-red --sitio-completo` y después `python3 tools/montar_sitio.py`, que deja en `_site/` solo lo publicable (`tools/publicables.txt`). El inventario se lee de `_site/`.
 
 ## Ficheros
@@ -21,7 +21,7 @@ sitemaps o pasa a `noindex`.
   - `noindex`: `1` si un `<meta name="robots">` o `googlebot` lleva `noindex`.
   - `sitemaps`: sitemaps que incluyen la ruta, separados por `|`.
   - `enlaces_internos`: número de `<a href>` que apuntan al propio sitio (rutas relativas, absolutas de `terceracamara.es` y fragmentos de la misma página). No cuentan los enlaces externos, `mailto:` ni las anclas `<a name>`.
-- `inventario-base-resumen.json`: totales, recuento por familia y lista de sitemaps con su número de URL.
+- `inventario-base-resumen.json`: totales, recuento por familia, lista de sitemaps con su número de URL y, en `origen`, los commits de datos y de código usados.
 - `cambios-justificados.json`: cambios aceptados respecto a la base, cada uno con su motivo. Empieza vacío.
 
 Tres ficheros HTML publicados no son páginas: los fragmentos `/datos/ultimas-votaciones.html` y `/datos/votaciones-banner.html`, y la verificación de Google `/googlec4619d97b763e0b5.html`. Se incluyen porque se publican, pero no tienen `title` ni `canonical`.
@@ -67,7 +67,7 @@ python3 tools/comparar_inventario.py comparar --sitio _site
 - una ruta que estaba en algún sitemap deja de estar en todos;
 - una ruta pasa a `noindex`.
 
-Las rutas nuevas, los cambios de meta description o de tipos JSON-LD y las bajadas de enlaces internos se muestran como avisos. Con `--estricto`, una bajada de enlaces internos (de una página o del total) también hace fallar. `--base`, `--justificados` e `--inventario` permiten usar otros ficheros; `generar --salida` escribe un inventario nuevo.
+Las rutas nuevas, los cambios de meta description o de tipos JSON-LD y las bajadas de enlaces internos se muestran como avisos. Con `--estricto`, una bajada de enlaces internos (de una página o del total) también hace fallar. `--base`, `--justificados` e `--inventario` permiten usar otros ficheros; `generar --salida` escribe un inventario nuevo. Al regenerar la base se indican `--datos-commit` y `--codigo-commit` con los SHA completos.
 
 Para justificar un cambio, se añade una entrada con motivo a `cambios-justificados.json`:
 
@@ -81,4 +81,13 @@ Para justificar un cambio, se añade una entrada con motivo a `cambios-justifica
 
 ## Limitación: la base depende de los datos
 
-La portada, las ediciones y otras páginas cambian de `title` o `description` con cada edición del BOE, y cada día se añaden rutas. Si la versión comparada se genera con datos más nuevos que `5feae584`, aparecerán cambios que no vienen del rediseño. Lo más fiable es comparar con un render hecho con los mismos datos que la base, o regenerar la base en la rama de integración cuando se incorpore `main` con datos nuevos, dejando constancia en el diario.
+La portada, las ediciones y otras páginas cambian de `title` o `description` con cada edición del BOE, y cada día se añaden rutas. Si la versión comparada se genera con datos más nuevos que `5feae584`, aparecerán cambios que no vienen del rediseño. Lo más fiable es comparar con un render hecho con los mismos datos que la base, y regenerar la base solo al incorporar `main`, dejando cada vez una entrada en el diario.
+
+## Decisiones de Dirección (2026-12-31)
+
+- **Línea base:** se compara con renders generados desde el mismo commit de la rama `datos`. La línea base solo se regenera al incorporar `main`, y cada regeneración se anota en `docs/DIARIO.md`. El commit de datos queda en `inventario-base-resumen.json` y en `docs/rediseno/README.md`.
+- **Categorías de los filtros:** se usan las categorías que ya tiene el sitio, sin correspondencias inventadas. Pendiente de confirmación del responsable.
+- **Territorio:** solo se muestra cuando `provincias.py` lo determina sin ambigüedad; en caso contrario, se omite.
+- **Butacas del hemiciclo:** asignación determinista con `orden_hemiciclo()`, agrupada por grupo parlamentario, con una nota visible y accesible que explique que la colocación es ilustrativa por grupo y no es el asiento real.
+- **Prototipo:** no se incorpora al repositorio. Solo entran los recursos optimizados que usa el sitio, con una nota de su procedencia en `docs/rediseno/`.
+- **Fase 1:** no empieza hasta que lleguen las decisiones visuales del responsable.

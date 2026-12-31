@@ -6,6 +6,9 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 
 ## 2026-12-31
 
+- **Decisión (#153 «Rediseño fase 0: inventario de partida»):** tras incorporar `main` (`b0508ad1`, #152 «Publicar: desplegar solo desde main y vista previa sin coste»), se regenera la línea base con un render completo de `c06c62f8` y la rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. El resultado es idéntico al anterior: 9473 rutas, 9418 URL en 22 sitemaps y 567608 enlaces internos. El commit de datos queda en el resumen JSON y en el README.
+- **Decisiones de Dirección para el rediseño (#153 «Rediseño fase 0: inventario de partida»):** comparar con el mismo commit de datos y regenerar la base solo al incorporar `main`, con una entrada en el diario cada vez; usar las categorías existentes (pendiente de confirmación del responsable); mostrar territorio solo si `provincias.py` lo determina sin ambigüedad; butacas deterministas con `orden_hemiciclo()` y aviso de colocación ilustrativa; prototipo fuera del repositorio. La fase 1 espera las decisiones visuales del responsable.
+
 - **Rediseño integral «Sala y diario», fase 0 (PR «Rediseño fase 0: inventario de partida»):** a partir de un prototipo de portada aprobado por el responsable, se crea la rama de integración de larga vida `rediseno/sala-y-diario` desde `main` (`6301523a`). Las PR de cada fase van contra esa rama, nunca contra `main`.
 - **Regla especial del rediseño:** nada del rediseño se fusiona en `main` ni se publica sin revisión del responsable. No se aplica aquí la regla de fusionar con el APTA del cliente misterioso.
 - **Inventario de partida:** `docs/rediseno/` guarda todas las rutas HTML publicadas (9473) con familia, title, canonical, meta description, tipos JSON-LD, `noindex`, sitemaps y enlaces internos; 22 sitemaps con 9418 URL y 567608 enlaces internos. Sale de un render completo sin red con los datos de `5feae584`.

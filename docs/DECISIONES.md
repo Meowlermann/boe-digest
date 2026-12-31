@@ -189,3 +189,12 @@ La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones l
   - Las fuentes Manrope, Fraunces y DM Mono (licencia OFL) se sirven desde nuestro dominio, sin Google Fonts.
   - La imagen del hemiciclo va en WebP o AVIF optimizado, con versiones según el ancho.
 - **Pendiente de decisión del responsable antes de la fase 1:** modo oscuro, bloques actuales que el prototipo no muestra, barra inferior fija en móvil, alcance de la tipografía nueva en el resto del sitio, categorías de los filtros del BOE y ajustes de contraste y subrayado al pasar el ratón.
+
+### Decisiones de Dirección sobre el rediseño (2026-12-31)
+
+- **Línea base:** se compara con renders generados desde el mismo commit de la rama `datos`. La línea base solo se regenera al incorporar `main`, y cada regeneración se anota en `docs/DIARIO.md`. El commit de datos queda en `inventario-base-resumen.json` y en `docs/rediseno/README.md`.
+- **Categorías de los filtros:** se usan las categorías que ya tiene el sitio, sin correspondencias inventadas. Pendiente de confirmación del responsable.
+- **Territorio:** solo se muestra cuando `provincias.py` lo determina sin ambigüedad; en caso contrario, se omite.
+- **Butacas del hemiciclo:** asignación determinista con `orden_hemiciclo()`, agrupada por grupo parlamentario, con una nota visible y accesible que explique que la colocación es ilustrativa por grupo y no es el asiento real.
+- **Prototipo:** no se incorpora al repositorio. Solo entran los recursos optimizados que usa el sitio, con una nota de su procedencia en `docs/rediseno/`.
+- **Fase 1:** no empieza hasta que lleguen las decisiones visuales del responsable.

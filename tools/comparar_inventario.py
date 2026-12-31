@@ -442,6 +442,8 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("generar", help="escribe el inventario de un sitio")
     g.add_argument("--sitio", default="_site")
     g.add_argument("--salida", required=True)
+    g.add_argument("--datos-commit", help="commit de la rama datos usado para generar el sitio")
+    g.add_argument("--codigo-commit", help="commit del código usado para generar el sitio")
     c = sub.add_parser("comparar", help="compara un sitio (o un inventario) con la línea base")
     c.add_argument("--sitio", default="_site")
     c.add_argument("--inventario", help="inventario ya generado, en vez de leer --sitio")
@@ -452,7 +454,16 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.orden == "generar":
+        for valor in (args.datos_commit, args.codigo_commit):
+            if valor is not None and not re.fullmatch(r"[0-9a-f]{40}", valor):
+                ap.error("el commit debe ser un SHA completo de 40 caracteres hexadecimales")
         inv = generar_inventario(pathlib.Path(args.sitio))
+        if args.datos_commit or args.codigo_commit:
+            inv["origen"] = {}
+            if args.datos_commit:
+                inv["origen"]["datos_commit"] = args.datos_commit
+            if args.codigo_commit:
+                inv["origen"]["codigo_commit"] = args.codigo_commit
         escritos = escribir_inventario(inv, pathlib.Path(args.salida))
         t = inv["totales"]
         print(f"Inventario escrito en {', '.join(str(e) for e in escritos)}: {t['rutas']} rutas, {t['urls_en_sitemaps']} URL en "

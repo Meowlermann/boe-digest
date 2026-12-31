@@ -22,7 +22,7 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main` ni se publica sin revisión del responsable. Detalle en [DECISIONES.md](DECISIONES.md).
 
-- **Fase 0 · Base e inventario:** rama de integración creada; inventario de partida y comparación en `docs/rediseno/` y `tools/comparar_inventario.py` (PR «Rediseño fase 0: inventario de partida», contra la rama de integración). El blindaje de `publicar.yml` va en otra PR a `main`.
+- **Fase 0 · Base e inventario:** rama de integración creada; inventario de partida y comparación en `docs/rediseno/` y `tools/comparar_inventario.py` (PR «Rediseño fase 0: inventario de partida», contra la rama de integración). El blindaje de `publicar.yml` está en `main` desde #152 «Publicar: desplegar solo desde main y vista previa sin coste». Línea base regenerada con los datos de `5feae584`.
 - **Fases 1 a 9:** tokens y tipografía; cabecera, pie y navegación; portada «sala + lector + edición»; maqueta 3D del hemiciclo; interacciones; bloques actuales y estados límite; páginas de sección; resto de páginas; calidad final y entrega al responsable. La fase 1 espera las decisiones visuales del responsable.
 
 ### Estrategia de tráfico (desde el 30-12-2026)
