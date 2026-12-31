@@ -68,7 +68,10 @@
       "\\brevalorizaci[oó]n\\b",
       "\\bpensiones\\s+p[uú]blicas\\b"
     ],
-    "orden_descripcion": "Primero la fuente principal; después, las normas cuyo título oficial contiene «revalorización» o «pensiones públicas»; al final, el resto. Dentro de cada grupo, de la fecha más reciente a la más antigua y, si coincide, por identificador descendente. Se muestran las cinco primeras; las demás quedan plegadas."
+    "orden_descripcion": "Primero la fuente principal; después, las normas cuyo título oficial contiene «revalorización» o «pensiones públicas»; al final, el resto. Dentro de cada grupo, de la fecha más reciente a la más antigua y, si coincide, por identificador descendente. Se muestran las cinco primeras; las demás quedan plegadas.",
+    "plegar_refs": [
+      "BOE-A-2026-19849"
+    ]
   },
   "respuesta_directa": {
     "tabla": {
