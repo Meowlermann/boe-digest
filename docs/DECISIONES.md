@@ -174,3 +174,24 @@ La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones l
 - **Señal única de enlace y contrastes (A3 e informe 92):** ningún subrayado; todos los enlaces se distinguen por color y peso (más flecha en accesos directos). Contrastes ≥4,5:1 en claro y oscuro, incluidos `.edition-date`, `.dateline a`, `.vt-res`, el placeholder del buscador del menú en oscuro y «ESCAÑOS» (`.hemiciclo .hemi-pie`) en claro.
 - **Medición de clics desde portada:** Cloudflare Web Analytics (sin cookies, gratis) no admite eventos personalizados ni lectura de atributos `data-*`, y añadir parámetros `?desde=portada-...` introduciría variantes de URL. No se añaden parámetros; el reparto se mide en Cloudflare Web Analytics filtrando por referente `https://terceracamara.es/` y ruta de destino (`/empleo/`, `/investidura/`, `/elecciones/2026/`, `/diputados/`, `/pensiones/`, `/normas/`) junto con Search Console.
 - **Normas relacionadas en guías temáticas (informe 93, 2026-12-31):** `temas.normas_relacionadas()` excluye la propia `fuente_principal` (que ya enlaza de vuelta mediante `bloque_norma()`) e incluye las `fuentes_adicionales` (como la convalidación `BOE-A-2026-27038` en primer lugar); `reglas_relacion.plegar_refs` permite desplazar de forma determinista normas tangenciales (como `BOE-A-2026-19849`) al `<details>`.
+
+## Empleo: páginas por oposición (2026-12-31)
+
+- Se publican `/empleo/policia-nacional/`, `/empleo/guardia-civil/` y `/empleo/agentes-hacienda-publica/`. Los tres cuerpos pedidos tienen convocatoria y plazas en el BOE, así que no se sustituye ninguno por Auxilio Judicial ni por Administrativo del Estado.
+- Requisitos y plazas se copian de la última convocatoria o de la oferta de 2026, con referencia BOE y base o artículo. La lista de publicaciones se genera desde `state/empleo.json` y desde las disposiciones curadas que ese estado no alcanza, porque empieza el 01-10-2026.
+- El sueldo sigue el criterio de `/empleo/sueldos-funcionarios.html`: solo cifras oficiales de las tablas de Hacienda de 2026, sin estimaciones. Agentes de la Hacienda Pública usa el subgrupo C1 ya comprobado por `empleo_grupos`. Policía Nacional y Guardia Civil no muestran sueldo: no tienen subgrupo verificado y no se les atribuye complemento específico.
+- No se calculan fechas ni plazos. Las fechas que aparecen son las de publicación ya guardadas o las que forman parte del título oficial.
+- **Títulos y línea anual (2026-12-31):** los títulos y los H1 de las páginas por oposición no llevan año. La primera línea del contenido usa el año de la fecha de generación: si todo `state/empleo.json` o los datos curados contienen una convocatoria de ingreso de ese cuerpo publicada ese año, la enlaza; si no, dice que aún no está publicada e indica la última. El año de cada convocatoria sale de su fecha de publicación o de su título oficial. Ofertas de empleo público, listas de aspirantes, correcciones y modificaciones no cuentan como convocatoria. La meta description solo promete sueldo cuando la página lo muestra y nunca promete avisos.
+
+## Empleo: rediseño de las páginas por oposición (informe 96, 2026-12-31)
+
+- El resumen inicial responde en la primera pantalla qué trabajo es, cuántas plazas hay, qué edad y estudios se piden, cuándo se publicó la convocatoria y, en las tres páginas, el sueldo. La línea anual se mantiene dentro de ese resumen.
+- Las plazas convocadas y las autorizadas en la oferta se muestran por separado y no se suman.
+- El sueldo de Policía Nacional y Guardia Civil usa las cifras de Hacienda de 2027: sueldo base de C1 y complemento de destino del nivel 17. El total anual es el que publica Hacienda para sueldo base y complemento de destino, sin trienios; no se calcula. Se indica lo que no incluye y lo que se cobra durante la academia. Agentes de la Hacienda Pública mantiene el sueldo base de C1 y el intervalo de complemento de destino de C1, con el mismo año y el enlace a la tabla de Hacienda.
+- Los H1 pasan a «Oposiciones a {cuerpo}» para que las tres páginas usen el mismo estilo de titular. El título SEO no cambia.
+
+## Empleo: presentación del sueldo en las páginas por oposición (informe 97, 2026-12-31)
+
+- Las tres páginas destacan sueldo base y complemento de destino. Todos los totales se copian de la columna C1 de «TOTAL SUELDO Y COMPLEMENTO DE DESTINO (Sin Trienios)», página 1 de la tabla oficial de Hacienda de 2027: nivel 17, 19.734,76 €; niveles 16 y 22, 19.324,84 € y 22.250,84 €. Nunca se calcula un total.
+- Policía Nacional y Guardia Civil indican que el sueldo real es mayor porque el Real Decreto 950/2005 les reconoce un complemento específico general según su categoría (artículo 4). Agentes de la Hacienda Pública usa la fórmula «el sueldo total incluye más conceptos».
+- Las referencias del resumen quedan al final de cada sección correspondiente. El trabajo de Agentes de la Hacienda Pública se describe con las materias específicas de su convocatoria.

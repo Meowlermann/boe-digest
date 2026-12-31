@@ -36,6 +36,7 @@ import unicodedata
 import empleo_campos
 import empleo_sueldos
 import empleo_grupos
+import empleo_cuerpos
 import empleo_rpt
 
 ROOT = pathlib.Path(__file__).parent
@@ -1592,6 +1593,11 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
         modo["lista"] = False
         hub_llano = False
     salidas.extend(hubs)
+    # La línea anual mira todo el estado guardado, no solo la ventana de 90 días:
+    # una convocatoria publicada este año no deja de estar publicada al salir de ella.
+    salidas.extend(empleo_cuerpos.generar(
+        {**h, "hoy": hoy}, regs,
+        [{"id": k, **v} for k, v in estado["registros"].items()]))
 
     organismos = (f'<section aria-labelledby="organismos"><h2 id="organismos">Por organismo convocante</h2>'
                   f'<p><a href="{ENLACE_ORGANISMOS}">Los {len(por_dept)} organismos que han publicado en '
@@ -1609,6 +1615,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
               + (lista_ultimas or
                  '<p>Aún no hay disposiciones recogidas: la sección se llena con cada BOE nuevo.</p>')
               + accesos_hubs
+              + empleo_cuerpos.bloque_hub(esc, attr)
               + organismos
               + (avisos(feeds_prov, feeds_dept) if regs else "")
               + '<p class="aside-note">Cómo se clasifica: el tipo sale de palabras del título y del '
@@ -1753,6 +1760,7 @@ def generar_paginas(h: dict, estado: dict | None = None) -> list:
                '<p class="aside-note">Consulta el plazo en el texto oficial del BOE. Las bases, el temario y los '
                'requisitos oficiales figuran en el Boletín Oficial del Estado. La Tercera Cámara nunca calcula '
                'fechas límite ni días restantes.</p>')
+            + empleo_cuerpos.enlace_ficha(r, esc, attr)
             + f'<p class="em-ficha-nav">Ver más en: {" · ".join(enlaces_nav)}</p>'
         )
         miga_f = '<a href="../">Portada</a> › <a href="./">Empleo público</a> › <span aria-current="page">Convocatoria</span>'

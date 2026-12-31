@@ -210,7 +210,10 @@ class TestPaginas(unittest.TestCase):
                  for a in em.empleo_grupos.AMBITOS]
         self.assertEqual(sorted(s["url"] for s in salidas),
                          sorted(["https://terceracamara.es/empleo/",
-                                 "https://terceracamara.es/empleo/sueldos-funcionarios.html"] + hubs))
+                                 "https://terceracamara.es/empleo/sueldos-funcionarios.html"] + hubs
+                                + ["https://terceracamara.es/empleo/policia-nacional/",
+                                   "https://terceracamara.es/empleo/guardia-civil/",
+                                   "https://terceracamara.es/empleo/agentes-hacienda-publica/"]))
         self.assertIn("Aún no hay disposiciones", (self.carpeta / "index.html").read_text(encoding="utf-8"))
 
 

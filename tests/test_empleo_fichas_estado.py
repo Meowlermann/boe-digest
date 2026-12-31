@@ -299,7 +299,13 @@ class TestFichasPropiasYEnlaces(unittest.TestCase):
         self.assertIn(SITIO + "empleo/BOE-A-2026-26508.html", emp_xml)
         self.assertIn(SITIO + "empleo/BOE-A-2026-26852.html", emp_xml)
         self.assertIn(SITIO + "empleo/provincia-madrid.html", emp_xml)
-        self.assertNotIn("empleo/", ficheros.get("sitemap-prioritario.xml", ""))
+        prioritario = ficheros.get("sitemap-prioritario.xml", "")
+        for ruta in ("empleo/policia-nacional/", "empleo/guardia-civil/", "empleo/agentes-hacienda-publica/"):
+            self.assertIn(SITIO + ruta, prioritario)
+        resto = prioritario
+        for ruta in ("empleo/policia-nacional/", "empleo/guardia-civil/", "empleo/agentes-hacienda-publica/"):
+            resto = resto.replace(ruta, "")
+        self.assertNotIn("empleo/", resto)
         self.assertNotIn("empleo/", ficheros.get("sitemap-otros.xml", ""))
         ix = ET.fromstring(ficheros["sitemap.xml"])
         locs = {s.find(NS + "loc").text for s in ix.iter(NS + "sitemap")}
