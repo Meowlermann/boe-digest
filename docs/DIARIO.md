@@ -6,6 +6,8 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 
 ## 2026-12-31
 
+- **«CI: rama de rediseño y pensiones en .gitignore»** (rama `ci/rama-rediseno`, PR a `main`): `ci.yml` se ejecuta también en las PR hacia `rediseno/sala-y-diario` y en los push a esa rama; en `main` sigue comprobando solo las PR. `.gitignore` ignora la carpeta generada `/pensiones/`, que faltaba. Pendiente de aprobación de Dirección.
+
 - **«Publicar: desplegar solo desde main y vista previa sin coste»** (rama `publicar/solo-main`): se bloquea el despliegue fuera de `main` aunque `desplegar=true`, con aviso en el registro y en el resumen. La vista previa (`modo=render`, `desplegar=false`) sube `vista-previa` durante 7 días y lee los datos actuales de `datos`, porque `datos-pruebas` es de octubre. Los render de otras ramas dejan de compartir cola con los de `main`. Pendiente de aprobación de Dirección.
 
 - **Rediseño de #150 «Portada: puerta de entrada a lo que la gente busca» (informe 92):** entrada sobre fondo diferenciado (`.portada-hero`) con titular grande (46 px escritorio, 30 px móvil) y una línea secundaria; en escritorio, dos columnas (presentación, buscador y cifras a la izquierda; «Ahora en el BOE» con titular principal y resumen ya existente a la derecha) y accesos directos en toda su área con flecha; en móvil, cabecera compacta con fecha y lema en una línea, aviso de legislatura en 2 líneas y primer titular de «Ahora en el BOE» visible entero por encima de la barra fija a 360×800.
