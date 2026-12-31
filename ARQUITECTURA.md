@@ -308,9 +308,11 @@ no se pide nada a Gemini: solo se aplica la caché. Qué ediciones han cambiado
 (para el `lastmod` del sitemap e IndexNow) se decide comparando la huella del
 HTML con `state/ediciones_huellas.json`, no con el fichero del disco.
 
-Input `desplegar` (por defecto `true`; en un push solo despliega `main`).
-Con `false` construye y sube el artefacto `github-pages` (se puede descargar
-desde la ejecución para revisarlo) pero no lo publica.
+Input `desplegar` (por defecto `true`). Solo despliega `main`, con cualquier
+disparador; fuera de `main` se omite el despliegue y se avisa. Con `false`
+construye y sube el artefacto `github-pages` (se puede descargar desde la
+ejecución para revisarlo) pero no lo publica; si además `modo=render`, sube
+también `vista-previa` durante 7 días (ver docs/OPERACION.md).
 
 Permisos: `contents: write` e `issues: write` solo en el job `construir`
 (rama `datos` e incidencia); `pages: write` e `id-token: write` solo en
@@ -322,7 +324,7 @@ https://terceracamara.es/ responde 200 con su canonical.
 Concurrencia: todo lo que escribe en `datos` (modos `diario` y `archivo`, y
 la compactación) comparte el grupo `escritura-datos` y va de uno en uno. Los
 `render` van en `publicar-render` para que un push de código nunca cancele una
-edición pendiente. Los despliegues comparten `pages`.
+edición pendiente. Fuera de `main`, cada rama tiene su propia cola de render. Los despliegues comparten `pages`.
 
 Fuera de `main` (una prueba lanzada desde otra rama) se escribe en
 `datos-pruebas`, que se crea partiendo de `datos` sin tocarla, y no se
