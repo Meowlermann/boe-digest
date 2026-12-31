@@ -19,6 +19,10 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 - **#150 «Portada: puerta de entrada a lo que la gente busca»** (fusionada, `6301523a`): entrada sobre fondo diferenciado (`.portada-hero`) en dos columnas en escritorio y compacta en móvil (primer titular de «Ahora en el BOE» visible sobre la barra fija a 360×800), buscador único por ancho, accesos directos sin tarjetas ni subrayados con flecha, tres cifras clave honestas (`cifras_clave.py` sincronizado con #149 `810a1ae8`) con llamadas a la acción internas, «Lo más consultado» bajo «El BOE de hoy» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y contrastes ≥4,5:1 (informes 89, 92 y 94); incluye noticias sin repetir entre la entrada y «El BOE de hoy», acceso «Pensiones 2027» legible en móvil y separación entre «350» y «ESCAÑOS» en el hemiciclo.
 
+- **«CI: rama de rediseño y pensiones en .gitignore»** (PR en curso, rama `ci/rama-rediseno`): ejecuta la CI en las PR y los push de `rediseno/sala-y-diario` e ignora el HTML generado de `/pensiones/`. Necesita la aprobación de Dirección antes de fusionarse en `main`.
+
+- **«Publicar: desplegar solo desde main y vista previa sin coste»** (PR en curso, rama `publicar/solo-main`): protege el despliegue para que solo ocurra desde `main` y añade la vista previa como artefacto de Actions de 7 días. Necesita la aprobación de Dirección antes de fusionarse. Es el primer paso de la fase 0 del rediseño «Sala y diario»; las fases del rediseño irán a `rediseno/sala-y-diario` y no a `main` hasta que el dueño lo revise.
+
 ### Estrategia de tráfico (desde el 30-12-2026)
 
 1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por **#149 «Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`): guía en `/pensiones/` sobre la plantilla reutilizable `temas.py` + `curated/temas/pensiones.json`. Tras los informes 90 y 91 (NO APTA por presentación), incorpora las correcciones de tablas, fechas, cifras clave y orden de normas relacionadas; pendiente de nueva revisión y de fusión.
