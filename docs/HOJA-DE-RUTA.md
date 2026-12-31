@@ -17,6 +17,13 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 - **#150 «Portada: puerta de entrada a lo que la gente busca»** (PR en curso, rama `portada/puerta-de-entrada`): entrada sobre fondo diferenciado (`.portada-hero`) en dos columnas en escritorio y compacta en móvil (primer titular de «Ahora en el BOE» visible sobre la barra fija a 360×800), buscador único por ancho, accesos directos sin tarjetas ni subrayados con flecha, tres cifras clave honestas (`cifras_clave.py` sincronizado con #149 `810a1ae8`) con llamadas a la acción internas, «Lo más consultado» bajo «El BOE de hoy» con caducidad (`curated/portada_destacados.json`), banda fina de legislatura y contrastes ≥4,5:1 (informes 89, 92 y 94); incluye noticias sin repetir entre la entrada y «El BOE de hoy», acceso «Pensiones 2027» legible en móvil y separación entre «350» y «ESCAÑOS» en el hemiciclo.
 
+### Rediseño integral «Sala y diario» (desde el 31-12-2026)
+
+Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main` ni se publica sin revisión del responsable. Detalle en [DECISIONES.md](DECISIONES.md).
+
+- **Fase 0 · Base e inventario:** rama de integración creada; inventario de partida y comparación en `docs/rediseno/` y `tools/comparar_inventario.py` (PR «Rediseño fase 0: inventario de partida», contra la rama de integración). El blindaje de `publicar.yml` va en otra PR a `main`.
+- **Fases 1 a 9:** tokens y tipografía; cabecera, pie y navegación; portada «sala + lector + edición»; maqueta 3D del hemiciclo; interacciones; bloques actuales y estados límite; páginas de sección; resto de páginas; calidad final y entrega al responsable. La fase 1 espera las decisiones visuales del responsable.
+
 ### Estrategia de tráfico (desde el 30-12-2026)
 
 1. **Páginas temáticas** que respondan a lo que busca la gente, empezando por **#149 «Pensiones 2027: cuánto suben, según el BOE»** (rama `temas/pensiones`): guía en `/pensiones/` sobre la plantilla reutilizable `temas.py` + `curated/temas/pensiones.json`. Tras los informes 90 y 91 (NO APTA por presentación), incorpora las correcciones de tablas, fechas, cifras clave y orden de normas relacionadas; pendiente de nueva revisión y de fusión.
