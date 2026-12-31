@@ -1,6 +1,7 @@
 name: Integración continua
 
-# Comprueba cada PR contra main antes de fusionar: que todo compila, que las
+# Comprueba cada PR contra main o contra la rama de integración del rediseño
+sala-y-diario) antes de fusionar, y cada push a esa rama de integración: que todo compila, que las$/sala-y-diario) antes de fusionar, y cada push a esa rama de integración: que todo compila, que las
 # pruebas pasan, que el sitio se regenera entero sin red desde data/ y state/
 # y que el resultado pasa tools/verificar.py. Nunca hace commit ni push: lo que
 # genera el render se queda en la máquina del job.
@@ -11,7 +12,9 @@ name: Integración continua
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, rediseno/sala-y-diario]
+  push:
+    branches: [rediseno/sala-y-diario]
   workflow_dispatch:
 
 permissions:
