@@ -1,5 +1,5 @@
 {
- "criterio": "Qué ha pasado con cada decreto-ley que el Gobierno aprueba sin pasar antes por las Cortes: el Congreso (con las Cortes disueltas, su Diputación Permanente) tiene que convalidarlo o derogarlo. Desde el 14/2026 hasta el más reciente. El estado sale de la ficha del expediente en el Congreso o, si aún no la hay, de la resolución publicada en el BOE; si no hay ninguna de las dos, se dice.",
+ "criterio": "Qué ha pasado con cada decreto-ley que el Gobierno aprueba sin pasar antes por las Cortes: el Pleno del Congreso tiene que convalidarlo o derogarlo. Desde el 14/2026 hasta el más reciente. El estado sale de la ficha del expediente en el Congreso o, si aún no la hay, de la resolución publicada en el BOE; si no hay ninguna de las dos, se dice.",
  "decretos": [
   {
    "boe": "BOE núm. 141, de 10/06/2026",
@@ -28,7 +28,13 @@
    "id_boe": "BOE-A-2026-12517",
    "numero": "Real Decreto-ley 15/2026",
    "organo": "Pleno",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "el Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-13944",
+    "objeto": "el Real Decreto-ley 15/2026"
+   },
    "titulo": "Real Decreto-ley 15/2026, de 9 de junio, de autorización de operaciones de crédito extraordinarias a organismos y entidades integrantes del sector público institucional estatal."
   },
   {
@@ -40,7 +46,13 @@
    "id_boe": "BOE-A-2026-13107",
    "numero": "Real Decreto-ley 16/2026",
    "organo": "Pleno",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "el Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-15454",
+    "objeto": "el Real Decreto-ley 16/2026"
+   },
    "titulo": "Real Decreto-ley 16/2026, de 16 de junio, de medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E."
   },
   {
@@ -124,7 +136,13 @@
    "id_boe": "BOE-A-2026-18148",
    "numero": "Real Decreto-ley 21/2026",
    "organo": "Pleno",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "el Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-19419",
+    "objeto": "el Real Decreto-ley 21/2026"
+   },
    "titulo": "Real Decreto-ley 21/2026, de 25 de agosto, de transparencia e integridad de las actividades de los grupos de interés."
   },
   {
@@ -208,7 +226,13 @@
    "id_boe": "BOE-A-2026-20266",
    "numero": "Real Decreto-ley 26/2026",
    "organo": "Pleno",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "el Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-20526",
+    "objeto": "el Real Decreto-ley 26/2026"
+   },
    "titulo": "Real Decreto-ley 26/2026, de 29 de septiembre, por el que se adoptan medidas urgentes para la protección de la función social de la vivienda y la ampliación de la oferta de vivienda asequible."
   },
   {
@@ -220,7 +244,13 @@
    "id_boe": "BOE-A-2026-20385",
    "numero": "Real Decreto-ley 27/2026",
    "organo": "Pleno",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "el Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-20527",
+    "objeto": "el Real Decreto-ley 27/2026"
+   },
    "titulo": "Real Decreto-ley 27/2026, de 29 de septiembre, por el que se adoptan medidas urgentes para reforzar la estabilidad de los contratos de arrendamiento de vivienda habitual."
   },
   {
@@ -232,7 +262,13 @@
    "id_boe": "BOE-A-2026-20822",
    "numero": "Real Decreto-ley 28/2026",
    "organo": "Diputación Permanente",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó derogar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-23754",
+    "objeto": "el Real Decreto-ley 28/2026"
+   },
    "titulo": "Real Decreto-ley 28/2026, de 6 de octubre, por el que se adoptan medidas urgentes para reforzar la estabilidad de los contratos de arrendamiento de vivienda habitual."
   },
   {
@@ -382,20 +418,26 @@
   {
    "boe": "BOE núm. 287, de 18/11/2026",
    "boe_fuente": "ficha del Congreso",
-   "estado": "Concluido - (Convalidado)",
-   "estado_campo": "Situación actual",
+   "estado": "Convalidado",
+   "estado_campo": "Resultado tramitación",
    "expediente": "130/000068",
    "id_boe": "BOE-A-2026-24119",
    "numero": "Real Decreto-ley 37/2026",
    "organo": "Diputación Permanente",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-25020",
+    "objeto": "el Real Decreto-ley 37/2026"
+   },
    "titulo": "Real Decreto-ley 37/2026, de 17 de noviembre, por el que se aprueban medidas urgentes en materia de retribuciones del personal al servicio del sector público."
   },
   {
    "boe": "BOE núm. 287, de 18/11/2026",
    "boe_fuente": "ficha del Congreso",
-   "estado": "Concluido - (Convalidado)",
-   "estado_campo": "Situación actual",
+   "estado": "Convalidado",
+   "estado_campo": "Resultado tramitación",
    "expediente": "130/000069",
    "id_boe": "BOE-A-2026-24120",
    "numero": "Real Decreto-ley 38/2026",
@@ -406,86 +448,182 @@
   {
    "boe": "BOE núm. 287, de 18/11/2026",
    "boe_fuente": "ficha del Congreso",
-   "estado": "Concluido - (Convalidado)",
-   "estado_campo": "Situación actual",
+   "estado": "Convalidado",
+   "estado_campo": "Resultado tramitación",
    "expediente": "130/000070",
    "id_boe": "BOE-A-2026-24121",
    "numero": "Real Decreto-ley 39/2026",
    "organo": "Diputación Permanente",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-25022",
+    "objeto": "el Real Decreto-ley 39/2026"
+   },
    "titulo": "Real Decreto-ley 39/2026, de 17 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre; el Real Decreto 902/2020, de 13 de octubre, de igualdad retributiva entre mujeres y hombres; la Ley 3/2023, de 28 de febrero, de Empleo; y el Real Decreto 723/2026, de 9 de septiembre, por el que se transpone la Directiva (UE) 2019/1152 del Parlamento Europeo y del Consejo, de 20 de junio de 2019, relativa a unas condiciones laborales transparentes y previsibles en la Unión Europea."
   },
   {
    "boe": "BOE núm. 290, de 21/11/2026",
    "boe_fuente": "ficha del Congreso",
-   "estado": "Concluido - (Convalidado)",
-   "estado_campo": "Situación actual",
+   "estado": "Convalidado",
+   "estado_campo": "Resultado tramitación",
    "expediente": "130/000071",
    "id_boe": "BOE-A-2026-24437",
    "numero": "Real Decreto-ley 40/2026",
    "organo": "Diputación Permanente",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-25023",
+    "objeto": "el Real Decreto-ley 40/2026"
+   },
    "titulo": "Real Decreto-ley 40/2026, de 20 de noviembre, de medidas urgentes para el impulso de la competitividad y la soberanía tecnológica en el ámbito científico e investigador."
   },
   {
    "boe": "BOE núm. 290, de 21/11/2026",
    "boe_fuente": "ficha del Congreso",
-   "estado": "Concluido - (Convalidado)",
-   "estado_campo": "Situación actual",
+   "estado": "Convalidado",
+   "estado_campo": "Resultado tramitación",
    "expediente": "130/000072",
    "id_boe": "BOE-A-2026-24438",
    "numero": "Real Decreto-ley 41/2026",
    "organo": "Diputación Permanente",
-   "resolucion": {},
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-25024",
+    "objeto": "el Real Decreto-ley 41/2026"
+   },
    "titulo": "Real Decreto-ley 41/2026, de 20 de noviembre, por el que se modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero."
   },
   {
    "boe": "BOE núm. 293, de 25/11/2026",
-   "boe_fuente": "edición del BOE",
-   "estado": "",
-   "estado_campo": "",
-   "expediente": "",
+   "boe_fuente": "ficha del Congreso",
+   "estado": "Concluido - (Convalidado)",
+   "estado_campo": "Situación actual",
+   "expediente": "130/000073",
    "id_boe": "BOE-A-2026-24700",
    "numero": "Real Decreto-ley 42/2026",
-   "organo": "",
-   "resolucion": {},
+   "organo": "Diputación Permanente",
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-27039",
+    "objeto": "el Real Decreto-ley 42/2026"
+   },
    "titulo": "Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor."
   },
   {
    "boe": "BOE núm. 293, de 25/11/2026",
-   "boe_fuente": "edición del BOE",
-   "estado": "",
-   "estado_campo": "",
-   "expediente": "",
+   "boe_fuente": "ficha del Congreso",
+   "estado": "Concluido - (Convalidado)",
+   "estado_campo": "Situación actual",
+   "expediente": "130/000074",
    "id_boe": "BOE-A-2026-24701",
    "numero": "Real Decreto-ley 43/2026",
-   "organo": "",
-   "resolucion": {},
+   "organo": "Diputación Permanente",
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-27040",
+    "objeto": "el Real Decreto-ley 43/2026"
+   },
    "titulo": "Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria para incentivar la actividad económica llevada a cabo por los trabajadores autónomos y medidas urgentes para el impulso de la competitividad económica."
   },
   {
    "boe": "BOE núm. 293, de 25/11/2026",
-   "boe_fuente": "edición del BOE",
-   "estado": "",
-   "estado_campo": "",
-   "expediente": "",
+   "boe_fuente": "ficha del Congreso",
+   "estado": "Concluido - (Convalidado)",
+   "estado_campo": "Situación actual",
+   "expediente": "130/000075",
    "id_boe": "BOE-A-2026-24702",
    "numero": "Real Decreto-ley 44/2026",
-   "organo": "",
-   "resolucion": {},
+   "organo": "Diputación Permanente",
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-27041",
+    "objeto": "el Real Decreto-ley 44/2026"
+   },
    "titulo": "Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos."
   },
   {
    "boe": "BOE núm. 293, de 25/11/2026",
+   "boe_fuente": "ficha del Congreso",
+   "estado": "Concluido - (Convalidado)",
+   "estado_campo": "Situación actual",
+   "expediente": "130/000076",
+   "id_boe": "BOE-A-2026-24703",
+   "numero": "Real Decreto-ley 45/2026",
+   "organo": "Diputación Permanente",
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-27037",
+    "objeto": "el Real Decreto-ley 45/2026"
+   },
+   "titulo": "Real Decreto-ley 45/2026, de 24 de noviembre, de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027 y de medidas financieras para la renovación de la flota española por razones medioambientales."
+  },
+  {
+   "boe": "BOE núm. 311, de 16/12/2026",
+   "boe_fuente": "ficha del Congreso",
+   "estado": "Concluido - (Convalidado)",
+   "estado_campo": "Situación actual",
+   "expediente": "130/000077",
+   "id_boe": "BOE-A-2026-26373",
+   "numero": "Real Decreto-ley 46/2026",
+   "organo": "Diputación Permanente",
+   "resolucion": {
+    "acuerdo": "la Diputación Permanente del Congreso de los Diputados, en su sesión del día de hoy, acordó convalidar",
+    "boe": "",
+    "fuente": "BOE (referencias posteriores del real decreto-ley)",
+    "id": "BOE-A-2026-27038",
+    "objeto": "el Real Decreto-ley 46/2026"
+   },
+   "titulo": "Real Decreto-ley 46/2026, de 15 de diciembre, para la revalorización de las pensiones públicas y otras medidas urgentes en materia de Seguridad Social."
+  },
+  {
+   "boe": "BOE núm. 316, de 22/12/2026",
    "boe_fuente": "edición del BOE",
    "estado": "",
    "estado_campo": "",
    "expediente": "",
-   "id_boe": "BOE-A-2026-24703",
-   "numero": "Real Decreto-ley 45/2026",
+   "id_boe": "BOE-A-2026-26785",
+   "numero": "Real Decreto-ley 47/2026",
    "organo": "",
    "resolucion": {},
-   "titulo": "Real Decreto-ley 45/2026, de 24 de noviembre, de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027 y de medidas financieras para la renovación de la flota española por razones medioambientales."
+   "titulo": "Real Decreto-ley 47/2026, de 21 de diciembre, de medidas urgentes en materia económica y empresarial."
+  },
+  {
+   "boe": "BOE núm. 316, de 22/12/2026",
+   "boe_fuente": "edición del BOE",
+   "estado": "",
+   "estado_campo": "",
+   "expediente": "",
+   "id_boe": "BOE-A-2026-26786",
+   "numero": "Real Decreto-ley 48/2026",
+   "organo": "",
+   "resolucion": {},
+   "titulo": "Real Decreto-ley 48/2026, de 21 de diciembre, para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E."
+  },
+  {
+   "boe": "BOE núm. 316, de 22/12/2026",
+   "boe_fuente": "edición del BOE",
+   "estado": "",
+   "estado_campo": "",
+   "expediente": "",
+   "id_boe": "BOE-A-2026-26787",
+   "numero": "Real Decreto-ley 49/2026",
+   "organo": "",
+   "resolucion": {},
+   "titulo": "Real Decreto-ley 49/2026, de 21 de diciembre, por el que se adoptan y se prorrogan determinadas medidas en el marco del Plan Integral de Respuesta a la Crisis en Oriente Medio."
   }
  ],
  "fuente": "Fichas de expediente del Congreso (serie 130, XV Legislatura) y ediciones del BOE del sitio."

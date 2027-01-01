@@ -98,3 +98,4 @@ Aprobada por Dirección el 22 de noviembre de 2026.
   concreta, código postal a diputados (no hay una tabla pública
   versionada) y personalización con `localStorage`.
 - **#126 «Fichas de provincia: quiénes son, arriba».** Cerrada sin fusionar el 10-12-2026: la sustituyó el trabajo de la nueva cámara. La rama `fichas/quienes-son-arriba` se conserva.
+- **Decretos-ley desde el BOE (1-1-2027).** `decretos_ley.py` incorpora automáticamente los nuevos reales decretos-ley publicados en `data/*.json` y lee las convalidaciones/derogaciones desde las resoluciones y referencias posteriores del BOE (corrigiendo RDL 42–44/2026 y añadiendo 46–49/2026). `tools/generar_decretos_ley.py` usa `/diario_boe/txt.php?id=` con `robots_boe.py`.
