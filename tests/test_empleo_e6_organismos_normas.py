@@ -148,7 +148,7 @@ class EnlacesDesdeNormas(unittest.TestCase):
             self.assertNotIn("underline", l)
             self.assertNotIn("gradient", l)
             self.assertNotIn("box-shadow", l)
-        self.assertIn('"CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s)',
+        self.assertIn('"CUERPO": cuerpo_boe_ssr(s, day) + bloque_empleo_norma(s)',
                       (RAIZ / "build.py").read_text(encoding="utf-8"))
 
 
