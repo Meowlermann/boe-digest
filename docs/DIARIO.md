@@ -4,6 +4,10 @@ Qué se ha hecho cada día de trabajo, con lo más reciente arriba. Horas de Eur
 
 Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DECISIONES.md](DECISIONES.md), el historial de PRs y los commits. Cada PR figura en el día en que se fusionó o se cerró. Los días sin entrada no tienen trabajo registrado en esas fuentes (las ediciones automáticas no cuentan). Antes del 22-11-2026 el resumen es semanal.
 
+## 2027-01-01
+
+- **Normas: titulares generados sin frases rotas:** al pintar se detectan los titulares de norma que son fragmentos y se sustituyen, solo en memoria, por el título oficial del BOE o un recorte suyo que conserva el tipo y la materia. No se reescribe datos ni el generador. En origin/datos (5feae584) hay 212 titulares afectados de 4.871. Los pendientes medios 10042, 11392, 9793 y 10117 no se cierran: no son fragmentos.
+
 ## 2026-12-31
 
 - **Sueldo más claro en #151 «Empleo: páginas por oposición» (informe 97):** las tres páginas destacan el sueldo base y el complemento de destino con importes copiados de la tabla oficial de Hacienda de 2027. Agentes de la Hacienda Pública muestra el intervalo oficial de los niveles 16 y 22, de 19.324,84 € a 22.250,84 €, y explica sus tareas según la convocatoria. El resumen avisa junto a la cifra de los pagos que faltan, las cifras caben en móvil y Policía Nacional y Guardia Civil tienen descripciones distintas según la Ley Orgánica 2/1986.

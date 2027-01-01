@@ -8784,6 +8784,15 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
     except Exception as exc:                                  # noqa: BLE001
         log(f"redacción IA no disponible en este pase ({exc})")
 
+    # Titulares deterministas que son un fragmento: al pintar, y solo en
+    # memoria, se sustituyen por el título oficial. Si la redacción en caché
+    # ya puso un titular que se sostiene, no se toca.
+    import titulares_rotos
+    n_frag = titulares_rotos.corregir_dias(dias, titulo_oficial_de)
+    n_frag += titulares_rotos.corregir_dias(todos, titulo_oficial_de)
+    if n_frag:
+        log(f"titulares fragmento sustituidos al pintar: {n_frag}")
+
     # Los diputados van primero: la portada enseña el hemiciclo y las cifras,
     # y para eso datos/parlamento.json tiene que existir ya.
     fichas_dip: list = []
