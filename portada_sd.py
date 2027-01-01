@@ -1,0 +1,586 @@
+"""Portada «Sala y diario» (fase 3 del rediseño).
+
+Módulo determinista que ensambla la composición de la portada real:
+- Primera pantalla dividida: La Sala (hemiciclo SVG provisional con orden_hemiciclo()
+  y nota ilustrativa) + El Lector (fecha, edición, noticia principal y 2 secundarias).
+- Franja de edición y cifras clave reales del día + acceso directo a guías activas
+  («Pensiones 2027») + tira compacta de ediciones.
+- Cuerpo editorial en dos columnas:
+  · Izquierda: «El BOE en detalle» con filtros de las categorías reales presentes
+    en la edición (sin inventar categorías), listado sin duplicar las piezas del
+    lector, dossier editorial «Lo que te cambia» («Pensiones 2027» y empleo) y
+    nombramientos y ceses del día.
+  · Derecha: «Las Cortes» (banda de legislatura, últimas votaciones, decretos-ley,
+    diputados destacados), «Lo más consultado» y buscador rápido.
+
+Reglas:
+- 100 % determinista, sin LLM, sin red en build, sin dependencias nuevas.
+- Todo el contenido en el HTML inicial con enlaces <a> reales.
+- Sin tarjetas genéricas, sin subrayados en titulares ni navegación, sin la palabra
+  «boletín».
+"""
+
+from __future__ import annotations
+
+import html as html_mod
+import json
+import pathlib
+import re
+
+import legislatura
+import portada as _portada
+
+RAIZ = pathlib.Path(__file__).resolve().parent
+
+COLOR_GRUPO = {
+    "PP": "#1e65a7",
+    "PSOE": "#d42b2b",
+    "Vox": "#5b932d",
+    "Sumar": "#c5377c",
+    "Mixto": "#7a7c77",
+    "ERC": "#e0a51a",
+    "Junts": "#1b9aa0",
+    "EH Bildu": "#6ea028",
+    "PNV": "#1d7a47",
+}
+
+ORDEN_GRUPOS = ("PP", "PSOE", "Vox", "Sumar", "Mixto", "ERC", "Junts", "EH Bildu", "PNV")
+
+
+def _esc(s) -> str:
+    return html_mod.escape(str(s or ""), quote=False)
+
+
+def _attr(s) -> str:
+    return html_mod.escape(str(s or ""), quote=True)
+
+
+def _clave_pieza(st: dict, idx: int) -> str:
+    boe_id = str(st.get("boe_id") or st.get("boeId") or st.get("id") or "").strip()
+    if boe_id.startswith("BOE-"):
+        return boe_id
+    hl = str(st.get("headline") or st.get("title") or "").strip().lower()
+    return hl or f"idx-{idx}"
+
+
+def _href_pieza(st: dict, idx: int, permalink: str, ancla_fn=None) -> str:
+    boe_id = str(st.get("boe_id") or st.get("boeId") or "").strip()
+    if not boe_id:
+        for url in (st.get("sourceUrl") or "", st.get("url") or ""):
+            m = re.search(r"BOE-A-d{4}-d+", str(url))
+            if m:
+                boe_id = m.group(0)
+                break
+    if boe_id.startswith("BOE-A-"):
+        return f"/normas/{boe_id}.html"
+    if ancla_fn:
+        return f"{permalink}#{ancla_fn(st, idx)}"
+    return f"{permalink}#pieza-{idx + 1}"
+
+
+def _boe_id_de(st: dict) -> str:
+    for campo in ("boe_id", "boeId", "id"):
+        v = str(st.get(campo) or "").strip()
+        if v.startswith("BOE-"):
+            return v
+    for url in (st.get("sourceUrl") or "", st.get("url") or ""):
+        m = re.search(r"BOE-A-d{4}-d+", str(url))
+        if m:
+            return m.group(0)
+    return ""
+
+
+def _resumen_pieza(st: dict, una_linea_fn=None) -> str:
+    if una_linea_fn:
+        txt = una_linea_fn(st)
+        if txt:
+            return str(txt).strip()
+    for campo in ("what", "summary", "resumen", "lead", "body"):
+        v = str(st.get(campo) or "").strip()
+        if v:
+            return v.split("\n")[0][:200]
+    return ""
+
+
+def _titular_limpio(st: dict) -> str:
+    hl = str(st.get("headline") or st.get("title") or "").strip()
+    return hl or "Disposición del BOE"
+
+
+def _etiqueta_cat(cat: str, cat_label: dict | None = None) -> str:
+    c = str(cat or "otros").strip().lower()
+    if cat_label and c in cat_label:
+        return str(cat_label[c])
+    nombres = {
+        "laboral": "Empleo y laboral",
+        "fiscal": "Fiscalidad",
+        "mercantil": "Economía y empresa",
+        "vivienda": "Vivienda",
+        "sanidad": "Sanidad",
+        "educacion": "Educación",
+        "justicia": "Justicia",
+        "transporte": "Transportes",
+        "energia": "Energía",
+        "otros": "General",
+    }
+    return nombres.get(c, c.capitalize())
+
+
+def _piezas_unicas(stories: list[dict]) -> list[tuple[int, dict]]:
+    """Dedup determinista manteniendo orden editorial (prioriza la segunda si es la principal)."""
+    vistas: set[str] = set()
+    salida: list[tuple[int, dict]] = []
+    for i, st in enumerate(stories or []):
+        if not isinstance(st, dict):
+            continue
+        k = _clave_pieza(st, i)
+        if k in vistas:
+            continue
+        vistas.add(k)
+        salida.append((i, st))
+    return salida
+
+
+def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
+    """Panel izquierdo de la portada: El hemiciclo (SVG provisional en fase 3)."""
+    try:
+        datos = json.loads((datos_dir / "parlamento.json").read_text(encoding="utf-8"))
+        hemi = (datos_dir / "hemiciclo.svg").read_text(encoding="utf-8")
+    except Exception:                                         # noqa: BLE001
+        return ""
+
+    dip = datos.get("diputados") or []
+    if not dip:
+        return ""
+
+    hemi = re.sub(r"<title>.*?</title>", "", hemi, flags=re.S)
+    hemi = hemi.replace('class="hemiciclo"', 'class="hemiciclo sd-hemi-svg"', 1)
+
+    conteo: dict[str, int] = {}
+    for d in dip:
+        g = str(d.get("g") or d.get("gs") or "Mixto").strip()
+        conteo[g] = conteo.get(g, 0) + 1
+
+    orden = [g for g in ORDEN_GRUPOS if conteo.get(g)] + [
+        g for g in sorted(conteo) if g not in ORDEN_GRUPOS
+    ]
+    total = sum(conteo.values()) or 350
+
+    barra = "".join(
+        f'<span class="sd-g-seg" style="flex:{conteo[g]};background:{COLOR_GRUPO.get(g, "#7a7c77")}" '
+        f'title="{_attr(g)}: {conteo[g]} escaños"></span>'
+        for g in orden
+    )
+    leyenda = "".join(
+        f'<li><span class="sd-g-dot" style="background:{COLOR_GRUPO.get(g, "#7a7c77")}" aria-hidden="true"></span>'
+        f'<span class="sd-g-nom">{_esc(g)}</span>'
+        f'<span class="sd-g-num">{conteo[g]}</span></li>'
+        for g in orden[:6]
+    )
+
+    try:
+        import congreso_datos as cd
+        dp = cd.diputacion_permanente(congreso_estado) if congreso_estado else None
+        pie_leg = legislatura.pie_hemiciclo_portada(bool(dp))
+    except Exception:                                         # noqa: BLE001
+        pie_leg = None
+
+    nota_ilustrativa = (
+        pie_leg
+        or "XV legislatura · Colocación ilustrativa por grupo parlamentario (350 escaños según composición oficial)."
+    )
+
+    return (
+        '<section class="sd-sala-panel" aria-labelledby="h-sala">'
+        '<div class="sd-sala-top">'
+        '<div>'
+        '<p class="sd-eyebrow sd-eyebrow-marca"><span class="sd-punto" aria-hidden="true"></span>Archivo / XV legislatura</p>'
+        '<h1 id="h-sala" class="sd-sala-h">El hemiciclo</h1>'
+        '</div>'
+        '<a class="sd-btn sd-sala-btn" href="/diputados/">Explorar grupos&nbsp;<span aria-hidden="true">›</span></a>'
+        '</div>'
+        '<div class="sd-sala-escena">'
+        f'<div class="sd-hemi-marco">{hemi}'
+        '<div id="hemiciclo-app" data-src="datos/parlamento.json" data-base="diputados/" data-compacto></div>'
+        '</div>'
+        '</div>'
+        '<div class="sd-sala-pie">'
+        f'<div class="sd-g-barra" role="img" aria-label="Reparto de los {total} escaños por grupo parlamentario">{barra}</div>'
+        f'<ul class="sd-g-leyenda" aria-label="Grupos parlamentarios principales">{leyenda}</ul>'
+        '<div class="sd-sala-acciones">'
+        f'<p class="sd-sala-nota">{_esc(nota_ilustrativa)}</p>'
+        '<a class="sd-enlace-dir" href="/diputados/">Los 350 diputados, uno a uno&nbsp;<span aria-hidden="true">→</span></a>'
+        '</div>'
+        '</div>'
+        '<script src="assets/parlamento.js" defer></script>'
+        '</section>'
+    )
+
+
+def render_lector_sd(
+    day0: dict,
+    permalink: str,
+    fecha_larga: str,
+    *,
+    cat_label: dict | None = None,
+    una_linea_fn=None,
+    ancla_fn=None,
+) -> tuple[str, set[str]]:
+    """Panel derecho de la primera pantalla: El Lector (lead + 2 secundarias)."""
+    boe = day0.get("boe") or {}
+    unicas = _piezas_unicas(boe.get("stories") or [])
+    mostradas: set[str] = set()
+
+    if not unicas:
+        vacio = (
+            '<section class="sd-lector-panel" aria-labelledby="h-lector">'
+            '<div class="sd-lector-top">'
+            f'<span class="sd-eyebrow">{_esc(fecha_larga)}</span>'
+            f'<a class="sd-lector-ed" href="{_attr(permalink)}">Edición&nbsp;<span aria-hidden="true">↗</span></a>'
+            '</div>'
+            '<hr class="sd-lector-regla">'
+            '<h2 id="h-lector" class="sd-lead-h">Sin disposiciones destacadas hoy</h2>'
+            '<p class="sd-prosa">Puedes consultar el <a href="/ediciones/">archivo de ediciones</a> o el <a href="/empleo/">empleo público</a>.</p>'
+            '</section>'
+        )
+        return vacio, mostradas
+
+    lead_idx, lead = unicas[0]
+    mostradas.add(_clave_pieza(lead, lead_idx))
+    lead_href = _href_pieza(lead, lead_idx, permalink, ancla_fn)
+    lead_cat = _etiqueta_cat(lead.get("cat") or "otros", cat_label)
+    lead_scope = str(lead.get("scope") or "").strip()
+    lead_kicker = f"{lead_cat} / {lead_scope}" if lead_scope else lead_cat
+    lead_res = _resumen_pieza(lead, una_linea_fn)
+
+    secundarias_html = []
+    for idx, st in unicas[1:3]:
+        mostradas.add(_clave_pieza(st, idx))
+        href = _href_pieza(st, idx, permalink, ancla_fn)
+        cat = _etiqueta_cat(st.get("cat") or "otros", cat_label)
+        scope = str(st.get("scope") or "").strip()
+        kicker = f"{cat} / {scope}" if scope else cat
+        secundarias_html.append(
+            '<article class="sd-sec-pieza">'
+            f'<a class="sd-sec-enlace" href="{_attr(href)}">'
+            f'<span class="sd-kicker">{_esc(kicker)}</span>'
+            f'<span class="sd-sec-fila"><span class="sd-sec-t">{_esc(_titular_limpio(st))}</span>'
+            '<span class="sd-sec-flecha" aria-hidden="true">›</span></span>'
+            '</a>'
+            '</article>'
+        )
+
+    html = (
+        '<section class="sd-lector-panel" aria-labelledby="h-lector">'
+        '<div class="sd-lector-top">'
+        f'<span class="sd-eyebrow">{_esc(fecha_larga)}</span>'
+        f'<a class="sd-lector-ed" href="{_attr(permalink)}">Edición&nbsp;<span aria-hidden="true">↗</span></a>'
+        '</div>'
+        '<hr class="sd-lector-regla">'
+        '<article class="sd-lead">'
+        f'<p class="sd-kicker">{_esc(lead_kicker)}</p>'
+        f'<h2 id="h-lector" class="sd-lead-h"><a href="{_attr(lead_href)}">{_esc(_titular_limpio(lead))}</a></h2>'
+        + (f'<p class="sd-lead-res">{_esc(lead_res)}</p>' if lead_res else "")
+        + f'<a class="sd-lead-mas" href="{_attr(lead_href)}">Leer noticia&nbsp;<span aria-hidden="true">→</span></a>'
+        '</article>'
+        + "".join(secundarias_html)
+        + '<div class="sd-lector-pie">'
+        '<a class="sd-lector-todas" href="#h-boe"><span>Todas las disposiciones del BOE</span><span aria-hidden="true">↓</span></a>'
+        '</div>'
+        '</section>'
+    )
+    return html, mostradas
+
+
+def render_franja_edicion_sd(
+    day0: dict,
+    dias: list[dict],
+    permalink: str,
+    *,
+    emp_hoy: int = 0,
+    nombramientos_hoy: int = 0,
+    temas: list[dict] | None = None,
+) -> str:
+    """Franja horizontal bajo la primera pantalla: La edición + cifras clave + Pensiones 2027 + archivo."""
+    boe = day0.get("boe") or {}
+    n_boe = len(_piezas_unicas(boe.get("stories") or []))
+    n_empleo = emp_hoy if emp_hoy > 0 else None
+
+    items = [
+        '<span class="sd-franja-tit">'
+        '<svg class="sd-ico" width="17" height="17" aria-hidden="true"><use href="#sd-libro"/></svg>'
+        '<span>La edición</span></span>',
+        f'<a class="sd-franja-item" href="#h-boe"><span>BOE</span><b class="sd-franja-num">{n_boe}</b></a>',
+        '<a class="sd-franja-item" href="#h-cortes"><span>Las Cortes</span></a>',
+        (
+            f'<a class="sd-franja-item" href="/empleo/"><span>Empleo</span><b class="sd-franja-num">{n_empleo}</b></a>'
+            if n_empleo is not None
+            else '<a class="sd-franja-item" href="/empleo/"><span>Empleo público</span></a>'
+        ),
+    ]
+    if nombramientos_hoy > 0:
+        items.append(
+            f'<a class="sd-franja-item" href="#nombramientos"><span>Nombramientos y ceses</span>'
+            f'<b class="sd-franja-num">{nombramientos_hoy}</b></a>'
+        )
+    else:
+        items.append('<a class="sd-franja-item" href="/diputados/"><span>Escaños</span><b class="sd-franja-num">350</b></a>')
+
+    # Acceso directo integrado a Pensiones 2027 si existe en temas
+    for t in (temas or []):
+        if "pensiones" in str(t.get("href") or ""):
+            items.append(
+                f'<a class="sd-franja-item sd-franja-guia" href="{_attr(t["href"])}">'
+                f'<span>{_esc(t.get("etiqueta") or "Pensiones 2027")}</span></a>'
+            )
+            break
+
+    ayer = ""
+    if len(dias) > 1:
+        ayer_id = dias[1].get("id") or ""
+        if ayer_id:
+            ayer = f'<a class="sd-franja-item" href="ediciones/{_attr(ayer_id)}.html"><span>Ayer</span></a>'
+
+    items.append(ayer + '<a class="sd-franja-item sd-franja-arch" href="/ediciones/"><span>Archivo</span><span aria-hidden="true">↗</span></a>')
+    return (
+        '<nav class="sd-franja-edicion" aria-label="Resumen de la edición y cifras del día">'
+        '<div class="sd-franja-in">'
+        + "".join(items)
+        + '</div></nav>'
+    )
+
+
+def render_boe_detalle_sd(
+    day0: dict,
+    permalink: str,
+    fecha_larga: str,
+    mostradas: set[str],
+    *,
+    cat_label: dict | None = None,
+    una_linea_fn=None,
+    ancla_fn=None,
+    nomb_html: str = "",
+    temas: list[dict] | None = None,
+) -> str:
+    """Columna izquierda del diario: El BOE en detalle + dossier «Lo que te cambia» + nombramientos."""
+    boe = day0.get("boe") or {}
+    numero = str(boe.get("numero") or "").strip()
+    num_txt = f"N.º {numero}" if numero else "Edición completa"
+
+    unicas = _piezas_unicas(boe.get("stories") or [])
+    restantes = [(i, st) for i, st in unicas if _clave_pieza(st, i) not in mostradas]
+
+    # Categorías reales presentes en la edición (solo las que existen en nuestros datos)
+    conteo_cat: dict[str, int] = {}
+    for _, st in unicas:
+        c = str(st.get("cat") or "otros").strip().lower()
+        conteo_cat[c] = conteo_cat.get(c, 0) + 1
+
+    filtros = [
+        f'<a class="sd-cat-pill" href="#h-boe" aria-current="true">Todas <span class="sd-cat-n">{len(unicas)}</span></a>'
+    ]
+    for c, n in sorted(conteo_cat.items(), key=lambda kv: (-kv[1], kv[0])):
+        et = _etiqueta_cat(c, cat_label)
+        filtros.append(
+            f'<a class="sd-cat-pill" href="{_attr(permalink)}#cat-{_attr(c)}">'
+            f'{_esc(et)} <span class="sd-cat-n">{n}</span></a>'
+        )
+
+    def _articulo(idx: int, st: dict) -> str:
+        href = _href_pieza(st, idx, permalink, ancla_fn)
+        cat = _etiqueta_cat(st.get("cat") or "otros", cat_label)
+        scope = str(st.get("scope") or "").strip()
+        kicker = f"{cat} / {scope}" if scope else cat
+        boe_id = _boe_id_de(st)
+        res = _resumen_pieza(st, una_linea_fn)
+        return (
+            f'<article class="sd-boe-pieza" data-cat="{_attr(st.get("cat") or "otros")}">'
+            '<div class="sd-boe-meta">'
+            f'<span class="sd-kicker">{_esc(kicker)}</span>'
+            + (f'<span class="sd-boe-id">{_esc(boe_id)}</span>' if boe_id else "")
+            + '</div>'
+            f'<h3 class="sd-boe-h"><a href="{_attr(href)}">{_esc(_titular_limpio(st))}</a></h3>'
+            + (f'<p class="sd-boe-res">{_esc(res)}</p>' if res else "")
+            + f'<a class="sd-boe-mas" href="{_attr(href)}">Leer más&nbsp;<span aria-hidden="true">→</span></a>'
+            '</article>'
+        )
+
+    bloque_1 = "".join(_articulo(i, st) for i, st in restantes[:5])
+    bloque_2 = "".join(_articulo(i, st) for i, st in restantes[5:10])
+
+    # Dossier editorial «Lo que te cambia» (Pensiones 2027 + guías + empleo) integrado en el flujo
+    enlaces_guia = []
+    for t in (temas or []):
+        enlaces_guia.append(
+            f'<li><a class="sd-dossier-a" href="{_attr(t["href"])}">'
+            f'<span class="sd-dossier-t">{_esc(t.get("etiqueta") or t.get("titular") or "Guía")}</span>'
+            f'<span class="sd-dossier-d">{_esc(t.get("descripcion") or t.get("titular") or "")}</span>'
+            '<span class="sd-dossier-f" aria-hidden="true">→</span></a></li>'
+        )
+    enlaces_guia.extend([
+        '<li><a class="sd-dossier-a" href="/empleo/sueldos-funcionarios.html">'
+        '<span class="sd-dossier-t">Sueldos de funcionarios</span>'
+        '<span class="sd-dossier-d">Retribuciones oficiales por grupo y complemento según el BOE.</span>'
+        '<span class="sd-dossier-f" aria-hidden="true">→</span></a></li>',
+        '<li><a class="sd-dossier-a" href="/plazos/">'
+        '<span class="sd-dossier-t">Plazos abiertos</span>'
+        '<span class="sd-dossier-d">Fechas límite vigentes de ayudas, becas y convocatorias.</span>'
+        '<span class="sd-dossier-f" aria-hidden="true">→</span></a></li>',
+    ])
+    dossier = (
+        '<aside class="sd-dossier" aria-labelledby="h-dossier">'
+        '<p class="sd-eyebrow sd-eyebrow-marca">Lo que te cambia</p>'
+        '<h3 id="h-dossier" class="sd-titular-bloque">Guías prácticas con la norma oficial</h3>'
+        f'<ul class="sd-dossier-lista">{"".join(enlaces_guia)}</ul>'
+        '</aside>'
+    )
+
+    nomb_bloque = (
+        f'<div id="nombramientos" class="sd-nomb-bloque">{nomb_html}</div>'
+        if nomb_html
+        else ""
+    )
+
+    return (
+        '<section class="sd-boe-col" aria-labelledby="h-boe">'
+        '<div class="sd-col-top">'
+        '<h2 id="h-boe" class="sd-titular-bloque">El BOE en detalle</h2>'
+        f'<a class="sd-col-ed" href="{_attr(permalink)}">{_esc(num_txt)}&nbsp;<span aria-hidden="true">↗</span></a>'
+        '</div>'
+        '<hr class="sd-regla-fuerte">'
+        f'<nav class="sd-filtros-cat" aria-label="Categorías del día">{"".join(filtros)}</nav>'
+        f'<div class="sd-boe-lista">{bloque_1}</div>'
+        f'{dossier}'
+        + (f'<div class="sd-boe-lista">{bloque_2}</div>' if bloque_2 else "")
+        + '<div class="sd-boe-pie">'
+        f'<a class="sd-btn" href="{_attr(permalink)}">Ver las {len(unicas)} disposiciones del {_esc(fecha_larga)}&nbsp;<span aria-hidden="true">→</span></a>'
+        '</div>'
+        f'{nomb_bloque}'
+        '</section>'
+    )
+
+
+def render_cortes_rail_sd(
+    day0: dict,
+    permalink: str,
+    fecha_corta: str,
+    *,
+    datos_dir: pathlib.Path,
+    decretos_html: str = "",
+    destacados: list[dict] | None = None,
+    banda_leg_html: str = "",
+    campana_html: str = "",
+    nombre_circ_fn=None,
+) -> str:
+    """Columna derecha del diario: Las Cortes, votaciones, decretos-ley, diputados, Lo más consultado y buscador."""
+    try:
+        ultimas_html = (datos_dir / "ultimas-votaciones.html").read_text(encoding="utf-8")
+    except Exception:                                         # noqa: BLE001
+        ultimas_html = ""
+
+    # Diputados destacados (top 4 por intervenciones reales)
+    dip_html = ""
+    try:
+        parl = json.loads((datos_dir / "parlamento.json").read_text(encoding="utf-8"))
+        dips = sorted(parl.get("diputados") or [], key=lambda d: -(d.get("iv") or 0))[:4]
+        if dips:
+            filas = []
+            for d in dips:
+                circ = nombre_circ_fn(d.get("c", "")) if nombre_circ_fn else d.get("c", "")
+                filas.append(
+                    f'<li><a class="sd-dip-a" href="diputados/{_attr(d["s"])}.html">'
+                    f'<span class="sd-dip-nom">{_esc(d["n"])}</span>'
+                    f'<span class="sd-dip-meta">{_esc(d.get("g", ""))} · {_esc(circ)}</span>'
+                    f'<span class="sd-dip-num">{int(d.get("iv") or 0)} intervenciones</span>'
+                    '</a></li>'
+                )
+            dip_html = (
+                '<div class="sd-rail-bloque">'
+                '<div class="sd-rail-sub">'
+                '<h3 class="sd-rail-h">Diputados destacados</h3>'
+                '<a class="sd-rail-ver" href="/diputados/">Los 350&nbsp;<span aria-hidden="true">→</span></a>'
+                '</div>'
+                f'<ul class="sd-dip-lista">{"".join(filas)}</ul>'
+                '</div>'
+            )
+    except Exception:                                         # noqa: BLE001
+        dip_html = ""
+
+    # Lo más consultado (curated/portada_destacados.json vigente)
+    consultado_html = ""
+    if destacados:
+        filas_c = "".join(
+            f'<li><a class="sd-cons-a" href="{_attr(e["href"])}">'
+            f'<span class="sd-cons-t">{_esc(e["titulo"])}</span>'
+            + (f'<span class="sd-cons-d">{_esc(e["descripcion"])}</span>' if e.get("descripcion") else "")
+            + '</a></li>'
+            for e in destacados
+        )
+        consultado_html = (
+            '<div class="sd-rail-bloque" id="destacados">'
+            '<h3 id="h-destacados" class="sd-rail-h">Lo más consultado</h3>'
+            f'<ul class="sd-cons-lista">{filas_c}</ul>'
+            '</div>'
+        )
+
+    # Buscador rápido interno (44 px)
+    buscador_html = (
+        '<div class="sd-rail-bloque sd-buscar-bloque">'
+        '<h3 class="sd-rail-h">Buscar en el archivo</h3>'
+        '<form class="sd-buscar-form" action="/buscar/" method="get" role="search">'
+        '<label class="sd-sr" for="q-portada">Buscar normas, oposiciones o diputados</label>'
+        '<input id="q-portada" class="sd-campo" type="search" name="q" placeholder="Pensiones, Policía Nacional, BOE-A…">'
+        '<button class="sd-btn sd-btn-primario" type="submit">Buscar</button>'
+        '</form>'
+        '<p class="sd-buscar-atajos">'
+        '<a href="/empleo/">Empleo público</a>'
+        '<a href="/normas/">Normas</a>'
+        '<a href="/investidura/">Investidura</a>'
+        '<a href="/elecciones/2026/">Elecciones 29-N</a>'
+        '<a href="/tramitacion/">Tramitación</a>'
+        '<a href="/preguntas/">Preguntas</a>'
+        '<a href="/sesiones/">Sesiones</a>'
+        '<a href="/seguimiento/">Seguimiento</a>'
+        '<a href="/semana/">Resumen semanal</a>'
+        '</p>'
+        '</div>'
+    )
+
+    banda = f'<div class="sd-leg-banda">{banda_leg_html}</div>' if banda_leg_html else ""
+    campana = f'<div class="sd-campana">{campana_html}</div>' if campana_html else ""
+    vot_bloque = (
+        '<div class="sd-rail-bloque sd-vot-bloque">'
+        '<div class="sd-rail-sub">'
+        '<h3 class="sd-rail-h">Últimas votaciones</h3>'
+        '<a class="sd-rail-ver" href="/votaciones/">Ver todas&nbsp;<span aria-hidden="true">→</span></a>'
+        '</div>'
+        f'{ultimas_html}'
+        '</div>'
+        if ultimas_html
+        else ""
+    )
+    dec_bloque = (
+        f'<div class="sd-rail-bloque sd-dec-bloque">{decretos_html}</div>'
+        if decretos_html
+        else ""
+    )
+
+    return (
+        '<aside class="sd-cortes-rail" aria-labelledby="h-cortes">'
+        '<div class="sd-col-top">'
+        '<h2 id="h-cortes" class="sd-titular-bloque">Las Cortes</h2>'
+        f'<span class="sd-eyebrow">{_esc(fecha_corta)}</span>'
+        '</div>'
+        '<hr class="sd-regla-fuerte">'
+        f'{banda}'
+        f'{campana}'
+        f'{vot_bloque}'
+        f'{dec_bloque}'
+        f'{dip_html}'
+        f'{consultado_html}'
+        f'{buscador_html}'
+        '<div class="sd-rail-pie">'
+        f'<a class="sd-enlace-dir" href="{_attr(permalink)}#cortes-1">Auditoría completa de la edición&nbsp;<span aria-hidden="true">→</span></a>'
+        '</div>'
+        '</aside>'
+    )

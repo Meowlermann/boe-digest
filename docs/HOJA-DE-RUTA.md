@@ -108,3 +108,5 @@ Aprobada por Dirección el 22 de noviembre de 2026.
   concreta, código postal a diputados (no hay una tabla pública
   versionada) y personalización con `localStorage`.
 - **#126 «Fichas de provincia: quiénes son, arriba».** Cerrada sin fusionar el 10-12-2026: la sustituyó el trabajo de la nueva cámara. La rama `fichas/quienes-son-arriba` se conserva.
+
+- **Rediseño «Sala y diario» — Fase 3 (portada):** completada en rama `rediseno/fase-3-portada` contra `rediseno/sala-y-diario`. Incluye arrastres del informe 100 (atribución por elemento en `medidas.json`, capturas de foco completo con margen, indicio de scroll a 360 px, `outline-offset` en prosa, pie móvil en rejilla sin separadores colgantes y cabecera a 768 px sin línea extra), hemiciclo SVG provisional con modo oscuro dedicado sin `filter`, y vista previa descargada sin desplegar.

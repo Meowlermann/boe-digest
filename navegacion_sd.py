@@ -1,45 +1,17 @@
-"""Cabecera, navegación, barra inferior móvil y pie del rediseño «Sala y diario» (Fase 2).
+"""Cabecera, navegación superior, barra inferior móvil y pie «Sala y diario».
 
-Genera HTML inicial completo y determinista, sin JavaScript obligatorio y con
-enlaces <a> reales a todas las rutas del sitio:
-
-- Cabecera fiel al prototipo aprobado: símbolo naranja de tres láminas, cinco
-  accesos con sus iconos (Portada, Hemiciclo, Votaciones, BOE, Empleo), acceso
-  directo a Buscar (con <kbd>/</kbd> en escritorio y lupa en móvil) e «i» de
-  información del proyecto.
-- Sección activa marcada en el HTML inicial con aria-current="page", visible
-  también sin JavaScript.
-- En móvil, navegación superior en una sola fila desplazable sin desborde de
-  página, más la barra inferior fija rediseñada con los cinco destinos clave.
-- Pie editorial completo con aviso de IA, fuentes oficiales, secciones y enlaces
-  legales.
-
-100 % determinista, sin red, sin LLM y sin dependencias externas.
+Módulo determinista (fase 2 del rediseño, pulido en fase 3):
+- HTML inicial completo sin JavaScript, con enlaces <a> reales.
+- Estado activo marcado con aria-current="page" en cabecera y barra inferior.
+- Símbolo SVG optimizado del prototipo (assets/marca-sd.svg) e iconos de menú,
+  lupa e «i».
+- Sin dependencias externas, sin target="_blank" y sin subrayados en navegación.
 """
 
 from __future__ import annotations
 
-import html as _html
+import html as html_mod
 
-# Símbolo oficial del prototipo (tres láminas en #F3501D vía currentColor) e iconos.
-_SIMBOLOS_SVG = (
-    '<svg aria-hidden="true" class="sd-iconos" xmlns="http://www.w3.org/2000/svg"><defs>'
-    '<symbol id="sd-marca" viewBox="0 0 46 42"><g fill="currentColor" stroke="none">'
-    '<path d="M1 12Q23 -9 45 12L23 22Z"/>'
-    '<path d="M1 17 23 27 45 17v6L23 33 1 23z"/>'
-    '<path d="M1 27 23 37 45 27v5l-22 10L1 32z"/>'
-    '</g></symbol>'
-    '<symbol id="sd-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>'
-    '<symbol id="sd-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.7"/></symbol>'
-    '<symbol id="sd-plano" viewBox="0 0 24 24"><path d="M2 18a10 10 0 0 1 20 0H2zm4 0a6 6 0 0 1 12 0M12 8v4m-7-1 3 3m11-3-3 3"/></symbol>'
-    '<symbol id="sd-voto" viewBox="0 0 24 24"><path d="m7 6 6-4 5 7-6 4zM6 10H4l-2 5v6h20v-6l-2-5h-1M2 15h20"/></symbol>'
-    '<symbol id="sd-libro" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 7h8M8 11h8M8 15h4"/></symbol>'
-    '<symbol id="sd-maletin" viewBox="0 0 24 24"><path d="M2 7h20v14H2zm6 0V3h8v4M2 12q10 5 20 0m-10 2v3"/></symbol>'
-    '<symbol id="sd-lista" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></symbol>'
-    '</defs></svg>'
-)
-
-# Cinco accesos de la cabecera (enlaces reales, nunca botones ni fragmentos)
 SECCIONES_CABECERA: tuple[tuple[str, str, str, str | None], ...] = (
     ("portada", "/", "Portada", None),
     ("hemiciclo", "/diputados/", "Hemiciclo", "sd-plano"),
@@ -48,26 +20,29 @@ SECCIONES_CABECERA: tuple[tuple[str, str, str, str | None], ...] = (
     ("empleo", "/empleo/", "Empleo", "sd-maletin"),
 )
 
-# Cinco accesos de la barra inferior móvil (decisión del responsable, 01-01-2027)
-SECCIONES_BARRA_MOVIL: tuple[tuple[str, str, str, str], ...] = (
-    ("portada", "/", "Hoy", "sd-libro"),
-    ("empleo", "/empleo/", "Empleo", "sd-maletin"),
-    ("hemiciclo", "/diputados/", "Hemiciclo", "sd-plano"),
-    ("buscar", "/buscar/", "Buscar", "sd-lupa"),
-    ("mas", "/mapa/", "Más", "sd-lista"),
+SECCIONES_TABBAR: tuple[tuple[str, str, str, str], ...] = (
+    ("portada", "Hoy", "/", "sd-libro"),
+    ("empleo", "Empleo", "/empleo/", "sd-maletin"),
+    ("hemiciclo", "Hemiciclo", "/diputados/", "sd-plano"),
+    ("buscar", "Buscar", "/buscar/", "sd-lupa"),
+    ("mas", "Más", "/mapa/", "sd-mas"),
 )
 
-ENLACES_PIE_SECCIONES: tuple[tuple[str, str], ...] = (
-    ("/buscar/", "Buscador"),
-    ("/ediciones/", "Archivo de ediciones"),
-    ("/normas/", "Normas"),
-    ("/temas/", "Materias"),
-    ("/plazos/", "Plazos"),
-    ("/empleo/", "Empleo público"),
-    ("/diputados/", "Diputados"),
-    ("/votaciones/", "Votaciones"),
-    ("/mapa/", "Mapa del sitio"),
-    ("/sitemap.xml", "Sitemaps"),
+ENLACES_PIE_PRINCIPALES: tuple[tuple[str, str], ...] = (
+    ("Buscador", "/buscar/"),
+    ("Archivo de ediciones", "/ediciones/"),
+    ("Normas", "/normas/"),
+    ("Materias", "/temas/"),
+    ("Plazos", "/plazos/"),
+    ("Empleo público", "/empleo/"),
+    ("Diputados", "/diputados/"),
+    ("Votaciones", "/votaciones/"),
+    ("Mapa del sitio", "/mapa/"),
+    ("Sitemaps", "/sitemap.xml"),
+)
+
+ENLACES_PIE_SECCIONES: tuple[tuple[str, str], ...] = tuple(
+    (href, etiqueta) for etiqueta, href in ENLACES_PIE_PRINCIPALES
 )
 
 ENLACES_PIE_LEGALES: tuple[tuple[str, str], ...] = (
@@ -77,94 +52,163 @@ ENLACES_PIE_LEGALES: tuple[tuple[str, str], ...] = (
     ("/seguir/", "Seguir con RSS"),
 )
 
+SIMBOLO_MARCA_SVG = (
+    '<svg class="sd-logo-ico" viewBox="0 0 46 42" width="34" height="31" aria-hidden="true">'
+    '<use href="#sd-marca"/>'
+    "</svg>"
+)
 
-def _ico(ident: str, clase: str = "sd-ico") -> str:
-    return f'<svg class="{clase}" aria-hidden="true"><use href="#{ident}"/></svg>'
+SPRITE_ICONOS_SVG = (
+    '<svg class="sd-iconos" aria-hidden="true" width="0" height="0" focusable="false">'
+    '<symbol id="sd-marca" viewBox="0 0 46 42">'
+    '<path fill="currentColor" d="M23 2C14 2 6.5 6 2 12L23 22L44 12C39.5 6 32 2 23 2Z"/>'
+    '<path fill="currentColor" d="M2 18L23 28L44 18V23L23 33L2 23Z"/>'
+    '<path fill="currentColor" d="M2 27L23 37L44 27V32L23 42L2 32Z"/>'
+    "</symbol>"
+    '<symbol id="sd-plano" viewBox="0 0 24 24">'
+    '<path d="M3 18a9 9 0 0 1 18 0Z"/>'
+    '<path d="M7 18a5 5 0 0 1 10 0"/>'
+    '<path d="M12 9v4M6.5 11.5l2.5 2.5M17.5 11.5L15 14"/>'
+    "</symbol>"
+    '<symbol id="sd-voto" viewBox="0 0 24 24">'
+    '<path d="M4 13h16v6H4z"/>'
+    '<path d="M7 13l4-8 6 3-2.5 5"/>'
+    '<path d="M8 16h8"/>'
+    "</symbol>"
+    '<symbol id="sd-libro" viewBox="0 0 24 24">'
+    '<path d="M5 4h14v16H5z"/>'
+    '<path d="M9 8h6M9 12h6M9 16h4"/>'
+    "</symbol>"
+    '<symbol id="sd-maletin" viewBox="0 0 24 24">'
+    '<rect x="3" y="7" width="18" height="13" rx="1"/>'
+    '<path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18"/>'
+    "</symbol>"
+    '<symbol id="sd-lupa" viewBox="0 0 24 24">'
+    '<circle cx="11" cy="11" r="6.5"/>'
+    '<path d="M16 16l4.5 4.5"/>'
+    "</symbol>"
+    '<symbol id="sd-info" viewBox="0 0 24 24">'
+    '<circle cx="12" cy="12" r="9"/>'
+    '<path d="M12 10.5v5.5M12 7.5h.01"/>'
+    "</symbol>"
+    '<symbol id="sd-mas" viewBox="0 0 24 24">'
+    '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    "</symbol>"
+    "</svg>"
+)
+
+
+def _esc(texto: str) -> str:
+    return html_mod.escape(str(texto or ""), quote=False)
+
+
+def _attr(texto: str) -> str:
+    return html_mod.escape(str(texto or ""), quote=True)
 
 
 def seccion_activa_de(ruta: str) -> str:
-    """Devuelve la clave de sección activa para una ruta pública."""
-    r = (ruta or "/").strip()
+    """Devuelve la clave de sección activa a partir de una ruta interna."""
+    r = "/" + str(ruta or "").strip().lstrip("/")
     if r in ("", "/", "/index.html"):
         return "portada"
-    if r.startswith(("/diputados", "/provincias", "/elecciones", "/investidura", "/rankings", "/preguntas", "/sesiones")):
+    if r.startswith("/diputados"):
         return "hemiciclo"
-    if r.startswith("/votaciones"):
+    if r.startswith("/votaciones") or r.startswith("/sesiones"):
         return "votaciones"
-    if r.startswith(("/ediciones", "/normas", "/temas", "/plazos", "/pensiones", "/semana", "/nombramientos", "/personas")):
+    if r.startswith("/ediciones") or r.startswith("/normas") or r.startswith("/plazos"):
         return "boe"
     if r.startswith("/empleo"):
         return "empleo"
     if r.startswith("/buscar"):
         return "buscar"
-    if r.startswith("/mapa"):
-        return "mas"
-    return ""
+    return "mas"
 
 
-def render_cabecera_sd(activa: str = "portada", incluir_simbolos: bool = True) -> str:
-    """Cabecera editorial «Sala y diario» con marca, navegación en una fila y utilidades."""
-    enlaces = []
-    for clave, href, texto, icono in SECCIONES_CABECERA:
-        actual = ' aria-current="page"' if clave == activa else ""
-        ico_html = _ico(icono) if icono else ""
-        enlaces.append(f'<a href="{href}"{actual}>{ico_html}<span>{_html.escape(texto)}</span></a>')
-    buscar_actual = ' aria-current="page"' if activa == "buscar" else ""
-    prefijo = _SIMBOLOS_SVG if incluir_simbolos else ""
+def _icono(simbolo_id: str) -> str:
     return (
-        f'{prefijo}'
-        '<a class="sd-saltar" href="#contenido">Saltar al contenido</a>'
+        f'<svg class="sd-ico" width="19" height="19" aria-hidden="true">'
+        f'<use href="#{_attr(simbolo_id)}"/></svg>'
+    )
+
+
+def render_cabecera_sd(activa: str = "portada", *, incluir_sprite: bool = True) -> str:
+    """Cabecera «Sala y diario» fiel al prototipo, utilizable sin JavaScript."""
+    enlaces = []
+    for clave, href, etiqueta, ico in SECCIONES_CABECERA:
+        cur = ' aria-current="page"' if clave == activa else ""
+        icono_html = _icono(ico) if ico else ""
+        enlaces.append(
+            f'<a href="{_attr(href)}"{cur}>{icono_html}<span>{_esc(etiqueta)}</span></a>'
+        )
+
+    buscar_cur = ' aria-current="page"' if activa == "buscar" else ""
+    sprite = SPRITE_ICONOS_SVG if incluir_sprite else ""
+    return (
+        f'{sprite}'
+        '<a class="sd-saltar" href="#contenido">Ir al contenido</a>'
         '<header class="sd-cabecera">'
         '<div class="sd-cab-in">'
         '<div class="sd-cab-fila">'
-        f'<a href="/" class="sd-logo" aria-label="La Tercera Cámara, portada">{_ico("sd-marca", "sd-logo-ico")}<span>La Tercera Cámara</span></a>'
+        f'<a class="sd-logo" href="/" aria-label="La Tercera Cámara, portada">'
+        f'{SIMBOLO_MARCA_SVG}<span>La Tercera Cámara</span></a>'
         '<div class="sd-utilidad">'
-        f'<a class="sd-util-buscar" href="/buscar/"{buscar_actual} aria-label="Buscar en todo el archivo">'
-        f'{_ico("sd-lupa")}<span class="sd-util-txt">Buscar</span><kbd class="sd-kbd" aria-hidden="true">/</kbd></a>'
-        f'<a class="sd-util-info" href="/aviso-legal.html" aria-label="Información del proyecto">{_ico("sd-info")}</a>'
+        f'<a class="sd-util-buscar" href="/buscar/" aria-label="Buscar en el sitio"{buscar_cur}>'
+        f'{_icono("sd-lupa")}<span class="sd-util-txt">Buscar</span>'
+        '<kbd class="sd-kbd" aria-hidden="true">/</kbd></a>'
+        f'<a class="sd-util-info" href="/aviso-legal.html" aria-label="Acerca de La Tercera Cámara y aviso legal">'
+        f'{_icono("sd-info")}</a>'
         '</div>'
         '</div>'
-        f'<nav class="sd-nav" aria-label="Secciones">{"".join(enlaces)}</nav>'
+        '<div class="sd-nav-wrap">'
+        f'<nav class="sd-nav" aria-label="Secciones principales">{"".join(enlaces)}</nav>'
+        '</div>'
         '</div>'
         '</header>'
     )
 
 
 def render_barra_movil_sd(activa: str = "portada") -> str:
-    """Barra inferior fija para móvil (<= 767 px), con sección activa en el HTML inicial."""
-    clave_barra = activa
-    if activa in ("votaciones", "boe"):
-        clave_barra = "portada"
+    """Barra inferior fija en móvil (< 768 px) con estado activo sin JavaScript."""
+    destino = activa if activa in {"portada", "empleo", "hemiciclo", "buscar", "mas"} else "mas"
+    if activa in {"votaciones", "boe"}:
+        destino = "mas"
     enlaces = []
-    for clave, href, texto, icono in SECCIONES_BARRA_MOVIL:
-        actual = ' aria-current="page"' if clave == clave_barra else ""
-        enlaces.append(f'<a href="{href}"{actual}>{_ico(icono)}<span>{_html.escape(texto)}</span></a>')
-    return f'<nav class="sd-tabbar" aria-label="Navegación principal">{"".join(enlaces)}</nav>'
+    for clave, etiqueta, href, ico in SECCIONES_TABBAR:
+        cur = ' aria-current="page"' if clave == destino else ""
+        enlaces.append(
+            f'<a href="{_attr(href)}"{cur}>{_icono(ico)}<span>{_esc(etiqueta)}</span></a>'
+        )
+    return f'<nav class="sd-tabbar" aria-label="Accesos rápidos">{"".join(enlaces)}</nav>'
 
 
-def render_pie_sd(enlaces_materias: tuple[tuple[str, str], ...] = ()) -> str:
-    """Pie completo con atribución, aviso de IA, secciones y enlaces legales."""
-    sep = ' <span class="sd-separador" aria-hidden="true">/</span> '
-    secciones = sep.join(f'<a href="{href}">{_html.escape(txt)}</a>' for href, txt in ENLACES_PIE_SECCIONES)
-    legales = sep.join(f'<a href="{href}">{_html.escape(txt)}</a>' for href, txt in ENLACES_PIE_LEGALES)
-    bloque_mat = ""
-    if enlaces_materias:
-        mats = sep.join(f'<a href="{href}">{_html.escape(txt)}</a>' for href, txt in enlaces_materias)
-        bloque_mat = f'<nav class="sd-pie-enlaces" aria-label="Materias">{mats}</nav>'
+def render_pie_sd(pie_materias_html: str = "") -> str:
+    """Pie editorial «Sala y diario» sin separadores al final de fila en móvil."""
+    principales = "".join(
+        f'<a href="{_attr(href)}">{_esc(etiqueta)}</a>'
+        for etiqueta, href in ENLACES_PIE_PRINCIPALES
+    )
+    legales = "".join(
+        f'<a href="{_attr(href)}">{_esc(etiqueta)}</a>'
+        for href, etiqueta in ENLACES_PIE_LEGALES
+    )
+    materias = (
+        f'<div class="sd-pie-materias">{pie_materias_html}</div>'
+        if pie_materias_html
+        else ""
+    )
     return (
         '<footer class="sd-pie">'
-        '<div class="sd-contenedor sd-pie-in">'
-        '<div class="sd-pie-colofon">'
-        '<p class="sd-pie-marca">La Tercera Cámara <span class="sd-separador" aria-hidden="true">—</span> el BOE y el Congreso bajo control ciudadano.</p>'
+        '<div class="sd-pie-in">'
+        '<p class="sd-pie-marca">La Tercera Cámara — el BOE y el Congreso bajo control ciudadano.</p>'
         '<p class="sd-pie-ia">Titulares y entradillas redactados con IA a partir del BOE; el texto oficial está enlazado.</p>'
-        '<p class="sd-pie-fuentes sd-prosa">Basado en datos de la '
-        '<a href="https://www.boe.es" rel="noopener">Agencia Estatal Boletín Oficial del Estado</a> '
+        '<p class="sd-pie-fuentes sd-prosa">'
+        'Basado en datos de la <a href="https://www.boe.es" rel="noopener">Agencia Estatal Boletín Oficial del Estado</a> '
         'y del <a href="https://www.congreso.es" rel="noopener">Congreso de los Diputados</a>. '
-        'Medio no oficial; condiciones de reutilización en el <a href="/aviso-legal.html">aviso legal</a>.</p>'
-        '</div>'
-        f'<nav class="sd-pie-enlaces" aria-label="Secciones del sitio">{secciones}</nav>'
-        f'{bloque_mat}'
-        f'<nav class="sd-pie-enlaces sd-pie-legal" aria-label="Información legal">{legales}</nav>'
+        'Medio no oficial; condiciones de reutilización en el <a href="/aviso-legal.html">aviso legal</a>.'
+        '</p>'
+        f'<nav class="sd-pie-nav" aria-label="Secciones del sitio">{principales}</nav>'
+        f'{materias}'
+        f'<nav class="sd-pie-legal" aria-label="Información legal">{legales}</nav>'
         '</div>'
         '</footer>'
     )

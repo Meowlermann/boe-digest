@@ -262,3 +262,8 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 - **Decisión:** la fecha de inicio se toma del primer commit; si hubo trabajo anterior fuera del repositorio, está sin confirmar.
 - **Incidentes:** no consta ninguno en las fuentes consultadas.
 - **Pendiente:** ampliar la cobertura a las Cortes.
+
+## 2027-01-01 — Rediseño fase 3: portada «Sala y diario»
+- Fusionada #156 («Rediseño fase 2: cabecera, pie, navegación y barra móvil») en `rediseno/sala-y-diario` (squash `7535ae44`, CI verde run `53082029958`).
+- Implementada la portada «Sala y diario» en `portada_sd.py`, `template.html`, `build.py`, `navegacion_sd.py` y `assets/sala-y-diario.css`, con `tools/verificar.py` adaptado a `.sd-nav` / `.sd-tabbar` y pruebas en `tests/test_portada_sd.py`.
+- Resueltos los 7 puntos del informe 100 (medios y bajos) y generadas 16 vistas (360/375/768/1280 px, claro/oscuro/sin JS) + 30 estados interactivos con contorno completo en `/workspace/rediseno/capturas-fase-3/`.

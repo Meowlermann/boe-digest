@@ -62,8 +62,8 @@ class TestEmpleoPortada(unittest.TestCase):
 
     def test_plantilla_lleva_el_hueco(self):
         tpl = (RAIZ_REPO / "template.html").read_text(encoding="utf-8")
-        self.assertIn("__SSR_PUERTA_ENTRADA__", tpl)
-        self.assertIn("__SSR_CIFRAS_PORTADA__", tpl)
+        self.assertIn("__SSR_SD_FRANJA__", tpl)
+        self.assertIn("__SSR_SD_BOE__", tpl)
 
 
 if __name__ == "__main__":

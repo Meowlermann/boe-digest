@@ -4407,46 +4407,44 @@ def renderizar_index(dias: list[dict]) -> None:
     _f_nomb = (day0.get("boe") or {}).get("fechaISO") or ""
     _nomb_regs = render_nombramientos_ssr_regs(_f_nomb) if _f_nomb else []
 
+    import navegacion_sd as _nav_sd
+    import portada_sd as _portada_sd
+    _temas = _portada.temas_disponibles()
+    _destacados = _portada.cargar_destacados(hoy=day0["id"])
+    _fecha_larga = fmt_date_es(day0["id"])
+    _sd_lector, _mostradas = _portada_sd.render_lector_sd(
+        day0, permalink, _fecha_larga.upper(),
+        cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de,
+    )
+    _sd_nomb = _portada.render_nombramientos_portada(day0, permalink, _nomb_regs)
+    _sd_banda_leg = legislatura.bloque_portada() or _leer_fragmento("votaciones-banner.html")
+
     frag = {
         "TITLE": esc_html(build_title(day0)),
         "META_DESC": esc_attr(build_portada_description(day0)),
         "JSONLD": jsonld_portada(day0, f"{SITE_URL}{permalink}"),
-        "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
-        "EDITION_DATE_CORTA": esc_html(_portada.fecha_corta_cabecera(day0["id"])),
-        "PUERTA_ENTRADA": _portada.render_puerta_entrada(),
-        "CIFRAS_PORTADA": _portada.render_cifras_portada(
-            day0, empleo_hoy=emp_hoy, fecha_corta=_fecha_corta,
-            nombramientos_hoy=len(_nomb_regs)
+        "SD_CABECERA": _nav_sd.render_cabecera_sd("portada"),
+        "SD_SALA": _portada_sd.render_sala_sd(DATOS_DIR, CONGRESO_ESTADO),
+        "SD_LECTOR": _sd_lector,
+        "SD_FRANJA": _portada_sd.render_franja_edicion_sd(
+            day0, dias, permalink, emp_hoy=emp_hoy, nombramientos_hoy=len(_nomb_regs), temas=_temas,
         ),
-        "AHORA_BOE": _portada.render_ahora_boe(
-            day0, permalink, ancla_fn=ancla_de, resumen_fn=una_linea, marca_fn=marca_ia_corta_html),
-        "DESTACADOS_PORTADA": _portada.render_destacados(hoy=day0["id"]),
-        "DAYSTRIP": _portada.render_daystrip_compacto(dias, day0["id"]),
-        "DATELINE": render_dateline_ssr(day0, permalink),
-        "BOE_LEAD": render_boe_lead_ssr(day0, permalink),
-        "BOE_DESTACADOS": _portada.render_boe_destacados_portada(
-            day0, permalink, cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de
-        ),
-        "BOE_RESTO": render_boe_resto_ssr(day0, permalink),
-        "BOE_NOTE": render_boe_note_ssr(day0),
-        "NOMBRAMIENTOS": _portada.render_nombramientos_portada(day0, permalink, _nomb_regs),
-        "COVERAGE_HIDDEN": "hidden" if cov_hidden else "",
-        "COVERAGE_NOTE": cov_html,
-        "CHAMBER_CARDS": render_chamber_cards_ssr(day0),
-        "DECRETOS_LEY": render_decretos_ley_ssr(dias),
-        "SCOREBOARD_HIDDEN": "hidden" if sb_hidden else "",
-        "SCOREBOARD": sb_html,
-        "CORTES_LEAD": render_cortes_lead_ssr(day0, permalink),
-        "CORTES_RESTO": render_cortes_resto_ssr(day0, permalink),
-        "PERMALINK_HOY": permalink,
-        "FECHA_HOY": esc_html(fmt_date_es(day0["id"])),
-        "PARLAMENTO_HIDDEN": "hidden" if parl_hidden else "",
-        "PARLAMENTO": parl_html,
+        "CAMPANA": linea_campana_portada(),
         "VOTACIONES_BANNER": (legislatura.bloque_portada()
                               or _leer_fragmento("votaciones-banner.html")),
-        "CAMPANA": linea_campana_portada(),
+        "SD_BOE": _portada_sd.render_boe_detalle_sd(
+            day0, permalink, _fecha_larga, _mostradas,
+            cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de,
+            nomb_html=_sd_nomb, temas=_temas,
+        ),
+        "SD_CORTES": _portada_sd.render_cortes_rail_sd(
+            day0, permalink, _portada.fecha_corta_cabecera(day0["id"]).upper(),
+            datos_dir=DATOS_DIR, decretos_html=render_decretos_ley_ssr(dias),
+            destacados=_destacados, banda_leg_html=_sd_banda_leg,
+            campana_html="", nombre_circ_fn=nombre_circunscripcion,
+        ),
         "PIE_MATERIAS": pie_materias(),
-        "IA_ETIQUETA": "",
+        "SD_TABBAR": _nav_sd.render_barra_movil_sd("portada"),
     }
     html = _replace_placeholders(TEMPLATE.read_text(encoding="utf-8"), frag)
     escribir_si_cambia(OUTPUT, html)
