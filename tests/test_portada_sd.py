@@ -314,10 +314,10 @@ class PortadaSalaYDiario(unittest.TestCase):
             "Real Decreto-ley 42/2026": "Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.",
         }
         esperado = {
-            "Real Decreto-ley 45/2026": "RDL 45/2026: de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027",
-            "Real Decreto-ley 44/2026": "RDL 44/2026: de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos",
-            "Real Decreto-ley 43/2026": "RDL 43/2026: prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria",
-            "Real Decreto-ley 42/2026": "RDL 42/2026: modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre",
+            "Real Decreto-ley 45/2026": "RDL 45/2026: medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027",
+            "Real Decreto-ley 44/2026": "RDL 44/2026: contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos",
+            "Real Decreto-ley 43/2026": "RDL 43/2026: prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras",
+            "Real Decreto-ley 42/2026": "RDL 42/2026: modifican el texto refundido de la Ley del Estatuto de los Trabajadores",
         }
         for num, titulo in reales.items():
             corto = portada_sd.titulo_corto_rdl(num, titulo)
@@ -335,6 +335,57 @@ class PortadaSalaYDiario(unittest.TestCase):
                 self.assertNotIn("…", corto, r["numero"])
                 asunto = corto.split(": ", 1)[1]
                 self.assertIn(asunto, " ".join(r["titulo"].split()), r["numero"])
+
+    def test_titulo_corto_quita_solo_la_preposicion_inicial(self):
+        titulo = 'Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos.'
+        esperado = "RDL 44/2026: contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos"
+        self.assertEqual(portada_sd.titulo_corto_rdl("Real Decreto-ley 44/2026", titulo), esperado)
+        self.assertEqual(
+            portada_sd.titulo_corto_rdl("Real Decreto-ley 21/2026", 'Real Decreto-ley 21/2026, de 25 de agosto, de transparencia e integridad de las actividades de los grupos de interés.'),
+            "RDL 21/2026: transparencia e integridad de las actividades de los grupos de interés",
+        )
+        # «para» inicial y «sobre» interno se conservan.
+        self.assertEqual(
+            portada_sd.titulo_corto_rdl("Real Decreto-ley 31/2026", 'Real Decreto-ley 31/2026, de 20 de octubre, para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales.'),
+            "RDL 31/2026: para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales",
+        )
+        base = "Real Decreto-ley 44/2026, de 24 de noviembre, "
+        for inicial, resto in (
+            ("sobre contratos de créditos al consumo", "contratos de créditos al consumo"),
+            ("del régimen de contratos de créditos al consumo", "régimen de contratos de créditos al consumo"),
+            ("determinadas medidas sobre contratos de créditos", "determinadas medidas sobre contratos de créditos"),
+        ):
+            self.assertEqual(portada_sd.titulo_corto_rdl("44/2026", base + inicial + "."), "RDL 44/2026: " + resto)
+
+    def test_titulo_corto_largo_corta_en_la_primera_coma(self):
+        casos = {
+            43: "prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras",
+            42: "modifican el texto refundido de la Ley del Estatuto de los Trabajadores",
+            33: "adoptan medidas urgentes en respuesta a los daños causados por las inundaciones y otros sucesos acaecidos entre los días 17 y 19 de octubre de 2026",
+            # La primera coma introduce la fecha de la ley: no se deja «modifica la Ley 1/2005».
+            41: "modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero",
+            16: "medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E",
+        }
+        titulos = {'43': 'Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria para incentivar la actividad económica llevada a cabo por los trabajadores autónomos y medidas urgentes para el impulso de la competitividad económica.', '42': 'Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.', '33': 'Real Decreto-ley 33/2026, de 10 de noviembre, por el que se adoptan medidas urgentes en respuesta a los daños causados por las inundaciones y otros sucesos acaecidos entre los días 17 y 19 de octubre de 2026, como consecuencia de la Depresión Aislada en Niveles Altos (DANA), denominada Adam.', '41': 'Real Decreto-ley 41/2026, de 20 de noviembre, por el que se modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero.', '16': 'Real Decreto-ley 16/2026, de 16 de junio, de medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E.'}
+        decretos = []
+        for n, esperado in casos.items():
+            r = dict(json.loads((RAIZ / "curated/decretos_ley.json").read_text(encoding="utf-8"))["decretos"][0])
+            r.update(numero=f"Real Decreto-ley {n}/2026", titulo=titulos[str(n)])
+            decretos.append(r)
+            self.assertEqual(portada_sd.titulo_corto_rdl(r["numero"], r["titulo"]), f"RDL {n}/2026: {esperado}")
+        h = portada_sd.render_decretos_sd({"decretos": decretos}, {}, lambda u: "", lambda i: f"/normas/{i}.html")
+        soup = BeautifulSoup(h, "html.parser")
+        oficiales = [x.get_text() for x in soup.select("details.sd-dl-det .sd-dl-oficial")]
+        self.assertCountEqual(oficiales, list(titulos.values()))
+        # Una primera coma que deja una frase incompleta no sirve para cortar.
+        incompleto = ("Real Decreto-ley 43/2026, de 24 de noviembre, por el que se adoptan medidas para proteger "
+                      "a los usuarios de créditos al consumo en los supuestos de, y no se alteran otras disposiciones "
+                      "vigentes sobre la misma materia.")
+        self.assertEqual(portada_sd._primer_tramo_completo(incompleto.split(", de 24 de noviembre, por el que se ")[1]), "")
+        # Por debajo del límite se conserva entero aunque tenga comas.
+        breve = "Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga el Impuesto sobre el margen de intereses, se adoptan medidas tributarias."
+        self.assertEqual(portada_sd.titulo_corto_rdl("43/2026", breve),
+                         "RDL 43/2026: prorroga el Impuesto sobre el margen de intereses, se adoptan medidas tributarias")
 
     def test_leyenda_justo_debajo_del_hemiciclo_en_movil(self):
         css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")

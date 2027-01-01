@@ -17,6 +17,7 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 - **Fase 3 portada v2 (informe 101, 2027-01-01):** resuelta la lista cerrada de 7 puntos y 4 notas bajas en rediseno/fase-3-portada: primera pantalla móvil con sala compacta y titular completo visible a 360×800 y 375×812; columnas equilibradas a 1280 px (179 px de diferencia); móvil intercalado y reducido a 8.269 px a 360 px; contraste de la nota ilustrativa > 4,5:1 en claro; banda XVI sin duplicado; rango de fechas de decretos-ley en llano y 3 visibles con título corto determinista; flechas pegadas con .sd-no-partir; sin punto suelto en votaciones; degradado en navegación móvil y franja en una línea a 768 px.
 
 - **Fase 3 portada v3 (informe 102, 2027-01-01):** corregidos en rediseno/fase-3-portada los espacios perdidos en los enlaces de votaciones, la leyenda separada del hemiciclo en móvil y tableta, los títulos cortos de decretos-ley cortados con puntos suspensivos y las flechas desalineadas de «Lo que te cambia», además de los detalles bajos de separadores y navegación móvil.
+- **Fase 3 portada v3: ajuste de títulos cortos de decretos-ley (2027-01-01):** en rediseno/fase-3-portada, el título corto quita «de», «del» o «sobre» solo al inicio del asunto. Si el asunto supera unos 120 caracteres, se corta en la primera coma cuando lo anterior es una frase completa; el título oficial entero sigue en «Título oficial y fuente». Revisados los 32 reales decretos-ley de 2026 que muestra la portada.
 
 ## 2026-12-31
 

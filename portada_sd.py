@@ -141,20 +141,55 @@ def _limites_naturales(t: str) -> list[int]:
     return sorted(c for c in cortes if c > 0)
 
 
-def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
-    """Título breve determinista: «RDL N/AAAA: » + el asunto entero del título oficial,
-    sin el prefijo «Real Decreto-ley N/AAAA, de …,» ni «por el que se».
+_LIMITE_PRIMERA_COMA = 120
+_RE_RDL_PREPOSICION_INICIAL = re.compile(r"^(?:de|del|sobre)\s+", re.I)
+_FINAL_INCOMPLETO = _PREPOS_FINAL | {
+    "ni", "que", "se", "según", "mediante", "contra", "desde", "hasta",
+    "durante", "tras", "como", "así", "un", "una", "unos", "unas", "su", "sus",
+}
+_FORMA_SOCIETARIA = re.compile(r"^\s*(?:S\.\s?A\.|S\.\s?L\.|S\.\s?M\.\s?E\.|S\.\s?Coop\.)", re.I)
 
-    Si el asunto supera max_len, se corta solo en un límite natural (coma, «y»,
-    «para») que deja una frase completa, sin puntos suspensivos. Nunca añade palabras."""
+
+def _primer_tramo_completo(t: str) -> str:
+    """Lo anterior a la primera coma, si forma por sí solo una frase completa."""
+    m = re.search(r",(?!\d)", t)  # no parte números decimales
+    if not m:
+        return ""
+    izq, der = t[:m.start()].strip(), t[m.end():].strip()
+    palabras = izq.split()
+    if len(palabras) < 4 or not der:
+        return ""
+    if palabras[-1].lower() in _FINAL_INCOMPLETO:
+        return ""
+    # La fecha de una ley o la forma de una sociedad pertenecen al nombre anterior.
+    if _RE_FECHA_TRAS_COMA.match(der) or _FORMA_SOCIETARIA.match(der):
+        return ""
+    if izq.count("(") != izq.count(")") or izq.count("«") != izq.count("»"):
+        return ""
+    return izq
+
+
+def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
+    """Título breve determinista: «RDL N/AAAA: » + el asunto del título oficial,
+    sin el prefijo «Real Decreto-ley N/AAAA, de …,» ni «por el que se», y sin la
+    preposición inicial «de», «del» o «sobre».
+
+    Si el asunto supera unos 120 caracteres, se corta en la primera coma cuando lo
+    anterior es una frase completa. Si no, y supera max_len, se corta solo en otro
+    límite natural (coma, «y», «para»), sin puntos suspensivos. Nunca añade palabras."""
     m = re.search(r"(\d+/\d{4})", str(numero or ""))
     pref = f"RDL {m.group(1)}" if m else str(numero or "RDL").strip()
     t = " ".join(str(titulo or "").split()).rstrip(".")
     t = _RE_RDL_PREFIJO_FECHA.sub("", t, count=1).strip()
     t = _RE_RDL_CONECTOR.sub("", t, count=1).strip()
     t = re.sub(r"\s+,", ",", t).strip(" ,;.")
+    t = _RE_RDL_PREPOSICION_INICIAL.sub("", t, count=1).strip()
     if not t:
         return pref
+    if len(t) > _LIMITE_PRIMERA_COMA:
+        primero = _primer_tramo_completo(t)
+        if primero:
+            return f"{pref}: {primero}"
     if len(t) > max_len:
         cortes = [c for c in _limites_naturales(t) if c <= max_len]
         # No dejar la frase colgando en una conjunción o preposición.
