@@ -7,8 +7,8 @@ sitemaps o pasa a `noindex`.
 
 ## De dónde sale
 
-- Código: `rediseno/sala-y-diario` en `697f8a92b3225cd07dbf95c0ff50e83cb1c23d57`, con `main` incorporado hasta `cf124d04` (#151 «Empleo: páginas por oposición») y #155 «Rediseño fase 1: tokens, tipografía y base» (`dc0a761e`).
-- Datos: rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. Línea base regenerada el 01-01-2027 tras incorporar `main` con #151; el mismo commit figura en `origen.datos_commit` de `inventario-base-resumen.json`.
+- Código: `rediseno/sala-y-diario` en `05203b82a4ae7f447fe7ed9e8faf9fc0dcf94426`, con `main` incorporado hasta `c7309b79` (#159 «Decretos-ley: convalidaciones y nuevos RDL desde el BOE»).
+- Datos: rama `datos` en `18d86eedcb0482e6f6889453ae2caa39111ea4d1`. Línea base regenerada el 01-01-2027 tras incorporar `main` con #159; el mismo commit figura en `origen.datos_commit` de `inventario-base-resumen.json`.
 - Generación: `python3 build.py --render --sin-red --sitio-completo` y después `python3 tools/montar_sitio.py`, que deja en `_site/` solo lo publicable (`tools/publicables.txt`). El inventario se lee de `_site/`.
 
 ## Ficheros
@@ -48,7 +48,7 @@ Tres ficheros HTML publicados no son páginas: los fragmentos `/datos/ultimas-vo
 | datos | 2 | 0 | 0 | 11 |
 | portada, buscar, correcciones, investidura, mapa, pensiones, plazos, seguimiento, seguir | 1 cada una | 1 cada una | 0 | — |
 | error (`/404.html`) | 1 | 0 | 1 | 54 |
-| **Total** | **9476** | **9421** | **52** | **567765** |
+| **Total** | **9476** | **9421** | **52** | **567769** |
 
 Sitemaps: 22 ficheros. `sitemap.xml` es el índice y enlaza los otros 21. Los 21 sitemaps de URL suman 9421 URL, todas distintas.
 
