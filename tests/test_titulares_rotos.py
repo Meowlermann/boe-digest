@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 
 import titulares_rotos as tr
 
@@ -172,6 +174,126 @@ class TitularesRotos(unittest.TestCase):
         ):
             with self.subTest(oficial=oficial):
                 self.comprobar_modificacion(oficial, tr.titular_visible("POR LA QUE SE APRUEBA", oficial))
+
+    def test_lista_cerrada_de_verbos_adicionales(self):
+        esperados = (
+            "suspende", "suspenden", "deja sin efecto", "dejan sin efecto",
+            "declara", "declaran", "dispone", "disponen", "acuerda", "acuerdan",
+            "autoriza", "autorizan", "nombra", "nombran", "convoca", "convocan",
+            "publica", "publican", "corrige", "corrigen", "deroga", "derogan",
+        )
+        self.assertEqual(tr.VERBOS_ASUNTO_ADICIONALES, esperados)
+        for verbo in esperados:
+            for forma in (verbo, "se " + verbo):
+                with self.subTest(forma=forma):
+                    inicio = f"Orden ABC/1/2026, por la que en este acto {forma} la licencia"
+                    oficial = inicio + (
+                        " correspondiente a las empresas del sector energético nacional, "
+                        "para el ejercicio de actividades adicionales durante varios años "
+                        "en todo el territorio."
+                    )
+                    self.assertGreater(len(oficial), 140)
+                    fin = tr._fin_del_asunto(oficial)
+                    self.assertEqual(oficial[:fin], inicio)
+                    self.assertTrue(tr.titulo_desde_oficial(oficial).endswith("…"))
+        desconocido = (
+            "Orden ABC/1/2026, por la que transfiere la licencia correspondiente "
+            "a las empresas del sector energético nacional para desarrollar "
+            "actividades adicionales durante varios años en todo el territorio."
+        )
+        self.assertEqual(tr._fin_del_asunto(desconocido), len(desconocido))
+
+    def test_4159_recorte_alternativo_en_ultimo_limite(self):
+        oficial = 'Resolución de 22 de octubre de 2025, de la Dirección General de Seguridad Jurídica y Fe Pública, en el recurso interpuesto contra la calificación realizada por el registrador de la propiedad de San Cristóbal de La Laguna n.º 2-Área Metropolitana de Santa Cruz de Tenerife, por la que en un procedimiento administrativo de expropiación forzosa con solicitud de inmatriculación de una finca en favor del Cabildo Insular de Tenerife suspende la inscripción del acta de ocupación y pago por el defecto subsanable consistente en la no constancia del número de identificación fiscal o número de identificación de extranjero de todos los intervinientes.'
+        nuevo = tr.titular_visible(
+            "EN UN PROCEDIMIENTO ADMINISTRATIVO DE EXPROPIACIÓN FORZOSA CON SOLICITUD",
+            oficial,
+        )
+        self.assertEqual(
+            nuevo,
+            "RESOLUCIÓN DE 22 DE OCTUBRE DE 2025, DE LA DIRECCIÓN GENERAL DE "
+            "SEGURIDAD JURÍDICA Y FE PÚBLICA…",
+        )
+        self.assertEqual(len(nuevo), 96)
+
+    def test_recorte_alternativo_conserva_primera_clausula(self):
+        oficial = (
+            "Orden ABC/12/2026, de 1 de enero, del Ministerio de Industria, "
+            "transfiere distintas competencias relacionadas con la gestión "
+            "de la Ley 3/2020 para las comunidades autónomas y otras entidades "
+            "durante los próximos ejercicios presupuestarios."
+        )
+        nuevo = tr.titulo_desde_oficial(oficial)
+        self.assertTrue(nuevo.startswith("ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA"))
+        self.assertTrue(nuevo.endswith("…"))
+        self.assertLessEqual(len(nuevo), 120)
+
+        antes_ley = (
+            "Orden ABC/12/2026, del Ministerio de Industria, transfiere competencias "
+            "de la Ley 3/2020 para garantizar la prestación de servicios públicos "
+            "adicionales a todas las entidades locales y administraciones territoriales."
+        )
+        self.assertEqual(
+            tr.titulo_desde_oficial(antes_ley),
+            "ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA, TRANSFIERE COMPETENCIAS "
+            "DE LA LEY 3/2020…",
+        )
+
+        corto_ley = (
+            "Orden ABC/12/2026, del Ministerio de Industria, transfiere determinadas "
+            "competencias administrativas autonómicas de la Ley 3/2020 "
+            "a organizaciones empresariales encargadas de prestar servicios públicos "
+            "durante sucesivos ejercicios."
+        )
+        nuevo = tr.titulo_desde_oficial(corto_ley)
+        self.assertTrue(nuevo.startswith("ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA"))
+        self.assertLessEqual(len(nuevo), 141)
+
+    def comprobar_longitud(self, oficial, titular, ref=""):
+        if len(titular) <= 141:
+            return
+        # Única excepción admitida de origen: quedan como máximo 32 caracteres
+        # después de un corte tardío, como en 1034.
+        if (
+            not titular.endswith("…")
+            and tr.es_excepcion_longitud(oficial, titular)
+        ):
+            return
+        # Conflicto independiente: la palabra de modificación está más allá
+        # del carácter 140 y ningún prefijo literal puede cumplir ambos límites.
+        if ref in {"BOE-A-2026-26658", "BOE-A-2026-7124", "BOE-A-2026-4276"}:
+            self.assertTrue(tr.conflicto_modificacion_longitud(oficial), ref)
+            return
+        self.fail(f"{ref}: {len(titular)} caracteres: {titular}")
+
+    def test_invariantes_195_titulares_sustituidos(self):
+        ruta = Path(__file__).parent / "referencias_boe" / "titulares_sustituidos_195.json"
+        casos = json.loads(ruta.read_text(encoding="utf-8"))
+        self.assertEqual(len(casos), 195)
+        largos = []
+        for c in casos:
+            with self.subTest(ref=c["ref"]):
+                titular = tr.titular_visible(c["antes"], c["oficial"])
+                self.assertNotEqual(titular, c["antes"])
+                self.comprobar_modificacion(c["oficial"], titular)
+                self.comprobar_longitud(c["oficial"], titular, c["ref"])
+                if len(titular) > 141:
+                    largos.append((c["ref"], len(titular)))
+        self.assertEqual(
+            sorted(ref for ref, _ in largos),
+            sorted(["BOE-A-2026-26658", "BOE-A-2026-7124", "BOE-A-2026-4276", "BOE-A-2026-1034"]),
+        )
+
+    def test_invariante_longitud_y_excepcion_1034(self):
+        oficial = 'Resolución 1A0/38005/2025, de 22 de diciembre, del Centro Criptológico Nacional, por la que se certifica la seguridad del producto «WSO2 Identity Server v7.0.0, update level 126», solicitado por WSO2 LLC.'
+        titular = tr.titulo_desde_oficial(oficial)
+        self.assertEqual(len(titular), 183)
+        self.assertTrue(tr.es_excepcion_longitud(oficial, titular))
+        self.comprobar_longitud(oficial, titular)
+        sin_limites = "Orden ABC/1/2026, del Ministerio de Industria, " + " ".join(
+            ["transferencia"] * 20
+        )
+        self.comprobar_longitud(sin_limites, tr.titulo_desde_oficial(sin_limites))
 
     def test_no_reescribe_si_no_hay_titulo_oficial(self):
         roto = "INDUSTRIA Y DE FOMENTO EMPRESARIAL"
