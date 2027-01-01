@@ -1,56 +1,161 @@
 {
-  "inicio": "2027-01-01T05:40:53.634782+00:00",
+  "inicio": "2027-01-01T06:40:55.414472+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270101",
-      "status": 404
+      "status": 200,
+      "bytes": 160744
     },
     {
-      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261231",
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270101",
       "status": 200,
-      "bytes": 246393
+      "bytes": 160744
     },
     {
-      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20261231",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-22",
       "status": 200,
-      "bytes": 246393
+      "bytes": 14741
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-23",
+      "status": 200,
+      "bytes": 15182
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-24",
+      "status": 200,
+      "bytes": 14586
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-25",
+      "status": 200,
+      "bytes": 14598
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-26",
+      "status": 200,
+      "bytes": 14610
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-28",
+      "status": 200,
+      "bytes": 50173
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
       "status": 403
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-1",
+      "status": 200,
+      "bytes": 20734
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-3",
+      "status": 200,
+      "bytes": 21497
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-29",
+      "status": 200,
+      "bytes": 15438
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-32",
+      "status": 200,
+      "bytes": 15989
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-33",
+      "status": 200,
+      "bytes": 16195
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-34",
+      "status": 200,
+      "bytes": 27673
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-35",
+      "status": 200,
+      "bytes": 56023
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-43",
+      "status": 200,
+      "bytes": 46872
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-44",
+      "status": 200,
+      "bytes": 68192
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-46",
+      "status": 200,
+      "bytes": 75098
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-47",
+      "status": 200,
+      "bytes": 55980
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-63",
+      "status": 200,
+      "bytes": 46277
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-64",
+      "status": 200,
+      "bytes": 31432
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-66",
+      "status": 200,
+      "bytes": 66143
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-67",
+      "status": 200,
+      "bytes": 31965
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-68",
+      "status": 200,
+      "bytes": 36047
     }
   ],
   "nombramientos": {
-    "fecha": "2026-12-31",
+    "fecha": "2027-01-01",
     "fuente": "api",
-    "incluidos": 7,
+    "incluidos": 8,
     "descartes": {
-      "sin nombre propio": 14,
-      "ingreso como funcionario de carrera": 1,
-      "II.B: sin nombre propio": 27
+      "sin nombre propio": 10,
+      "II.B: sin nombre propio": 7
     }
   },
   "provincias": {
-    "fecha": "2026-12-31",
-    "incluidos": 11,
+    "fecha": "2027-01-01",
+    "incluidos": 18,
     "descartes": {}
   },
   "empleo": {
-    "fecha": "2026-12-31",
-    "incluidos": 27
+    "fecha": "2027-01-01",
+    "incluidos": 7
   },
   "403": {
     "url": "https://www.congreso.es/es/opendata/intervenciones",
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;ac51c317&#46;1798782058&#46;a5e8cd4d <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;ac51c317&#46;1798782058&#46;a5e8cd4d</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;50c83017&#46;1798785664&#46;a598643c <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;50c83017&#46;1798785664&#46;a598643c</P> </BODY> </HTM"
   },
   "resumen": {
-    "boe_entradas": 82,
+    "boe_entradas": 60,
     "congreso_piezas": 0,
     "senado_docs": 0
   },
   "semanas": [],
-  "fin": "2027-01-01T05:41:01.253869+00:00"
+  "fin": "2027-01-01T06:41:25.540688+00:00"
 }

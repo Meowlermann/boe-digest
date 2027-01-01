@@ -7,8 +7,8 @@
   "hallazgos": [
     {
       "nivel": "aviso",
-      "comprobacion": "titulares",
-      "detalle": "No hay edición del 2027-01-01.",
+      "comprobacion": "duplicados",
+      "detalle": "[boe] titular repetido del 2026-12-25: «RESOLUCIÓN, DE LA DIRECCIÓN GENERAL DE SEGURIDAD JURÍDICA: CALIFICACIÓN NEGATIVA DEL REGISTRADOR».",
       "fichero": "data/2027-01-01.json"
     }
   ]
