@@ -3,32 +3,26 @@
 
 Se ejecuta a mano y el JSON se commitea: el build no lo regenera ni usa la red.
 
-    python tools/generar_decretos_ley.py
+    python tools/generar_decretos_ley.py [--data-dir data]
 
-1. Los decretos-leyes de 2026 que publica el BOE salen de las ediciones del
-   sitio (data/*.json: título oficial, identificador y número y fecha del BOE).
-2. Las fichas de expediente del Congreso (serie 130, XV Legislatura) se leen
-   una a una desde la del primer RDL de curated/votos_rdl.json hasta que
-   FIN_HUECOS números seguidos no tienen ficha. De cada una: el número del RDL,
-   el título, el BOE («BOE Núm: N de dd/mm/aaaa»), el estado tal cual (campo
-   «Resultado tramitación» o, si no está, «Situación actual») y el órgano que
-   lo tramita («Pleno» o «Diputación Permanente»).
-3. Para cada RDL, el BOE: su identificador (de las ediciones del sitio o, si
-   no está, del sumario oficial del día de su BOE) y, en las «referencias
-   posteriores» de su XML, la resolución del Congreso que publica el acuerdo
-   de convalidación o derogación. De esa resolución se guardan el
-   identificador, el BOE (número y fecha) y la frase literal del acuerdo
-   («… acordó convalidar el Real Decreto-ley N/2026»).
-   Así el estado no depende de que el buscador de iniciativas del Congreso
-   muestre ya la ficha: el 22-11-2026 no mostraba las de 130/000064 a 067
-   (RDL 33 a 36), que sí constan en el acta de la Diputación Permanente del
-   18-11-2026 y en el BOE núm. 289, de 20-11-2026.
-4. Entran los RDL de 2026 desde el primero de votos_rdl. Lo que no trae
-   ninguna fuente queda vacío: no se deduce.
+1. Los decretos-leyes publicados en el BOE salen de las ediciones del sitio
+   (data/*.json: título oficial, identificador, número y fecha del BOE).
+2. Si el buscador de iniciativas del Congreso responde (sin esquivar bloqueos
+   403), se leen las fichas de expediente de la serie 130; si responde 403 o no
+   está accesible, se conservan las fichas ya guardadas en curated/decretos_ley.json.
+3. Para cada RDL, las resoluciones del Congreso que ordenan publicar el acuerdo
+   de convalidación o derogación salen del BOE respetando robots_boe.py
+   (/diario_boe/txt.php?id=, nunca xml.php): primero de las
+   referencias posteriores del RDL (en data/*.json o en su página HTML del BOE)
+   y, si no consta, de los sumarios de la API de datos abiertos del BOE.
+4. Entran los RDL desde el primero de votos_rdl. Lo que no trae ninguna fuente
+   queda vacío: no se deduce.
 5. Misma entrada, mismo fichero: claves ordenadas y sin fecha de generación.
 """
 from __future__ import annotations
 
+import argparse
+import datetime as dt
 import glob
 import html
 import json
@@ -39,22 +33,35 @@ import time
 import urllib.error
 import urllib.request
 
+from bs4 import BeautifulSoup
+
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 import decretos_ley as dl  # noqa: E402
+import referencias_boe  # noqa: E402
+import robots_boe  # noqa: E402
 import votos_rdl as vr  # noqa: E402
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TerceraCamara/1.0; +https://terceracamara.es)"}
 FIN_HUECOS = 8
+MESES = {
+    "enero": "01", "febrero": "02", "marzo": "03", "abril": "04",
+    "mayo": "05", "junio": "06", "julio": "07", "agosto": "08",
+    "septiembre": "09", "octubre": "10", "noviembre": "11", "diciembre": "12",
+}
 
 
 def _get(url: str, intentos: int = 3) -> str:
+    if "www.boe.es" in url and not robots_boe.permitido(url):
+        raise ValueError(f"URL excluida por robots_boe.py: {url}")
     req = urllib.request.Request(url, headers=UA)
     for i in range(intentos):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError:
+            raise
         except OSError:
             if i == intentos - 1:
                 raise
@@ -87,13 +94,27 @@ def ficha(expte: str) -> dict | None:
     return out
 
 
-def _xml(ident: str) -> str:
-    return _get(f"https://www.boe.es/diario_boe/xml.php?id={ident}")
+def _boe_html(ident: str) -> str:
+    return _get(dl.BOE_URL.format(id=ident))
 
 
 def _campo(xml: str, etiqueta: str) -> str:
     m = re.search(rf"<{etiqueta}[^>]*>(.*?)</{etiqueta}>", xml, re.S)
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", m.group(1))).split()) if m else ""
+
+
+def _boe_de_html(pagina: str) -> str:
+    m = re.search(
+        r"«BOE»\s+núm\.\s*(\d+),\s+de\s+(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})",
+        pagina,
+        re.I,
+    )
+    if not m:
+        return ""
+    mes = MESES.get(m.group(3).lower())
+    if not mes:
+        return ""
+    return f"BOE núm. {m.group(1)}, de {int(m.group(2)):02d}/{mes}/{m.group(4)}"
 
 
 _SUMARIOS: dict = {}
@@ -103,10 +124,13 @@ def sumario(aaaammdd: str) -> list[tuple[str, str]]:
     """[(identificador, título)] del sumario oficial del BOE de ese día (vacío
     si no hay BOE ese día o falla la descarga). Con caché por día."""
     if aaaammdd not in _SUMARIOS:
-        req = urllib.request.Request(f"https://www.boe.es/datosabiertos/api/boe/sumario/{aaaammdd}",
-                                     headers={**UA, "Accept": "application/xml"})
+        url = f"https://www.boe.es/datosabiertos/api/boe/sumario/{aaaammdd}"
+        if not robots_boe.permitido(url):
+            _SUMARIOS[aaaammdd] = []
+            return _SUMARIOS[aaaammdd]
+        req = urllib.request.Request(url, headers={**UA, "Accept": "application/xml"})
         t = ""
-        for i in range(3):
+        for _ in range(3):
             try:
                 with urllib.request.urlopen(req, timeout=40) as r:
                     t = r.read().decode("utf-8", "replace")
@@ -127,7 +151,6 @@ def resolucion_en_sumarios(numero: str, boe: str, dias_max: int = 60) -> str:
     m = re.search(r"de (\d{2})/(\d{2})/(\d{4})$", boe or "")
     if not m:
         return ""
-    import datetime as dt
     d = dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
     hoy = dt.date.today()
     for _ in range(dias_max):
@@ -153,40 +176,60 @@ def id_en_sumario(numero: str, boe: str) -> str:
     return ""
 
 
-def resolucion(id_rdl: str, numero: str = "", boe: str = "") -> dict:
+def leer_resolucion_boe(ref: str, origen: str) -> dict:
+    """Lee la resolución del BOE desde /diario_boe/txt.php?id= (permitido por
+    robots_boe.py) y extrae el acuerdo literal."""
+    pagina = _boe_html(ref)
+    soup = BeautifulSoup(pagina, "html.parser")
+    tit_el = soup.find("h3", class_="documento-tit")
+    cuerpo_el = soup.find("div", id="textoxslt")
+    titulo = " ".join(tit_el.get_text(" ", strip=True).split()) if tit_el else ""
+    cuerpo = " ".join(cuerpo_el.get_text(" ", strip=True).split()) if cuerpo_el else ""
+    res = dl.resolucion_de_texto(titulo, cuerpo)
+    if not res:
+        print(f"AVISO: {ref} no encaja con el patrón de resolución; no se usa")
+        return {}
+    return {
+        "id": ref,
+        "boe": _boe_de_html(pagina),
+        "acuerdo": res["acuerdo"],
+        "objeto": res["objeto"],
+        "fuente": origen,
+    }
+
+
+def resolucion(id_rdl: str, numero: str = "", boe: str = "", refs_locales: dict | None = None, buscar_sumarios: bool = True) -> dict:
     """La resolución del Congreso que publica el acuerdo de convalidación o
-    derogación: primero en las referencias posteriores del RDL en el BOE y,
-    si no está, en los sumarios desde el día de su BOE."""
-    xml = _xml(id_rdl)
-    post = re.search(r"<posteriores>(.*?)</posteriores>", xml, re.S)
-    refs = [(ref, "BOE (referencias posteriores del real decreto-ley)")
-            for ref, palabra in re.findall(r'<posterior referencia="([^"]+)"[^>]*>\s*<palabra[^>]*>([^<]*)</palabra>',
-                                           post.group(1) if post else "")
-            if re.search(r"Acuerdo de (convalidación|derogación)", palabra)]
-    if not refs and numero:
+    derogación: primero desde las referencias posteriores del RDL (locales o en
+    su página HTML del BOE) y, si no consta, en los sumarios del BOE."""
+    refs: list[tuple[str, str]] = []
+    if refs_locales:
+        rr = dl.resolucion_de_referencias(numero, refs_locales)
+        if rr:
+            refs.append((rr["id"], "BOE (referencias posteriores del real decreto-ley)"))
+    if not refs and id_rdl:
+        pagina = _boe_html(id_rdl)
+        soup = BeautifulSoup(pagina, "html.parser")
+        ext = referencias_boe.extraer_html(soup, id_rdl)
+        rr = dl.resolucion_de_referencias(numero, ext)
+        if rr:
+            refs.append((rr["id"], "BOE (referencias posteriores del real decreto-ley)"))
+    if not refs and buscar_sumarios and numero:
         ref = resolucion_en_sumarios(numero, boe)
         if ref:
-            refs = [(ref, "BOE (sumario del día)")]
+            refs.append((ref, "BOE (sumario del día)"))
     for ref, origen in refs:
-        rx = _xml(ref)
-        i = rx.rfind("<texto>")
-        cuerpo = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", rx[i:rx.find("</texto>", i)])).split())
-        res = dl.resolucion_de_texto(_campo(rx, "titulo"), cuerpo)
-        if not res:
-            print(f"AVISO: {ref} no encaja con el patrón de resolución; no se usa")
-            continue
-        num, fecha = _campo(rx, "diario_numero"), _campo(rx, "fecha_publicacion")
-        boe = (f"BOE núm. {num}, de {fecha[6:8]}/{fecha[4:6]}/{fecha[:4]}"
-               if num and re.fullmatch(r"\d{8}", fecha) else "")
-        return {"id": ref, "boe": boe, "acuerdo": res["acuerdo"], "objeto": res["objeto"],
-                "fuente": origen}
+        leida = leer_resolucion_boe(ref, origen)
+        if leida:
+            return leida
     return {}
 
 
-def del_boe() -> dict:
-    """{«Real Decreto-ley N/2026»: {id_boe, titulo, boe}} de las ediciones del sitio."""
+def del_boe(data_dir: pathlib.Path) -> dict:
+    """{«Real Decreto-ley N/YYYY»: {id_boe, titulo, boe, referencias}} de las
+    ediciones del sitio."""
     out = {}
-    for f in sorted(glob.glob(str(RAIZ / "data" / "20*.json"))):
+    for f in sorted(glob.glob(str(data_dir / "20*.json"))):
         try:
             d = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -197,12 +240,20 @@ def del_boe() -> dict:
             m = dl.RE_NUM.match(t)
             if m and m.group(0) not in out and b.get("fechaISO") and b.get("numero"):
                 a, mm, dd = b["fechaISO"].split("-")
-                out[m.group(0)] = {"id_boe": s.get("ref") or "", "titulo": t,
-                                   "boe": f"BOE núm. {b['numero']}, de {dd}/{mm}/{a}"}
+                out[m.group(0)] = {
+                    "id_boe": s.get("ref") or "",
+                    "titulo": t,
+                    "boe": f"BOE núm. {b['numero']}, de {dd}/{mm}/{a}",
+                    "referencias": s.get("referencias") or {},
+                }
     return out
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", type=pathlib.Path, default=RAIZ / "data")
+    args = ap.parse_args()
+
     votos = vr.cargar()
     if not votos:
         print("ERROR: falta curated/votos_rdl.json")
@@ -213,36 +264,52 @@ def main() -> int:
     if not re.match(r"^130/\d{6}$", expte0):
         print("ERROR: el primer RDL de votos_rdl no tiene expediente")
         return 1
-    boe = del_boe()
-    fichas, n, huecos = {}, int(expte0.split("/")[1]), 0
+
+    previos = {r["numero"]: r for r in ((dl.cargar() or {}).get("decretos") or []) if r.get("numero")}
+    boe = del_boe(args.data_dir)
+    fichas: dict[str, dict] = {}
+    n, huecos = int(expte0.split("/")[1]), 0
     while huecos < FIN_HUECOS:
         expte = f"130/{n:06d}"
-        f = ficha(expte)
+        try:
+            f = ficha(expte)
+        except urllib.error.HTTPError as exc:
+            print(f"AVISO: congreso.es devolvió HTTP {exc.code}; se conservan las fichas previas de curated/")
+            fichas = {k: v for k, v in previos.items() if v.get("expediente")}
+            break
         if f:
             huecos = 0
             fichas[f["numero"]] = f
         else:
             huecos += 1
         n += 1
-    nums = sorted({k for k in list(fichas) + list(boe)
-                   if dl.clave(k)[0] == inicio_num[0] and dl.clave(k) >= inicio_num}, key=dl.clave)
+
+    nums = sorted({k for k in list(previos) + list(fichas) + list(boe)
+                   if dl.clave(k) >= inicio_num}, key=dl.clave)
     decretos = []
     for k in nums:
-        f, b = fichas.get(k) or {}, boe.get(k) or {}
-        boe_txt = f.get("boe") or b.get("boe") or ""
-        id_boe = b.get("id_boe") or id_en_sumario(k, boe_txt)
+        p, f, b = previos.get(k) or {}, fichas.get(k) or {}, boe.get(k) or {}
+        boe_txt = f.get("boe") or p.get("boe") or b.get("boe") or ""
+        id_boe = b.get("id_boe") or p.get("id_boe") or id_en_sumario(k, boe_txt)
+        res_prev = p.get("resolucion") or {}
+        if res_prev.get("id") and res_prev.get("acuerdo"):
+            res = res_prev
+        elif id_boe:
+            res = resolucion(id_boe, k, boe_txt, b.get("referencias"), buscar_sumarios=not f.get("estado"))
+        else:
+            res = {}
         decretos.append({
             "numero": k,
-            "titulo": f.get("titulo") or b.get("titulo") or "",
+            "titulo": f.get("titulo") or p.get("titulo") or b.get("titulo") or "",
             "boe": boe_txt,
-            "boe_fuente": "ficha del Congreso" if f.get("boe") else ("edición del BOE" if b.get("boe") else ""),
+            "boe_fuente": ("ficha del Congreso" if f.get("boe")
+                           else (p.get("boe_fuente") or ("edición del BOE" if b.get("boe") else ""))),
             "id_boe": id_boe,
             "expediente": f.get("expediente") or "",
             "estado_campo": f.get("estado_campo") or "",
             "estado": f.get("estado") or "",
             "organo": f.get("organo") or "",
-            # Sin ficha con estado, también se busca la resolución en los sumarios.
-            "resolucion": resolucion(id_boe, "" if f.get("estado") else k, boe_txt) if id_boe else {},
+            "resolucion": res,
         })
     datos = {"criterio": dl.ENTRADILLA, "fuente": "Fichas de expediente del Congreso (serie 130, XV Legislatura) "
              "y ediciones del BOE del sitio.", "decretos": decretos}
