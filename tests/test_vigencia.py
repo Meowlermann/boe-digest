@@ -45,7 +45,7 @@ class Vigencia(unittest.TestCase):
     def assert_oculta(self, s, d):
         copia = copy.deepcopy(s)
         f = ficha(s, d)
-        self.assertNotIn("Vigencia", f)
+        self.assertEqual(f["Vigencia"], "consúltala en el texto del BOE")
         self.assertNotIn("Hasta", f)
         cuerpo = build.cuerpo_boe_ssr(s, d)
         self.assertNotIn("en vigor del", cuerpo)

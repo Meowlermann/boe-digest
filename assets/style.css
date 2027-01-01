@@ -2981,3 +2981,8 @@ nav.miga{letter-spacing:0;text-transform:none}
 .norma .entradilla.contexto-oficial,.story .standfirst.contexto-oficial{
   font:400 14px/1.5 'Work Sans',system-ui,sans-serif;
   color:var(--ink-soft);opacity:1;overflow-wrap:anywhere}
+
+.norma .ficha a.vigencia-boe,.norma .ficha a.vigencia-boe:link,.norma .ficha a.vigencia-boe:visited{
+  color:var(--red-ink,var(--red));font-weight:600;text-decoration:none;border-bottom:0}
+.norma .ficha a.vigencia-boe:hover{color:var(--ink)}
+.norma .ficha a.vigencia-boe:focus-visible{outline:2px solid currentColor;outline-offset:2px}

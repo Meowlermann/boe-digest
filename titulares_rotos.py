@@ -105,7 +105,24 @@ def alternativa_mixta(story: dict, oficial: str):
     return ""
 
 
-def corregir_dias(dias: list[dict], titulo_oficial, buscar=None) -> int:
+_FECHA_TITULAR = re.compile(
+    r"\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|"
+    r"setiembre|octubre|noviembre|diciembre)\b"
+    r"|\b\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})\b(?![.,]\d)"
+    r"|\b\d{4}-\d{2}-\d{2}\b"
+    r"|(?<![\d.,])(?:19|20)\d{2}(?!\d|[.,]\d|\s*(?:€|euros?\b))",
+    re.I)
+
+
+def contiene_fecha_o_anio(headline: str) -> bool:
+    return bool(_FECHA_TITULAR.search(headline or ""))
+
+
+def vigencia_con_fecha(s: dict) -> bool:
+    return bool(s.get("_vigencia_motivo")) and contiene_fecha_o_anio(s.get("headline") or "")
+
+
+def corregir_dias(dias: list[dict], titulo_oficial, buscar=None, candidatos=None) -> int:
     """Sustituye en memoria los titulares fragmento de las normas."""
     cambiados = 0
     vistos: set[int] = set()
@@ -121,7 +138,10 @@ def corregir_dias(dias: list[dict], titulo_oficial, buscar=None) -> int:
         if "headline_fragmento" in s:
             continue
         actual = s.get("headline") or ""
-        if not motivo_fragmento(actual):
+        if candidatos is not None:
+            if not candidatos(s):
+                continue
+        elif not motivo_fragmento(actual):
             continue
         oficial = titulo_oficial(s) or ""
         if not oficial:

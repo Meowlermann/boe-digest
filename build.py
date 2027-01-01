@@ -1139,6 +1139,8 @@ def datos_clave(texto: str) -> dict:
     if d.get("hasta"):
         import vigencia
         d, _motivo_vigencia = vigencia.resolver(d, "", [texto], completo=True)
+        if _motivo_vigencia:
+            d["vigencia_cambio"] = "corregida" if _motivo_vigencia == "corregida" else "oculta"
 
     # Importe. Desde que la cifra sube al titular hay que hilar más fino: en una
     # resolución de precios del tabaco hay cientos de importes y ninguno es «el»
@@ -4737,12 +4739,15 @@ def _corregir_vigencia_render(s: dict, day: dict) -> bool:
     if s.get("_vigencia_revisada"):
         return False
     d = s.get("datos") or {}
+    if d.get("vigencia_cambio"):
+        s["_vigencia_motivo"] = d["vigencia_cambio"]
     if not d.get("hasta"):
         return False
     nuevos, motivo = vigencia.resolver_pieza(s, fecha_boe_iso(day))
     s["_vigencia_revisada"] = True
     if not motivo:
         return False
+    s["_vigencia_motivo"] = motivo
     s["datos"] = nuevos
     s["body"] = vigencia.cuerpo(s.get("body"), d, nuevos)
     return True
@@ -4763,6 +4768,19 @@ def _ficha_filas(s: dict, day: dict) -> str:
         fila("Vigencia", f"del {d['desde']} al {d['hasta']}")
     elif d.get("hasta"):
         fila("Hasta", d["hasta"])
+    else:
+        import vigencia
+        motivo = s.get("_vigencia_motivo") or (s.get("datos") or {}).get("vigencia_cambio")
+        if not motivo and not s.get("_vigencia_revisada"):
+            motivo = vigencia.resolver_pieza(s, fecha_boe_iso(day))[1]
+        if motivo and motivo != "corregida":
+            url = _url_boe_pieza(s)
+            aviso = (
+                f'<a class="vigencia-boe" href="{esc_attr(url)}" target="_blank" rel="noopener">'
+                'consúltala en el texto del BOE</a>'
+                if url else "consúltala en el texto del BOE"
+            )
+            filas.append(f"<dt>Vigencia</dt><dd>{aviso}</dd>")
     fila("Entrada en vigor", d.get("vigor", ""))
     fila("Importe", d.get("importe", ""))
     fila("Plazo", d.get("plazo", ""))
@@ -8942,6 +8960,13 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
                     n_vigencia += 1
     if n_vigencia:
         log(f"vigencias corregidas u ocultadas al pintar: {n_vigencia}")
+
+    n_titulos_vigencia = titulares_rotos.corregir_dias(
+        dias, oficial_exacto, buscar_mixto, candidatos=titulares_rotos.vigencia_con_fecha)
+    n_titulos_vigencia += titulares_rotos.corregir_dias(
+        todos, oficial_exacto, buscar_mixto, candidatos=titulares_rotos.vigencia_con_fecha)
+    if n_titulos_vigencia:
+        log(f"titulares con fecha sustituidos por cambio de vigencia: {n_titulos_vigencia}")
 
     # Los diputados van primero: la portada enseña el hemiciclo y las cifras,
     # y para eso datos/parlamento.json tiene que existir ya.
