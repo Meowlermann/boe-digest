@@ -1,0 +1,551 @@
+/* ==========================================================================
+   La Tercera Cámara · Rediseño «Sala y diario» (Fase 1: tokens, tipografía y base)
+   Hoja propia del rediseño. Todas las reglas base van acotadas a .sd para no
+   alterar las páginas todavía no migradas (assets/style.css).
+   Fuentes autoalojadas en assets/fuentes/ bajo licencia SIL OFL 1.1.
+   Sin Google Fonts ni peticiones a dominios de terceros.
+   ========================================================================== */
+
+/* ----------------------------------------------------------- 1. Tipografía */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fuentes/Manrope-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fuentes/Manrope-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fuentes/Fraunces-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fuentes/DMMono-Regular.woff2") format("woff2");
+}
+
+/* --------------------------------------------------------------- 2. Tokens */
+
+:root {
+  /* Paleta clara (prototipo aprobado + ajuste de contraste #AD3510) */
+  --sd-fondo: #FAF9F4;
+  --sd-papel: #FBFAF6;
+  --sd-sala: #EAEAE3;
+  --sd-superficie: #F0EFE8;
+  --sd-tinta: #252722;
+  --sd-tinta-suave: #61635C;
+  --sd-separador: #6B6D65;
+  --sd-filete: #D7D8D0;
+  --sd-filete-fuerte: #C9CAC4;
+  --sd-borde-control: #7A7C73;
+
+  /* Marca y acentos */
+  --sd-marca: #F3501D;
+  --sd-acento: #AD3510;
+  --sd-acento-hover: #8A280A;
+  --sd-acento-activo: #722007;
+  --sd-sobre-acento: #FBFAF6;
+  --sd-foco: #AD3510;
+
+  /* Votaciones (siempre acompañadas de nombre y cifra) */
+  --sd-voto-si: #217661;
+  --sd-voto-no: #D44A28;
+  --sd-voto-abst: #B4882B;
+  --sd-voto-resto: #A5A59C;
+
+  /* Grupos parlamentarios en el Plano */
+  --sd-grupo-pp: #2868A8;
+  --sd-grupo-psoe: #D32F38;
+  --sd-grupo-vox: #538332;
+  --sd-grupo-sumar: #BC4886;
+  --sd-grupo-mixto: #868880;
+  --sd-grupo-erc: #DCA329;
+  --sd-grupo-junts: #2E9C92;
+  --sd-grupo-bildu: #82A442;
+  --sd-grupo-pnv: #176649;
+
+  /* Familias tipográficas */
+  --sd-font-sans: "Manrope", "Segoe UI", Arial, sans-serif;
+  --sd-font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sd-font-mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Escala tipográfica */
+  --sd-texto-xs: 0.75rem;      /* 12 px */
+  --sd-texto-sm: 0.875rem;     /* 14 px */
+  --sd-texto-base: 0.9375rem;  /* 15 px */
+  --sd-texto-prosa: 1.0625rem; /* 17 px */
+  --sd-texto-lector: 1.125rem; /* 18 px */
+  --sd-titular-principal: clamp(1.9375rem, 2.58vw, 3.625rem); /* 31–58 px */
+  --sd-titular-lista: clamp(1.5625rem, 2.1vw, 2.4375rem);     /* 25–39 px */
+  --sd-titular-bloque: clamp(1.25rem, 1.5vw, 1.625rem);       /* 20–26 px */
+
+  /* Escala de espaciado (ritmo 4 / 8 px) */
+  --sd-sp-1: 4px;
+  --sd-sp-2: 8px;
+  --sd-sp-3: 12px;
+  --sd-sp-4: 16px;
+  --sd-sp-5: 20px;
+  --sd-sp-6: 24px;
+  --sd-sp-8: 32px;
+  --sd-sp-10: 40px;
+  --sd-sp-12: 48px;
+
+  /* Disposición y medidas */
+  --sd-ancho-max: 1100px;
+  --sd-ancho-prosa: 68ch;
+  --sd-lado: clamp(345px, 28vw, 460px);
+  --sd-cabecera: 72px;
+  --sd-tactil-min: 44px;
+  --sd-radio: 4px;
+  --sd-transicion: 140ms ease;
+}
+
+/* Modo oscuro: dirección artística propia en antracita cálida (sin matiz azulado),
+   manteniendo el naranja de marca y contraste >= 4,5:1 en todos los textos. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sd-fondo: #171614;
+    --sd-papel: #1F1E1B;
+    --sd-sala: #272521;
+    --sd-superficie: #2E2C27;
+    --sd-tinta: #F2EFE7;
+    --sd-tinta-suave: #B9B5A9;
+    --sd-separador: #9B978C;
+    --sd-filete: #3A3832;
+    --sd-filete-fuerte: #4D4A42;
+    --sd-borde-control: #858176;
+
+    --sd-marca: #F3501D;
+    --sd-acento: #FF7B4E;
+    --sd-acento-hover: #FF9A75;
+    --sd-acento-activo: #FFB599;
+    --sd-sobre-acento: #171614;
+    --sd-foco: #FF8C61;
+  }
+}
+
+:root[data-theme="dark"] {
+  --sd-fondo: #171614;
+  --sd-papel: #1F1E1B;
+  --sd-sala: #272521;
+  --sd-superficie: #2E2C27;
+  --sd-tinta: #F2EFE7;
+  --sd-tinta-suave: #B9B5A9;
+  --sd-separador: #9B978C;
+  --sd-filete: #3A3832;
+  --sd-filete-fuerte: #4D4A42;
+  --sd-borde-control: #858176;
+
+  --sd-marca: #F3501D;
+  --sd-acento: #FF7B4E;
+  --sd-acento-hover: #FF9A75;
+  --sd-acento-activo: #FFB599;
+  --sd-sobre-acento: #171614;
+  --sd-foco: #FF8C61;
+}
+
+/* ----------------------------------------------------------- 3. Base (.sd) */
+
+.sd,
+.sd * ,
+.sd *::before,
+.sd *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html.sd {
+  color-scheme: light dark;
+  background: var(--sd-fondo);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.sd[data-theme="light"] { color-scheme: light; }
+html.sd[data-theme="dark"]  { color-scheme: dark; }
+
+body.sd {
+  margin: 0;
+  padding: 0;
+  background: var(--sd-papel);
+  color: var(--sd-tinta);
+  font-family: var(--sd-font-sans);
+  font-size: var(--sd-texto-base);
+  line-height: 1.54;
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sd img,
+.sd picture,
+.sd svg {
+  max-width: 100%;
+}
+
+.sd [hidden] {
+  display: none !important;
+}
+
+/* Foco de teclado siempre visible y con alto contraste */
+.sd :focus-visible {
+  outline: 2px solid var(--sd-foco);
+  outline-offset: 3px;
+}
+
+/* Enlace de salto al contenido */
+.sd .sd-saltar {
+  position: absolute;
+  left: -9999px;
+  top: var(--sd-sp-2);
+  z-index: 100;
+  padding: var(--sd-sp-3) var(--sd-sp-4);
+  min-height: var(--sd-tactil-min);
+  background: var(--sd-acento);
+  color: var(--sd-sobre-acento);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--sd-radio);
+}
+
+.sd .sd-saltar:focus-visible {
+  left: var(--sd-sp-4);
+}
+
+.sd .sd-solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Contenedor editorial */
+.sd .sd-contenedor {
+  width: 100%;
+  max-width: var(--sd-ancho-max);
+  margin-inline: auto;
+  padding-inline: var(--sd-sp-4);
+}
+
+@media (min-width: 768px) {
+  .sd .sd-contenedor {
+    padding-inline: var(--sd-sp-8);
+  }
+}
+
+/* ----------------------------------------------------- 4. Jerarquía y prosa */
+
+.sd h1,
+.sd h2,
+.sd h3,
+.sd h4 {
+  margin: 0;
+  color: var(--sd-tinta);
+  text-wrap: balance;
+}
+
+.sd .sd-titular-principal {
+  font-family: var(--sd-font-serif);
+  font-weight: 400;
+  font-size: var(--sd-titular-principal);
+  line-height: 1.075;
+  letter-spacing: -0.045em;
+}
+
+.sd .sd-titular-lista {
+  font-family: var(--sd-font-serif);
+  font-weight: 400;
+  font-size: var(--sd-titular-lista);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.sd .sd-titular-bloque {
+  font-family: var(--sd-font-sans);
+  font-weight: 700;
+  font-size: var(--sd-titular-bloque);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.sd .sd-mono,
+.sd .sd-etiqueta {
+  font-family: var(--sd-font-mono);
+  font-size: var(--sd-texto-xs);
+  line-height: 1.35;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--sd-tinta-suave);
+}
+
+.sd .sd-separador {
+  color: var(--sd-separador);
+}
+
+.sd .sd-prosa {
+  font-size: var(--sd-texto-prosa);
+  line-height: 1.54;
+  max-width: var(--sd-ancho-prosa);
+}
+
+.sd .sd-prosa p {
+  margin: 0 0 var(--sd-sp-4);
+}
+
+.sd .sd-prosa p:last-child {
+  margin-bottom: 0;
+}
+
+/* ----------------------------------------------------- 5. Enlaces y estados */
+
+/* Titulares y navegación: sin subrayado, con respuesta clara al interactuar */
+.sd a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--sd-transicion), background-color var(--sd-transicion), border-color var(--sd-transicion);
+}
+
+.sd a:hover {
+  color: var(--sd-acento);
+}
+
+.sd a:active {
+  color: var(--sd-acento-activo);
+}
+
+.sd .sd-nav a,
+.sd h1 a,
+.sd h2 a,
+.sd h3 a,
+.sd .sd-titular-principal a,
+.sd .sd-titular-lista a,
+.sd .sd-titular-bloque a {
+  text-decoration: none;
+}
+
+.sd .sd-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sd-tactil-min);
+  padding-inline: var(--sd-sp-2);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.sd .sd-nav a[aria-current="page"] {
+  color: var(--sd-acento);
+  box-shadow: inset 0 -3px 0 var(--sd-marca);
+}
+
+/* Enlaces dentro de texto corrido: inconfundibles (decisión del 1-1-2027) */
+.sd .sd-prosa a,
+.sd a.sd-enlace-texto {
+  color: var(--sd-acento);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-skip-ink: auto;
+}
+
+.sd .sd-prosa a:hover,
+.sd a.sd-enlace-texto:hover {
+  color: var(--sd-acento-hover);
+  text-decoration-thickness: 2px;
+}
+
+.sd .sd-prosa a:active,
+.sd a.sd-enlace-texto:active {
+  color: var(--sd-acento-activo);
+}
+
+/* ----------------------------------------------------- 6. Filetes y listas */
+
+.sd .sd-filete {
+  border: 0;
+  border-top: 1px solid var(--sd-filete);
+  margin: var(--sd-sp-6) 0;
+}
+
+.sd .sd-filete-fuerte {
+  border: 0;
+  border-top: 1px solid var(--sd-filete-fuerte);
+  margin: var(--sd-sp-6) 0;
+}
+
+.sd .sd-lista-filetes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sd-filete);
+}
+
+.sd .sd-lista-filetes > li {
+  border-bottom: 1px solid var(--sd-filete);
+  padding-block: var(--sd-sp-3);
+}
+
+/* ------------------------------------------------------- 7. Botones y forms */
+
+.sd button,
+.sd input,
+.sd select,
+.sd textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+.sd .sd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sd-sp-2);
+  min-height: var(--sd-tactil-min);
+  min-width: var(--sd-tactil-min);
+  padding: var(--sd-sp-2) var(--sd-sp-4);
+  border: 1px solid var(--sd-borde-control);
+  border-radius: var(--sd-radio);
+  background: var(--sd-papel);
+  color: var(--sd-tinta);
+  font-weight: 700;
+  font-size: var(--sd-texto-sm);
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--sd-transicion), background-color var(--sd-transicion), border-color var(--sd-transicion);
+}
+
+.sd .sd-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sd-superficie);
+  border-color: var(--sd-acento);
+  color: var(--sd-acento);
+}
+
+.sd .sd-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sd-sala);
+  color: var(--sd-acento-activo);
+  border-color: var(--sd-acento-activo);
+}
+
+.sd .sd-btn-primario {
+  background: var(--sd-acento);
+  border-color: var(--sd-acento);
+  color: var(--sd-sobre-acento);
+}
+
+.sd .sd-btn-primario:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sd-acento-hover);
+  border-color: var(--sd-acento-hover);
+  color: var(--sd-sobre-acento);
+}
+
+.sd .sd-btn-primario:active:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sd-acento-activo);
+  border-color: var(--sd-acento-activo);
+  color: var(--sd-sobre-acento);
+}
+
+.sd .sd-btn-sutil {
+  background: transparent;
+  border-color: transparent;
+}
+
+.sd .sd-btn:disabled,
+.sd .sd-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sd .sd-campo,
+.sd .sd-select {
+  display: block;
+  width: 100%;
+  min-height: var(--sd-tactil-min);
+  padding: var(--sd-sp-2) var(--sd-sp-3);
+  border: 1px solid var(--sd-borde-control);
+  border-radius: var(--sd-radio);
+  background: var(--sd-papel);
+  color: var(--sd-tinta);
+  font-size: var(--sd-texto-base);
+}
+
+.sd .sd-campo::placeholder {
+  color: var(--sd-tinta-suave);
+  opacity: 1;
+}
+
+.sd .sd-campo:hover:not(:disabled),
+.sd .sd-select:hover:not(:disabled) {
+  border-color: var(--sd-tinta);
+}
+
+.sd .sd-campo:disabled,
+.sd .sd-select:disabled {
+  background: var(--sd-superficie);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------- 8. Tablas (<= 4 col) */
+
+.sd .sd-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sd-texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sd .sd-tabla th,
+.sd .sd-tabla td {
+  padding: var(--sd-sp-3) var(--sd-sp-2);
+  border-bottom: 1px solid var(--sd-filete);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sd .sd-tabla thead th {
+  font-family: var(--sd-font-mono);
+  font-size: var(--sd-texto-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--sd-tinta-suave);
+  border-bottom: 1px solid var(--sd-filete-fuerte);
+}
+
+.sd .sd-tabla .sd-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------- 9. Movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+  .sd,
+  .sd *,
+  .sd *::before,
+  .sd *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

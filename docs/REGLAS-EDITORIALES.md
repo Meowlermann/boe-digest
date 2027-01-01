@@ -83,9 +83,16 @@ visible y `alternativeHeadline` en el JSON-LD). El resto del sitio —
 resúmenes deterministas, archivo histórico, extractores, clasificaciones—
 no usa modelos. No se añade un LLM nuevo ni dependencias de pago.
 
-## Evitar tarjetas y subrayados
+## Evitar tarjetas y criterio de enlaces
 
 No se abusa de tarjetas: cuando una lista o una fila tipográfica basta,
-se prefiere eso. El diseño no usa subrayados en los enlaces como
-recurso visual. Los mockups son solo referencia; en producción solo
+se prefiere eso. Los mockups son solo referencia; en producción solo
 entran datos reales.
+
+- **Titulares y navegación:** sin subrayado, siempre que la interacción
+  ofrezca una respuesta visual clara (cambio de color, grosor, filete o
+  indicador activo).
+- **Enlaces dentro de texto corrido:** deben ser inconfundibles (color de
+  acento y subrayado limpio en prosa), con un foco de teclado
+  (`:focus-visible`) siempre visible y de alto contraste (matiz aprobado
+  por el responsable el 01-01-2027).

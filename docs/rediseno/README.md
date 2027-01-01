@@ -86,8 +86,17 @@ La portada, las ediciones y otras páginas cambian de `title` o `description` co
 ## Decisiones de Dirección (2026-12-31)
 
 - **Línea base:** se compara con renders generados desde el mismo commit de la rama `datos`. La línea base solo se regenera al incorporar `main`, y cada regeneración se anota en `docs/DIARIO.md`. El commit de datos queda en `inventario-base-resumen.json` y en `docs/rediseno/README.md`.
-- **Categorías de los filtros:** se usan las categorías que ya tiene el sitio, sin correspondencias inventadas. Pendiente de confirmación del responsable.
+- **Categorías de los filtros:** confirmado por el responsable el 01-01-2027: se usan las categorías que ya tiene el sitio, sin correspondencias inventadas.
 - **Territorio:** solo se muestra cuando `provincias.py` lo determina sin ambigüedad; en caso contrario, se omite.
 - **Butacas del hemiciclo:** asignación determinista con `orden_hemiciclo()`, agrupada por grupo parlamentario, con una nota visible y accesible que explique que la colocación es ilustrativa por grupo y no es el asiento real.
 - **Prototipo:** no se incorpora al repositorio. Solo entran los recursos optimizados que usa el sitio, con una nota de su procedencia en `docs/rediseno/`.
-- **Fase 1:** no empieza hasta que lleguen las decisiones visuales del responsable.
+- **Recursos optimizados:** documentados en `docs/rediseno/recursos.md` (fuentes WOFF2 y avisos SIL OFL 1.1 en `assets/fuentes/`, sin Google Fonts).
+
+## Decisiones visuales cerradas del responsable (2027-01-01)
+
+1. **Modo oscuro:** dirección artística propia en antracita cálida (nunca negro azulado), manteniendo el naranja de marca (`#F3501D`). El hemiciclo llevará versión o tratamiento oscuro específico, nunca un filtro CSS.
+2. **Bloques actuales de portada:** cifras clave, «Pensiones 2027», «Lo más consultado», banda de legislatura, decretos-ley y diputados destacados se integran de forma orgánica en la composición (columnas laterales, franjas informativas y jerarquía editorial), nunca apilados como bloques sueltos al final.
+3. **Barra inferior fija en móvil:** se conserva, rediseñada con el nuevo sistema.
+4. **Sistema de diseño común para todo el sitio:** tipografía, cabecera, componentes, espaciado, botones, formularios, tablas y estados interactivos (`hover`, `focus`, `active`, `disabled`), desplegado por fases según el plan.
+5. **Categorías de los filtros:** las ya existentes en nuestros datos, sin correspondencias inventadas.
+6. **Contraste y enlaces:** texto activo pequeño en `#AD3510`; sin subrayado en titulares ni navegación (con respuesta visual clara al interactuar); enlaces dentro de texto corrido inconfundibles, con foco de teclado siempre visible.
