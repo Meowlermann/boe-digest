@@ -27,24 +27,14 @@ import json
 import pathlib
 import re
 
+from html.parser import HTMLParser
+
+import congreso_datos as cd
 import legislatura
 import portada as _portada
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 
-COLOR_GRUPO = {
-    "PP": "#1e65a7",
-    "PSOE": "#d42b2b",
-    "Vox": "#5b932d",
-    "Sumar": "#c5377c",
-    "Mixto": "#7a7c77",
-    "ERC": "#e0a51a",
-    "Junts": "#1b9aa0",
-    "EH Bildu": "#6ea028",
-    "PNV": "#1d7a47",
-}
-
-ORDEN_GRUPOS = ("PP", "PSOE", "Vox", "Sumar", "Mixto", "ERC", "Junts", "EH Bildu", "PNV")
 
 
 def _esc(s) -> str:
@@ -102,9 +92,111 @@ def _resumen_pieza(st: dict, una_linea_fn=None) -> str:
     return ""
 
 
+_PALABRA = re.compile(r"[\w]+(?:-[\w]+)*", re.UNICODE)
+_SIGLAS = {
+    "BOE", "BOCG", "SEPE", "UE", "IVA", "IRPF", "PIB", "ONU", "OTAN",
+    "CCAA", "ESO", "MIR", "ERT", "ERTE", "ERE", "DNI", "NIE", "TIC",
+    "AEMET", "AESAN", "CNMC", "DGT", "SNS", "IMV", "SMI", "IPC",
+    "PSOE", "PP", "PNV", "ERC", "EH", "ONG", "UCO", "UME", "CSIC",
+    "MUFACE", "MUGEJU", "ISFAS", "INSS", "TGSS", "ICO", "IDF",
+}
+_PROPIOS = {
+    "españa": "España", "europa": "Europa", "gobierno": "Gobierno",
+    "congreso": "Congreso", "senado": "Senado", "cortes": "Cortes",
+}
+for _n in (
+    "Andalucía", "Aragón", "Canarias", "Cantabria", "Castilla-La Mancha",
+    "Cataluña", "Extremadura", "Galicia", "Murcia", "Rioja", "Balears",
+    "País Vasco", "Madrid", "Navarra", "Ceuta", "Melilla",
+):
+    _PROPIOS[_n.lower()] = _n
+
+
 def _titular_limpio(st: dict) -> str:
+    """Titular en caja de oración para la portada. Solo cambia la presentación."""
     hl = str(st.get("headline") or st.get("title") or "").strip()
-    return hl or "Disposición del BOE"
+    if not hl:
+        return "Disposición del BOE"
+    original = str(st.get("headline_caja") or "").strip()
+    if original and original.upper() == hl.upper():
+        return original
+    if not hl.isupper():
+        return hl
+
+    # Recuperar nombres propios y siglas de los textos de la misma pieza.
+    formas: dict[str, str] = {}
+    for campo in ("standfirst", "titulo_oficial"):
+        fuente = str(st.get(campo) or "")
+        if not fuente or fuente.isupper():
+            continue
+        for m in _PALABRA.finditer(fuente):
+            w = m.group(0)
+            anterior = fuente[:m.start()].rstrip()
+            inicio = not anterior or anterior[-1] in ".!?:¿¡«“\"" 
+            clave = w.lower()
+            if w.islower():
+                formas[clave] = w
+            elif not inicio and clave not in formas:
+                formas[clave] = w
+
+    # Copiar la caja de tramos completos evita trasladar la de una palabra
+    # suelta desde otro contexto («seguridad» / «Seguridad»).
+    palabras = list(_PALABRA.finditer(hl))
+    resultado = [m.group(0).lower() for m in palabras]
+    for campo in ("standfirst", "titulo_oficial"):
+        fuente = str(st.get(campo) or "")
+        if not fuente or fuente.isupper():
+            continue
+        src = list(_PALABRA.finditer(fuente))
+        bajos = [m.group(0).lower() for m in src]
+        i = 0
+        while i < len(palabras):
+            mejor, pos = 0, -1
+            for j, w in enumerate(bajos):
+                if w != palabras[i].group(0).lower():
+                    continue
+                n = 0
+                while (i + n < len(palabras) and j + n < len(src)
+                       and palabras[i + n].group(0).lower() == bajos[j + n]):
+                    n += 1
+                if n > mejor:
+                    mejor, pos = n, j
+            if mejor >= 2:
+                for n in range(mejor):
+                    m = src[pos + n]
+                    anterior = fuente[:m.start()].rstrip()
+                    if not anterior or anterior[-1] in ".!?:¿¡":
+                        if not m.group(0).isupper():
+                            resultado[i + n] = m.group(0).lower()
+                            continue
+                    resultado[i + n] = m.group(0)
+                i += mejor
+            else:
+                i += 1
+
+    partes = []
+    final = 0
+    for m, valor in zip(palabras, resultado):
+        w = m.group(0)
+        clave = w.lower()
+        if w in _SIGLAS or any(c.isdigit() for c in w):
+            valor = w
+        elif clave in _PROPIOS:
+            valor = _PROPIOS[clave]
+        elif valor == clave:
+            forma = formas.get(clave, clave)
+            # Una palabra aislada solo recupera la sigla; el resto depende del contexto.
+            if forma.isupper():
+                valor = forma
+        partes.extend((hl[final:m.start()], valor))
+        final = m.end()
+    partes.append(hl[final:])
+    texto = "".join(partes)
+    texto = texto.replace("de la Rioja", "de La Rioja")
+    for i, c in enumerate(texto):
+        if c.isalpha():
+            return texto[:i] + c.upper() + texto[i + 1:]
+    return texto
 
 
 def _etiqueta_cat(cat: str, cat_label: dict | None = None) -> str:
@@ -156,30 +248,64 @@ def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
     hemi = re.sub(r"<title>.*?</title>", "", hemi, flags=re.S)
     hemi = hemi.replace('class="hemiciclo"', 'class="hemiciclo sd-hemi-svg"', 1)
 
-    conteo: dict[str, int] = {}
-    for d in dip:
-        g = str(d.get("g") or d.get("gs") or "Mixto").strip()
-        conteo[g] = conteo.get(g, 0) + 1
+    # La leyenda y la barra salen de los mismos escaños que dibuja el SVG.
+    # El color se toma del propio escaño para que no puedan diferir.
+    class _Escanos(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.escanos = []
 
-    orden = [g for g in ORDEN_GRUPOS if conteo.get(g)] + [
-        g for g in sorted(conteo) if g not in ORDEN_GRUPOS
-    ]
-    total = sum(conteo.values()) or 350
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "circle" and "escano" in (a.get("class") or "").split():
+                self.escanos.append(a)
+
+    lector = _Escanos()
+    lector.feed(hemi)
+
+    grupo_por_slug = {slug: largo for largo, _c, slug, _col in cd.GRUPOS}
+    grupo_por_corto = {corto: largo for largo, corto, _s, _col in cd.GRUPOS}
+    por_diputado = {d.get("s"): d for d in dip}
+    grupos: dict[str, dict] = {}
+    fichas = []
+    for escano in lector.escanos:
+        d = por_diputado.get(escano.get("data-d"))
+        if d is None:
+            raise ValueError(f"Escaño sin diputado correspondiente: {escano.get('data-d')!r}")
+        corto = str(d.get("g") or "").strip()
+        largo = grupo_por_slug.get(d.get("gs")) or grupo_por_corto.get(corto)
+        if not largo:
+            if not corto:
+                raise ValueError(f"Escaño sin grupo parlamentario: {escano.get('data-d')!r}")
+            largo = corto
+        color = str(escano.get("fill") or "")
+        if not color:
+            raise ValueError(f"Escaño sin color: {escano.get('data-d')!r}")
+        if largo not in grupos:
+            grupos[largo] = {"nombre": corto or largo, "n": 0, "color": color}
+            fichas.append({"grupo": largo, "natural": ""})
+        elif grupos[largo]["color"].lower() != color.lower():
+            raise ValueError(f"El grupo {corto or largo} tiene escaños de colores distintos")
+        grupos[largo]["n"] += 1
+
+    orden = [f["grupo"] for f in cd.orden_hemiciclo(fichas)]
+    total = sum(grupos[g]["n"] for g in orden)
+    if total != len(lector.escanos):
+        raise ValueError("La leyenda no suma los escaños dibujados")
 
     barra = "".join(
-        f'<span class="sd-g-seg" style="flex:{conteo[g]};background:{COLOR_GRUPO.get(g, "#7a7c77")}" '
-        f'title="{_attr(g)}: {conteo[g]} escaños"></span>'
+        f'<span class="sd-g-seg" style="flex:{grupos[g]["n"]};background:{_attr(grupos[g]["color"])}" '
+        f'title="{_attr(grupos[g]["nombre"])}: {grupos[g]["n"]} escaños"></span>'
         for g in orden
     )
     leyenda = "".join(
-        f'<li><span class="sd-g-dot" style="background:{COLOR_GRUPO.get(g, "#7a7c77")}" aria-hidden="true"></span>'
-        f'<span class="sd-g-nom">{_esc(g)}</span>'
-        f'<span class="sd-g-num">{conteo[g]}</span></li>'
-        for g in orden[:6]
+        f'<li><span class="sd-g-dot" style="background:{_attr(grupos[g]["color"])}" aria-hidden="true"></span>'
+        f'<span class="sd-g-nom">{_esc(grupos[g]["nombre"])}</span>'
+        f'<span class="sd-g-num">{grupos[g]["n"]}</span></li>'
+        for g in orden
     )
 
     try:
-        import congreso_datos as cd
         dp = cd.diputacion_permanente(congreso_estado) if congreso_estado else None
         pie_leg = legislatura.pie_hemiciclo_portada(bool(dp))
     except Exception:                                         # noqa: BLE001
@@ -187,7 +313,7 @@ def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
 
     nota_ilustrativa = (
         pie_leg
-        or "XV legislatura · Colocación ilustrativa por grupo parlamentario (350 escaños según composición oficial)."
+        or f"XV legislatura · Colocación ilustrativa por grupo parlamentario ({total} escaños según composición oficial)."
     )
 
     return (
@@ -206,7 +332,7 @@ def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
         '</div>'
         '<div class="sd-sala-pie">'
         f'<div class="sd-g-barra" role="img" aria-label="Reparto de los {total} escaños por grupo parlamentario">{barra}</div>'
-        f'<ul class="sd-g-leyenda" aria-label="Grupos parlamentarios principales">{leyenda}</ul>'
+        f'<ul class="sd-g-leyenda" aria-label="Todos los grupos parlamentarios">{leyenda}</ul>'
         '<div class="sd-sala-acciones">'
         f'<p class="sd-sala-nota">{_esc(nota_ilustrativa)}</p>'
         '<a class="sd-enlace-dir" href="/diputados/">Los 350 diputados, uno a uno&nbsp;<span aria-hidden="true">→</span></a>'

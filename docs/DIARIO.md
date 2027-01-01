@@ -267,3 +267,6 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 - Fusionada #156 («Rediseño fase 2: cabecera, pie, navegación y barra móvil») en `rediseno/sala-y-diario` (squash `7535ae44`, CI verde run `53082029958`).
 - Implementada la portada «Sala y diario» en `portada_sd.py`, `template.html`, `build.py`, `navegacion_sd.py` y `assets/sala-y-diario.css`, con `tools/verificar.py` adaptado a `.sd-nav` / `.sd-tabbar` y pruebas en `tests/test_portada_sd.py`.
 - Resueltos los 7 puntos del informe 100 (medios y bajos) y generadas 16 vistas (360/375/768/1280 px, claro/oscuro/sin JS) + 30 estados interactivos con contorno completo en `/workspace/rediseno/capturas-fase-3/`.
+
+## 2027-01-01 — Fase 3: leyenda completa y titulares en caja de oración
+- La leyenda y la barra del hemiciclo de la portada muestran todos los grupos en el orden de orden_hemiciclo(), con el color de los escaños dibujados. Los titulares de la portada se muestran en caja de oración, recuperando la redacción original guardada o ajustando solo la presentación; el generador de titulares no cambia.

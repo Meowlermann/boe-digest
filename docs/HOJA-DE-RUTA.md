@@ -110,3 +110,5 @@ Aprobada por Dirección el 22 de noviembre de 2026.
 - **#126 «Fichas de provincia: quiénes son, arriba».** Cerrada sin fusionar el 10-12-2026: la sustituyó el trabajo de la nueva cámara. La rama `fichas/quienes-son-arriba` se conserva.
 
 - **Rediseño «Sala y diario» — Fase 3 (portada):** completada en rama `rediseno/fase-3-portada` contra `rediseno/sala-y-diario`. Incluye arrastres del informe 100 (atribución por elemento en `medidas.json`, capturas de foco completo con margen, indicio de scroll a 360 px, `outline-offset` en prosa, pie móvil en rejilla sin separadores colgantes y cabecera a 768 px sin línea extra), hemiciclo SVG provisional con modo oscuro dedicado sin `filter`, y vista previa descargada sin desplegar.
+
+- **Rediseño fase 3, correcciones previas a la revisión:** La leyenda y la barra del hemiciclo de la portada muestran todos los grupos en el orden de orden_hemiciclo(), con el color de los escaños dibujados. Los titulares de la portada se muestran en caja de oración, recuperando la redacción original guardada o ajustando solo la presentación; el generador de titulares no cambia.

@@ -45,7 +45,7 @@ class PortadaSalaYDiario(unittest.TestCase):
                 encoding="utf-8",
             )
             (d / "hemiciclo.svg").write_text(
-                '<svg class="hemiciclo" viewBox="0 0 720 386"><circle class="escano" cx="10" cy="10" r="5"/></svg>',
+                '<svg class="hemiciclo" viewBox="0 0 720 386"><circle class="escano" data-d="dip-a" cx="10" cy="10" r="5" fill="#2b5fa8"/></svg>',
                 encoding="utf-8",
             )
             sala = portada_sd.render_sala_sd(d)
@@ -91,6 +91,77 @@ class PortadaSalaYDiario(unittest.TestCase):
         self.assertIn("#cat-fiscal", boe)
         self.assertNotIn("#cat-vivienda", boe)
 
+
+    def test_leyenda_y_barra_suman_todos_los_escanos_con_sus_colores(self):
+        import congreso_datos as cd
+
+        escanos = (6, 7, 26, 121, 9, 5, 7, 137, 32)
+        fichas = []
+        diputados = []
+        for (largo, corto, slug, color), n in zip(cd.GRUPOS, escanos):
+            for i in range(n):
+                ident = f"{slug}-{i}"
+                fichas.append({"grupo": largo, "natural": ident, "slug": ident})
+                diputados.append({"s": ident, "n": ident, "g": corto, "gs": slug})
+        orden = cd.orden_hemiciclo(fichas)
+        svg = cd.hemiciclo_svg(orden)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / "parlamento.json").write_text(json.dumps({"diputados": diputados}), encoding="utf-8")
+            (d / "hemiciclo.svg").write_text(svg, encoding="utf-8")
+            soup = BeautifulSoup(portada_sd.render_sala_sd(d), "html.parser")
+
+        dibujados = soup.select("svg.sd-hemi-svg circle.escano")
+        leyenda = soup.select(".sd-g-leyenda li")
+        barra = soup.select(".sd-g-barra .sd-g-seg")
+        nombres = [li.select_one(".sd-g-nom").get_text(strip=True) for li in leyenda]
+        self.assertEqual(nombres, [g[1] for g in cd.GRUPOS])
+        self.assertEqual([int(li.select_one(".sd-g-num").get_text()) for li in leyenda], list(escanos))
+        suma = sum(int(li.select_one(".sd-g-num").get_text()) for li in leyenda)
+        self.assertEqual(suma, len(dibujados))
+        self.assertEqual(suma, 350)
+        self.assertEqual(len(barra), len(leyenda))
+        self.assertEqual(sum(int(b["style"].split(";")[0].split(":")[1]) for b in barra), len(dibujados))
+
+        por_diputado = {d["s"]: d["g"] for d in diputados}
+        esperados = {}
+        for c in dibujados:
+            esperados.setdefault(por_diputado[c["data-d"]], set()).add(c["fill"])
+        for li, b in zip(leyenda, barra):
+            nombre = li.select_one(".sd-g-nom").get_text(strip=True)
+            color = li.select_one(".sd-g-dot")["style"].split("background:")[1]
+            self.assertEqual(esperados[nombre], {color})
+            self.assertEqual(b["style"].split("background:")[1], color)
+
+        # Los mismos datos reales, cuando estén renderizados, deben cuadrar.
+        datos = RAIZ / "datos"
+        if (datos / "hemiciclo.svg").is_file() and (datos / "parlamento.json").is_file():
+            real = BeautifulSoup(portada_sd.render_sala_sd(datos), "html.parser")
+            self.assertEqual(
+                sum(int(x.get_text()) for x in real.select(".sd-g-leyenda .sd-g-num")),
+                len(real.select("svg.sd-hemi-svg circle.escano")),
+            )
+
+    def test_titulares_de_portada_en_caja_de_oracion(self):
+        dia = {"id": "2026-12-31", "boe": {"stories": [
+            {"headline": "EL SEPE AYUDA A NAVARRA", "headline_caja": "El SEPE ayuda a Navarra"},
+            {"headline": "ACUERDO CON NAVARRA", "titulo_oficial": "Convenio con Navarra."},
+            {"headline": "SEGUNDO ACUERDO"},
+            {"headline": "Titular que ya viene en caja normal"},
+            {"headline": "EL BOE PUBLICA OTRA NORMA"},
+        ]}}
+        lector, mostradas = portada_sd.render_lector_sd(dia, "ediciones/2026-12-31.html", "31 DE DICIEMBRE")
+        boe = portada_sd.render_boe_detalle_sd(dia, "ediciones/2026-12-31.html", "31 de diciembre", mostradas)
+        a = BeautifulSoup(lector + boe, "html.parser")
+        self.assertEqual(a.select_one(".sd-lead-h").get_text(), "El SEPE ayuda a Navarra")
+        self.assertEqual([x.get_text() for x in a.select(".sd-sec-t")],
+                         ["Acuerdo con Navarra", "Segundo acuerdo"])
+        self.assertEqual([x.get_text() for x in a.select(".sd-boe-h")],
+                         ["Titular que ya viene en caja normal", "El BOE publica otra norma"])
+        self.assertEqual(dia["boe"]["stories"][1]["headline"], "ACUERDO CON NAVARRA")
+        css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
+        self.assertIn("text-transform: none;", css)
+        self.assertNotIn(".sd-lead-h { text-transform: uppercase", css)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1859,3 +1859,17 @@ body.sd {
   white-space: nowrap;
   border: 0;
 }
+
+/* Titulares de la portada en caja de oración, como en el prototipo. */
+.sd-portada .sd-lead-h,
+.sd-portada .sd-lead-h a,
+.sd-portada .sd-sec-t,
+.sd-portada .sd-boe-h,
+.sd-portada .sd-boe-h a {
+  text-transform: none;
+}
+
+.sd-portada .sd-g-leyenda li {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

@@ -494,6 +494,7 @@ def aplicar(dias: list[dict], validar_titular=None, recortar=None, pedir: bool =
         if c and c.get("titular") and c.get("fuente", c.get("huella")) == _huella_fuente(fte):
             obj.setdefault("headline_determinista", obj.get("headline", ""))
             obj["headline"] = poner_articulo(c["titular"]).upper()
+            obj["headline_caja"] = poner_articulo(c["titular"])
             if c.get("entradilla"):
                 obj["standfirst"] = c["entradilla"]
             if c.get("claves"):
