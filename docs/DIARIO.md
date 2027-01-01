@@ -4,6 +4,10 @@ Qué se ha hecho cada día de trabajo, con lo más reciente arriba. Horas de Eur
 
 Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DECISIONES.md](DECISIONES.md), el historial de PRs y los commits. Cada PR figura en el día en que se fusionó o se cerró. Los días sin entrada no tienen trabajo registrado en esas fuentes (las ediciones automáticas no cuentan). Antes del 22-11-2026 el resumen es semanal.
 
+## 2027-01-01
+
+- **«Decretos-ley: convalidaciones y nuevos RDL desde el BOE»** (rama `fix/decretos-ley-boe`, PR a `main`): se corrige en origen el fallo de datos detectado en producción y en el rediseño, donde los RDL 42/2026, 43/2026 y 44/2026 figuraban como «Aún sin votación publicada» pese a haberse publicado sus convalidaciones el 24-12-2026 (`BOE-A-2026-27039`, `27040` y `27041`), y faltaban los RDL 46/2026 (convalidado por `BOE-A-2026-27038`), 47/2026, 48/2026 y 49/2026. `decretos_ley.completar_con_ediciones()` incorpora automáticamente nuevos RDL desde `data/*.json` y cruza resoluciones del BOE por texto, título oficial y `referencias.posteriores` sin red ni LLM. `tools/generar_decretos_ley.py` pasa de `xml.php` a `/diario_boe/txt.php?id=` respetando `robots_boe.py`, se actualiza `curated/decretos_ley.json` hasta el 49/2026 y se añaden pruebas con los casos reales 43/2026, 44/2026 y 46/2026 (`tests/test_decretos_ley_boe.py`).
+
 ## 2026-12-31
 
 - **Sueldo más claro en #151 «Empleo: páginas por oposición» (informe 97):** las tres páginas destacan el sueldo base y el complemento de destino con importes copiados de la tabla oficial de Hacienda de 2027. Agentes de la Hacienda Pública muestra el intervalo oficial de los niveles 16 y 22, de 19.324,84 € a 22.250,84 €, y explica sus tareas según la convocatoria. El resumen avisa junto a la cifra de los pagos que faltan, las cifras caben en móvil y Policía Nacional y Guardia Civil tienen descripciones distintas según la Ley Orgánica 2/1986.
