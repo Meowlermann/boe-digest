@@ -113,22 +113,6 @@ def _sin_fechas_de_norma(texto: str) -> str:
     )
 
 
-_CADENA = re.compile(
-    r"^(?P<cab>.+?),\s*por\s+(?:la|el)\s+que\s+se\s+modifican?\s+.+?,\s*"
-    r"(?P<cola>por\s+(?:la|el)\s+que\s+se\s+(?:aprueban?|regulan?|establecen?)\b.*)$",
-    re.I,
-)
-
-
-def _conservar_asunto_de_cadena(texto: str) -> str:
-    """Si una norma modifica otra que aprueba o regula algo, conserva el tipo
-    y el número de la primera y la cláusula que dice el asunto."""
-    m = _CADENA.match(texto)
-    if not m:
-        return texto
-    return f"{m.group('cab').rstrip(' ,')}, {m.group('cola')}"
-
-
 _VERBO_ASUNTO = re.compile(
     r"\bse\s+(?:aprueban?|regulan?|fijan?|certifican?|establecen?|determinan?|"
     r"publican?|convocan?|modifican?|crean?|dictan?|actualizan?|renuevan?|"
@@ -189,6 +173,36 @@ def _fin_del_asunto(texto: str) -> int:
                 re.I,
             )
             fin = sig.end() + (trozo2.end() if trozo2 else 0)
+    # Avanzar hasta el sustantivo: «se emplaza a las personas interesadas»,
+    # «se crea y regula el Registro», «se actualiza parcialmente el Anexo I».
+    while fin < len(texto):
+        ultimo = texto[:fin].split()[-1].lower().strip(" ,;")
+        if texto[:fin].lower().endswith(" crea y") and texto[fin:].lower().startswith(" regula "):
+            fin += len(" regula")
+            continue
+        if ultimo == "crea" and texto[fin:].lower().startswith(" y regula "):
+            fin += len(" y regula")
+            continue
+        if ultimo in {"a", "al", "de", "del", "en", "el", "la", "los", "las",
+                      "un", "una", "unos", "unas", "parcialmente"} or texto[:fin].lower().endswith(" crea y regula"):
+            siguiente = re.match(r"\s+\S+", texto[fin:])
+            if not siguiente:
+                break
+            fin += siguiente.end()
+            continue
+        break
+    if texto[:fin].lower().endswith("emplaza a las personas"):
+        siguiente = re.match(r"\s+interesadas\b", texto[fin:], re.I)
+        if siguiente:
+            fin += siguiente.end()
+    numero = re.match(r"\s+(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\b", texto[fin:])
+    if numero and re.search(r"\banexo$", texto[:fin], re.I):
+        fin += numero.end()
+
+    if re.search(r"\breal$", texto[:fin], re.I):
+        siguiente = re.match(r"\s+decreto(?:-ley)?(?:\s+\d+/\d{4})?", texto[fin:], re.I)
+        if siguiente:
+            fin += siguiente.end()
     # El nombre entre comillas forma parte del asunto («el producto «…»»).
     cierre = texto.find("»", fin)
     if cierre != -1 and re.search(r"producto\s*«", texto[fin:cierre+1], re.I):
@@ -227,16 +241,18 @@ def titulo_desde_oficial(oficial: str) -> str:
             return pref.upper() + "…"
     # El asunto cae después del límite: no se corta antes de él.
     posteriores = [c for c in _cortes_naturales(t, len(t)) if c >= asunto]
-    if posteriores:
-        pref = t[:min(posteriores)].rstrip(" ,;:")
+    if posteriores and len(t) - len(t[:min(posteriores)].rstrip(" ,;:")) <= 32:
+        return t.upper()
+    candidatos = list(posteriores)
+    if asunto < len(t):
+        pref = t[:asunto].rstrip(" ,;:")
+        if pref and not _COLGANTE.search(pref) and _fuera_de_comillas(t, asunto):
+            candidatos.append(asunto)
+    if candidatos:
+        pref = t[:min(candidatos)].rstrip(" ,;:")
         if len(pref) < len(t):
             if len(t) - len(pref) <= 32:
                 return t.upper()
-            return pref.upper() + "…"
-        return pref.upper()
-    if asunto < len(t):
-        pref = t[:asunto].rstrip(" ,;:")
-        if pref:
             return pref.upper() + "…"
     return t.upper()
 
