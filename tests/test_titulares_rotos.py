@@ -89,7 +89,12 @@ class TitularesRotos(unittest.TestCase):
         n2621 = tr.titulo_desde_oficial(o2621)
         self.assertIn("ORDEN HAC/56/2026", n2621)
         self.assertIn("MODELO 587", n2621)
-        self.assertIn("GASES FLUORADOS", n2621)
+        self.assertIn("SE MODIFICA", n2621)
+        self.assertEqual(
+            n2621,
+            "ORDEN HAC/56/2026, POR LA QUE SE MODIFICA LA ORDEN HFP/826/2022, "
+            "POR LA QUE SE APRUEBA EL MODELO 587…",
+        )
 
         o1034 = (
             "Resolución 1A0/38005/2025, de 22 de diciembre, del Centro Criptológico "
@@ -114,6 +119,42 @@ class TitularesRotos(unittest.TestCase):
             n3815,
             "REAL DECRETO 126/2026, POR EL QUE SE FIJA EL SALARIO MÍNIMO INTERPROFESIONAL PARA 2026",
         )
+
+    def test_cadena_de_modificacion_conserva_se_modifica(self):
+        casos = {
+            "2621": (
+                "Orden HAC/56/2026, de 22 de enero, por la que se modifica la Orden "
+                "HFP/826/2022, de 30 de agosto, por la que se aprueba el modelo 587."
+            ),
+            "326": (
+                "Orden TES/1582/2025, de 30 de diciembre, por la que se modifica la Orden "
+                "TMS/368/2019, de 28 de marzo, por la que se desarrolla el Real Decreto 694/2017, "
+                "de 3 de julio, por el que se desarrolla la Ley 30/2015."
+            ),
+            "4380": (
+                "Real Decreto 149/2026, de 25 de febrero, por el que se modifica el Real Decreto "
+                "535/2025, de 24 de junio, por el que se establecen las bases reguladoras para la "
+                "concesión directa de ayudas."
+            ),
+            "2144": (
+                "Real Decreto 56/2026, de 28 de enero, por el que se modifica el Real Decreto "
+                "988/2021, de 16 de noviembre, por el que se aprueba la concesión directa de ayudas."
+            ),
+            "2146": (
+                "Real Decreto 58/2026, de 28 de enero, por el que se modifica el Real Decreto "
+                "990/2021, de 16 de noviembre, por el que se aprueba la concesión directa de ayudas."
+            ),
+        }
+        for ref, oficial in casos.items():
+            titular = tr.titulo_desde_oficial(oficial)
+            bajo = oficial.lower()
+            if any(x in bajo for x in ("se modifica", "se modifican", "modificación")):
+                self.assertTrue(
+                    "modifica" in titular.lower() or "modificación" in titular.lower(),
+                    f"{ref}: {titular}",
+                )
+            self.assertIn("SE MODIFICA", titular, ref)
+
 
     def test_no_reescribe_si_no_hay_titulo_oficial(self):
         roto = "INDUSTRIA Y DE FOMENTO EMPRESARIAL"

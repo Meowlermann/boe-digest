@@ -41,7 +41,7 @@ _ANT_F = re.compile(
     r"\b(?:LEY(?:\s+ORGÁNICA|\s+FORAL)?|ORDEN|RESOLUCIÓN|INSTRUCCIÓN|"
     r"CIRCULAR|CORRECCIÓN|ACTA|ADENDA|NORMA|DISPOSICIÓN)\b"
 )
-_LIMITE = 180
+_LIMITE = 120
 
 
 def motivo_fragmento(headline: str) -> str:
@@ -189,24 +189,26 @@ def _fin_del_asunto(texto: str) -> int:
                 re.I,
             )
             fin = sig.end() + (trozo2.end() if trozo2 else 0)
+    # El nombre entre comillas forma parte del asunto («el producto «…»»).
+    cierre = texto.find("»", fin)
+    if cierre != -1 and re.search(r"producto\s*«", texto[fin:cierre+1], re.I):
+        fin = cierre + 1
     return fin
 
 
 def titulo_desde_oficial(oficial: str) -> str:
     """Título oficial preparado como titular de respaldo, en mayúsculas.
 
-    Orden: se quitan las fechas que siguen a un número de norma; si el título
-    encadena «se modifica …, por la que se aprueba/regula», se conserva el
-    tipo y número de la primera norma y la cláusula del asunto; si queda a
-    20 caracteres o menos del límite, no se corta; si hay que cortar, solo
-    en un límite natural y nunca antes del asunto. Si el recorte deja el
-    título incompleto, termina en «…».
+    Orden: se quitan las fechas que siguen a un número de norma y se conserva
+    la cadena de modificaciones en su orden, sin omitir «se modifica». Si el
+    resultado supera 120 caracteres en 20 o menos, no se corta. Si hay que
+    cortar, solo en un límite natural y nunca antes del asunto. Si el recorte
+    deja el título incompleto, termina en «…».
     """
     t = " ".join((oficial or "").split()).strip().rstrip(".")
     if not t:
         return ""
     t = _sin_fechas_de_norma(t)
-    t = _conservar_asunto_de_cadena(t)
     if len(t) <= _LIMITE + 20:
         return t.upper()
     hueco = _LIMITE - 1
@@ -214,14 +216,28 @@ def titulo_desde_oficial(oficial: str) -> str:
     cortes = [c for c in _cortes_naturales(t, hueco) if c >= asunto]
     if cortes:
         pref = t[:max(cortes)].rstrip(" ,;:")
+        if len(t) - len(pref) <= 32:
+            return t.upper()
         return pref.upper() + "…"
+    # Si el asunto acaba antes del límite y no hay coma, se corta al final
+    # del asunto, que es un límite de sintagma.
+    if asunto <= hueco and asunto < len(t):
+        pref = t[:asunto].rstrip(" ,;:")
+        if pref and not _COLGANTE.search(pref):
+            return pref.upper() + "…"
+    # El asunto cae después del límite: no se corta antes de él.
     posteriores = [c for c in _cortes_naturales(t, len(t)) if c >= asunto]
     if posteriores:
         pref = t[:min(posteriores)].rstrip(" ,;:")
         if len(pref) < len(t):
+            if len(t) - len(pref) <= 32:
+                return t.upper()
             return pref.upper() + "…"
         return pref.upper()
-    # Sin límite natural posterior: se deja el título, que ya dice el asunto.
+    if asunto < len(t):
+        pref = t[:asunto].rstrip(" ,;:")
+        if pref:
+            return pref.upper() + "…"
     return t.upper()
 
 

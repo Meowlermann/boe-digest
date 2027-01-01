@@ -2952,3 +2952,14 @@ nav.miga{letter-spacing:0;text-transform:none}
  body:has(.em-cuerpo) nav.miga span{white-space:normal}
  body:has(.em-cuerpo) .em-cuerpo-saltos ul{flex-wrap:wrap;gap:0 4px}
 }
+
+
+/* Ficha en móvil: el titular no pasa de cinco líneas; la entradilla muestra el título completo. */
+@media (max-width:600px){
+  .norma h1.display{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:5;
+    overflow:hidden;
+  }
+}
