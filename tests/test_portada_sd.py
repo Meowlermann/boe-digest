@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
+import tempfile
 import unittest
 
 from bs4 import BeautifulSoup
@@ -36,7 +38,17 @@ class PortadaSalaYDiario(unittest.TestCase):
             self.assertIn(marcador, tpl)
 
     def test_hemiciclo_nota_ilustrativa_y_modo_oscuro_sin_filter(self):
-        sala = portada_sd.render_sala_sd(RAIZ / "datos")
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / "parlamento.json").write_text(
+                json.dumps({"diputados": [{"n": "Diputado A", "s": "dip-a", "g": "PP", "c": "28", "iv": 5}]}),
+                encoding="utf-8",
+            )
+            (d / "hemiciclo.svg").write_text(
+                '<svg class="hemiciclo" viewBox="0 0 720 386"><circle class="escano" cx="10" cy="10" r="5"/></svg>',
+                encoding="utf-8",
+            )
+            sala = portada_sd.render_sala_sd(d)
         self.assertIn("sd-hemi-svg", sala)
         self.assertIn("ilustrativa", sala.lower())
         css = (RAIZ / "assets" / "sala-y-diario.css").read_text(encoding="utf-8")
