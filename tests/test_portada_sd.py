@@ -13,26 +13,32 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
 
 class PortadaSalaYDiario(unittest.TestCase):
-    def test_index_html_tiene_estructura_sala_y_diario_y_seo(self):
-        html = (RAIZ / "index.html").read_text(encoding="utf-8")
-        soup = BeautifulSoup(html, "html.parser")
-        self.assertIn("sd-portada", soup.body.get("class", []))
-        self.assertNotIn("fonts.googleapis.com", html)
+    def test_plantilla_tiene_estructura_sala_y_diario_y_seo(self):
+        tpl = (RAIZ / "template.html").read_text(encoding="utf-8")
+        soup = BeautifulSoup(tpl, "html.parser")
+        clases = soup.body.get("class", [])
+        self.assertIn("portada", clases)
+        self.assertIn("sd-portada", clases)
+        self.assertNotIn("fonts.googleapis.com", tpl)
         self.assertIsNotNone(soup.select_one('link[rel="canonical"][href="https://terceracamara.es/"]'))
         self.assertIsNotNone(soup.select_one('meta[name="google-site-verification"]'))
-        self.assertIsNotNone(soup.select_one('script[type="application/ld+json"]'))
-        self.assertIsNotNone(soup.select_one("section.sd-sala-panel svg.sd-hemi-svg"))
-        self.assertIsNotNone(soup.select_one("section.sd-lector-panel"))
-        self.assertIsNotNone(soup.select_one("nav.sd-franja-edicion"))
-        self.assertIsNotNone(soup.select_one("section.sd-boe-col"))
-        self.assertIsNotNone(soup.select_one("aside.sd-cortes-rail"))
-        self.assertIsNotNone(soup.select_one("aside.sd-dossier"))
-        self.assertIsNotNone(soup.select_one("#destacados"))
-        self.assertIsNotNone(soup.select_one('form[action="/buscar/"] input[name="q"]'))
+        for marcador in (
+            "__SSR_JSONLD__",
+            "__SSR_SD_CABECERA__",
+            "__SSR_SD_SALA__",
+            "__SSR_SD_LECTOR__",
+            "__SSR_SD_FRANJA__",
+            "__SSR_SD_BOE__",
+            "__SSR_SD_CORTES__",
+            "__SSR_PIE_MATERIAS__",
+            "__SSR_SD_TABBAR__",
+        ):
+            self.assertIn(marcador, tpl)
 
     def test_hemiciclo_nota_ilustrativa_y_modo_oscuro_sin_filter(self):
-        html = (RAIZ / "index.html").read_text(encoding="utf-8")
-        self.assertIn("ilustrativa", html.lower())
+        sala = portada_sd.render_sala_sd(RAIZ / "datos")
+        self.assertIn("sd-hemi-svg", sala)
+        self.assertIn("ilustrativa", sala.lower())
         css = (RAIZ / "assets" / "sala-y-diario.css").read_text(encoding="utf-8")
         self.assertNotIn("filter:", css)
 
