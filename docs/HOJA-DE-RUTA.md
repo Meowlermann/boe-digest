@@ -28,7 +28,8 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main` ni se publica sin revisión del responsable. Detalle en [DECISIONES.md](DECISIONES.md).
 
 - **Fase 0 · Base e inventario:** rama de integración creada; inventario de partida y comparación en `docs/rediseno/` y `tools/comparar_inventario.py` (PR «Rediseño fase 0: inventario de partida», contra la rama de integración). El blindaje de `publicar.yml` está en `main` desde #152 «Publicar: desplegar solo desde main y vista previa sin coste». Línea base regenerada con los datos de `5feae584`.
-- **Fase 1 · Tokens, tipografía y base (en curso):** fuentes Manrope, Fraunces y DM Mono autoalojadas en WOFF2 con avisos OFL en `assets/fuentes/`, tokens en claro y modo oscuro en antracita cálida, y estilos base en `assets/sala-y-diario.css` acotados a `.sd` sin alterar las páginas no migradas (PR «Rediseño fase 1: tokens, tipografía y base», contra `rediseno/sala-y-diario`).
+- **Fase 1 · Tokens, tipografía y base (hecha):** fusionada en `rediseno/sala-y-diario` (#155, `dc0a761e`).
+- **Fase 2 · Cabecera, pie, navegación y barra móvil (en curso):** `navegacion_sd.py`, `assets/marca-sd.svg`, estilos en `assets/sala-y-diario.css`, documentación de combinaciones prohibidas en `docs/rediseno/paleta.md` y pruebas de contraste y navegación (PR «Rediseño fase 2: cabecera, pie, navegación y barra móvil», contra `rediseno/sala-y-diario`).
 - **Fases 2 a 9:** cabecera, pie y navegación (conservando la barra inferior móvil rediseñada); portada «sala + lector + edición» con integración orgánica de los bloques actuales; maqueta 3D del hemiciclo (con versión oscura específica, sin filtro CSS); interacciones; estados límite; páginas de sección; resto de páginas; calidad final y entrega al responsable.
 
 ### Estrategia de tráfico (desde el 30-12-2026)
