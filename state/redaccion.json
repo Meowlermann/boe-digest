@@ -20622,15 +20622,22 @@
   "BOE-A-2027-1": {
    "huella": "dedff373c2b9c682",
    "fuente": "ffe7d8e88d33a4a3",
-   "titular": "El Gobierno otorga carácter oficial a nuevos grados de cuatro universidades",
+   "titular": "Resolución de 22 de diciembre de 2026, de la Secretaría General de Universidades, por la que se publica el Acuerdo de Consejo de Ministros de 21 de diciembre de 2026, por el que se establece el carácter oficial de determinados títulos de Grado y su inscripción en el Registro de Universidades, Centros y Títulos.",
    "entradilla": "El Ministerio de Ciencia, Innovación y Universidades publica el acuerdo del Consejo de Ministros que reconoce la validez académica y administrativa de varios grados universitarios y ordena su inscripción en el registro oficial.",
    "claves": [
-    "Los nuevos títulos oficiales de grado corresponden a la Universidad Europea de Canarias, la Internacional de La Rioja, la Tecnológica de las Islas Canarias y la Universidad de Barcelona.",
+    "Los nuevos títulos oficiales de grado corresponden a la Universidad Europea de Canarias, la Universidad Internacional de La Rioja, la Universidad Tecnológica de las Islas Canarias, la Universidad de Barcelona y la Universidad Politécnica de Catalunya.",
     "Los grados reconocidos son válidos en toda España, cuentan con efectos académicos y administrativos y se inscribirán en el Registro de Universidades, Centros y Títulos.",
     "Cada rector o rectora deberá ordenar la publicación de los planes de estudios en el Boletín Oficial del Estado y en el diario oficial de la comunidad autónoma correspondiente."
    ],
    "modelo": "gemini-3.5-flash",
-   "fecha": "2027-01-01"
+   "fecha": "2027-01-01",
+   "titular_ia_retirado": "El Gobierno otorga carácter oficial a nuevos grados de cuatro universidades",
+   "claves_ia_retiradas": [
+    "Los nuevos títulos oficiales de grado corresponden a la Universidad Europea de Canarias, la Internacional de La Rioja, la Tecnológica de las Islas Canarias y la Universidad de Barcelona.",
+    "Los grados reconocidos son válidos en toda España, cuentan con efectos académicos y administrativos y se inscribirán en el Registro de Universidades, Centros y Títulos.",
+    "Cada rector o rectora deberá ordenar la publicación de los planes de estudios en el Boletín Oficial del Estado y en el diario oficial de la comunidad autónoma correspondiente."
+   ],
+   "correccion": "2027-01-01: el titular de IA decía «cuatro universidades» y el anexo nombra cinco; se muestra el título oficial. El primer punto clave omitía la Universidad Politécnica de Catalunya."
   },
   "BOE-A-2027-3": {
    "huella": "29e5b48c4944cd12",
