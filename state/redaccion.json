@@ -20791,9 +20791,35 @@
    ],
    "modelo": "gemini-3.5-flash",
    "fecha": "2027-01-01"
+  },
+  "BOE-A-2027-63": {
+   "huella": "794b39bb8b26372a",
+   "fuente": "c8f1a61b9fce4efc",
+   "titular": "La registradora n.º 52 de Madrid rechaza inscribir un bien privativo tras un divorcio",
+   "entradilla": "La Dirección General examina el recurso de un ciudadano al que se le denegó la inscripción a su nombre de un piso de su exmujer por no constar su aportación previa a gananciales.",
+   "claves": [
+    "L. G. G. recurrió la negativa del Registro de la Propiedad número 52 de Madrid a inscribir la adjudicación pactada en un convenio regulador de divorcio de 2017.",
+    "La finca 15.931 fue adquirida por su exesposa, E. J. R., en estado de soltera mediante compraventa celebrada el 6 de abril de 2001.",
+    "La calificación exige inscribir primero el traspaso del bien del patrimonio privativo al caudal ganancial antes de adjudicárselo a L. G. G. en la liquidación del matrimonio."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-01"
+  },
+  "BOE-A-2027-64": {
+   "huella": "77330b790e4308e3",
+   "fuente": "f18836cce8451453",
+   "titular": "La registradora de Sagunto deniega anotar un escrito de alegaciones sobre una finca",
+   "entradilla": "Doña M. A. O. I. recurre la decisión del Registro de Sagunto número 2 de rehusar el asiento de presentación de sus alegaciones relativas a la finca 1559 ubicada en Gilet.",
+   "claves": [
+    "El escrito de oposición al expediente del artículo 199 de la Ley Hipotecaria tuvo entrada telemática en el Registro de la Propiedad de Sagunto número 2 el 24 de agosto de 2026.",
+    "La registradora accidental denegó el asiento de presentación por considerar que el escrito de fecha 21 de agosto de 2026 era complementario del documento principal ya presentado.",
+    "La recurrente alega que la legislación solo contempla tres causas tasadas para denegar la presentación de un documento y que la condición de complementario no figura entre ellas."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-01"
   }
  },
  "uso": {
-  "2027-01-01": 2
+  "2027-01-01": 3
  }
 }
