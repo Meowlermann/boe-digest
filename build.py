@@ -1135,6 +1135,11 @@ def datos_clave(texto: str) -> dict:
         if inicios:
             d["desde"] = _fecha_larga(inicios[-1])
 
+    # No combinar fechas de frases distintas ni presentar periodos al revés.
+    if d.get("hasta"):
+        import vigencia
+        d, _motivo_vigencia = vigencia.resolver(d, "", [texto], completo=True)
+
     # Importe. Desde que la cifra sube al titular hay que hilar más fino: en una
     # resolución de precios del tabaco hay cientos de importes y ninguno es «el»
     # importe de la norma. Primero se buscan las cifras ancladas a una palabra
@@ -2800,16 +2805,23 @@ def fmt_date_es(iso: str) -> str:
         return iso
 
 
-def cuerpo_boe_ssr(s: dict) -> str:
+def cuerpo_boe_ssr(s: dict, day: dict | None = None) -> str:
     """Cuerpo de una pieza del BOE. Si la redacción ha sacado los puntos clave
     del articulado, van primero y sustituyen a los párrafos genéricos («una
     orden ministerial es…»): el lector viene a saber qué cambia. Se conservan
     los datos clave deterministas y la cita literal de la norma, que son la
     prueba de lo que se cuenta."""
+    cuerpo_original = s.get("body")
+    if day is not None and not s.get("_vigencia_revisada"):
+        d_antes = s.get("datos") or {}
+        d_visible = _datos_vigencia(s, day)
+        if d_visible != d_antes:
+            import vigencia
+            cuerpo_original = vigencia.cuerpo(cuerpo_original, d_antes, d_visible)
     claves = [c for c in (s.get("claves") or []) if isinstance(c, str) and c.strip()]
     if not claves:
-        return body_html_ssr(s.get("body"))
-    literales = [p for p in (s.get("body") or []) if isinstance(p, str)
+        return body_html_ssr(cuerpo_original)
+    literales = [p for p in (cuerpo_original or []) if isinstance(p, str)
                  and p.startswith(("Datos clave:", "Lo que dice la norma:"))]
     lista = "".join(f"<li>{esc_html(c)}</li>" for c in claves)
     resto = "".join(f"<p>{esc_html(p)}</p>" for p in literales)
@@ -2892,7 +2904,7 @@ def render_boe_grid_ssr(day: dict) -> str:
     out = []
     for i, s in enumerate(day.get("boe", {}).get("stories") or []):
         is_lead = s.get("size") == "lead"
-        cuerpo = cuerpo_boe_ssr(s)
+        cuerpo = cuerpo_boe_ssr(s, day)
         articulo = cuerpo if is_lead else (
             f'<details class="reader"><summary>Leer el artículo</summary>{cuerpo}</details>')
         cat = s.get("cat") or "otros"
@@ -4712,6 +4724,30 @@ def pie_materias(prefijo: str = "") -> str:
     return f'<nav class="pie-materias" aria-label="Materias">Por materias: {enlaces}</nav>'
 
 
+def _datos_vigencia(s: dict, day: dict) -> dict:
+    import vigencia
+    d = s.get("datos") or {}
+    if s.get("_vigencia_revisada") or not d.get("hasta"):
+        return d
+    return vigencia.resolver_pieza(s, fecha_boe_iso(day))[0]
+
+
+def _corregir_vigencia_render(s: dict, day: dict) -> bool:
+    import vigencia
+    if s.get("_vigencia_revisada"):
+        return False
+    d = s.get("datos") or {}
+    if not d.get("hasta"):
+        return False
+    nuevos, motivo = vigencia.resolver_pieza(s, fecha_boe_iso(day))
+    s["_vigencia_revisada"] = True
+    if not motivo:
+        return False
+    s["datos"] = nuevos
+    s["body"] = vigencia.cuerpo(s.get("body"), d, nuevos)
+    return True
+
+
 def _ficha_filas(s: dict, day: dict) -> str:
     """La tabla de datos duros. Es lo que un buscador y un agente de IA pueden
     leer sin interpretar prosa, y lo que busca quien llega desde Google."""
@@ -4719,7 +4755,7 @@ def _ficha_filas(s: dict, day: dict) -> str:
     def fila(k, v):
         if v:
             filas.append(f"<dt>{esc_html(k)}</dt><dd>{esc_html(v)}</dd>")
-    d = s.get("datos") or {}
+    d = _datos_vigencia(s, day)
     fila("Identificador", s.get("ref", ""))
     fila("Publicado", fmt_date_es(fecha_boe_iso(day)))
     fila("Organismo", s.get("dept", ""))
@@ -5066,7 +5102,7 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     "FICHA": _ficha_filas(s, day) + materias_enlaces(s),
                     # PR-E6: enlace discreto a /empleo/ tras el texto, solo en
                     # normas de materia laboral o que citan el EBEP.
-                    "CUERPO": cuerpo_boe_ssr(s) + bloque_empleo_norma(s) + bloque_tema_norma(s),
+                    "CUERPO": cuerpo_boe_ssr(s, day) + bloque_empleo_norma(s) + bloque_tema_norma(s),
                     "HISTORIAL": _historial_norma(s, idx_refs, existentes_refs),
                     "FUENTE": (f'Texto oficial: <a class="srclink" href="{esc_attr(s.get("url",""))}" '
                                f'target="_blank" rel="noopener">{esc_html(s.get("ref",""))} en el BOE ↗</a>'
@@ -5226,7 +5262,7 @@ def recolectar_plazos(dias: list) -> list:
     for day in dias:
         pub = fecha_boe_iso(day)
         for s_ in (day.get("boe", {}) or {}).get("stories") or []:
-            d = s_.get("datos") or {}
+            d = _datos_vigencia(s_, day)
             vence, clase, nota = "", "", ""
             if d.get("hasta"):
                 vence, clase = fecha_es_a_iso(d["hasta"]), "Vigencia"
@@ -8897,6 +8933,15 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
     n_frag += titulares_rotos.corregir_dias(todos, oficial_exacto, buscar_mixto)
     if n_frag:
         log(f"titulares fragmento sustituidos al pintar: {n_frag}")
+
+    n_vigencia = 0
+    for grupo in (dias, todos):
+        for dia_v in grupo:
+            for s_v in ((dia_v.get("boe") or {}).get("stories") or []):
+                if _corregir_vigencia_render(s_v, dia_v):
+                    n_vigencia += 1
+    if n_vigencia:
+        log(f"vigencias corregidas u ocultadas al pintar: {n_vigencia}")
 
     # Los diputados van primero: la portada enseña el hemiciclo y las cifras,
     # y para eso datos/parlamento.json tiene que existir ya.

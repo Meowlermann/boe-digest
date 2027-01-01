@@ -36,6 +36,10 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 ### Otros pendientes
 
+- **Rediseño: presentación de los títulos oficiales completos** (tras #158 «Normas: titulares generados sin frases rotas»):
+  - El segundo escalón de tamaño se ve flojo.
+  - La línea de contexto ocupa 2 o 3 líneas en móvil, con «2026» huérfano a 768 px.
+  - La línea de contexto repite datos del recuadro.
 - **Rediseño: titular corto e informativo para las normas.** Las reglas de recorte de #158 «Normas: titulares generados sin frases rotas» se abandonaron porque el informe 107 encontró 16 de 30 fichas cortadas antes de decir de qué trataban, aunque el sentido ya era correcto. Mientras tanto, los titulares fragmento se sustituyen por el título oficial completo del BOE, con tamaño según su longitud, y la entradilla indica el organismo y la fecha de publicación. Queda pendiente en el rediseño crear un titular corto que informe de la materia sin alterar el sentido.
 - **Futura PR «Diseño: sistema común»** (informe 89 del cliente misterioso):
   - **A2:** contenedor de 1100 px también en `/empleo/` y líneas de 68 caracteres como máximo.
