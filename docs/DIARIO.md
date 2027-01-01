@@ -18,6 +18,7 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 
 - **Fase 3 portada v3 (informe 102, 2027-01-01):** corregidos en rediseno/fase-3-portada los espacios perdidos en los enlaces de votaciones, la leyenda separada del hemiciclo en móvil y tableta, los títulos cortos de decretos-ley cortados con puntos suspensivos y las flechas desalineadas de «Lo que te cambia», además de los detalles bajos de separadores y navegación móvil.
 - **Fase 3 portada v3: ajuste de títulos cortos de decretos-ley (2027-01-01):** en rediseno/fase-3-portada, el título corto quita «de», «del» o «sobre» solo al inicio del asunto. Si el asunto supera unos 120 caracteres, se corta en la primera coma cuando lo anterior es una frase completa; el título oficial entero sigue en «Título oficial y fuente». Revisados los 32 reales decretos-ley de 2026 que muestra la portada.
+- **Fase 3 portada v3: verbos en singular en los títulos cortos (2027-01-01):** en rediseno/fase-3-portada, el verbo inicial de los títulos cortos de decretos-ley pasa a singular activo con una tabla cerrada, como si el RDL fuera el sujeto («RDL 42/2026: modifica…»). El RDL 32/2026 conserva solo el primer asunto, antes de «y por el que se». Una prueba comprueba en la portada los 32 títulos y que ninguno empiece por un conector o una preposición sobrante.
 
 ## 2026-12-31
 

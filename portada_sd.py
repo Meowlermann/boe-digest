@@ -169,7 +169,37 @@ def _primer_tramo_completo(t: str) -> str:
     return izq
 
 
-def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
+_VERBOS_RDL_SINGULAR = {
+    "modifican": "modifica",
+    "adoptan": "adopta",
+    "aprueban": "aprueba",
+    "establecen": "establece",
+    "prorrogan": "prorroga",
+    "regulan": "regula",
+}
+_RE_RDL_SEGUNDO_ASUNTO = re.compile(r"[\s,]+y\s+por\s+(?:el|la)\s+que\s+se\s+", re.I)
+
+
+def _verbo_activo_singular(t: str) -> str:
+    """Lee el verbo inicial (y los coordinados con él) en singular: el RDL actúa."""
+    formas = set(_VERBOS_RDL_SINGULAR) | set(_VERBOS_RDL_SINGULAR.values())
+    m = re.match(r"^([^\W\d_]+)(?=\s|$)", t)
+    if not m or m.group(1).lower() not in formas:
+        return t
+    inicial = m.group(1)
+    salida = _VERBOS_RDL_SINGULAR.get(inicial.lower(), inicial)
+    resto = t[m.end():]
+    while True:
+        c = re.match(r"^(\s+y\s+)(?:se\s+)?([^\W\d_]+)(?=\s|$)", resto, re.I)
+        if not c or c.group(2).lower() not in formas:
+            break
+        segundo = c.group(2)
+        salida += c.group(1) + _VERBOS_RDL_SINGULAR.get(segundo.lower(), segundo)
+        resto = resto[c.end():]
+    return salida + resto
+
+
+def _titulo_corto_rdl_original(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
     """Título breve determinista: «RDL N/AAAA: » + el asunto del título oficial,
     sin el prefijo «Real Decreto-ley N/AAAA, de …,» ni «por el que se», y sin la
     preposición inicial «de», «del» o «sobre».
@@ -181,6 +211,7 @@ def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_COR
     pref = f"RDL {m.group(1)}" if m else str(numero or "RDL").strip()
     t = " ".join(str(titulo or "").split()).rstrip(".")
     t = _RE_RDL_PREFIJO_FECHA.sub("", t, count=1).strip()
+    t = t[:_RE_RDL_SEGUNDO_ASUNTO.search(t).start()].strip() if _RE_RDL_SEGUNDO_ASUNTO.search(t) else t
     t = _RE_RDL_CONECTOR.sub("", t, count=1).strip()
     t = re.sub(r"\s+,", ",", t).strip(" ,;.")
     t = _RE_RDL_PREPOSICION_INICIAL.sub("", t, count=1).strip()
@@ -206,6 +237,17 @@ def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_COR
                 corte = previos[-1] if previos else corte
             t = t[:corte].rstrip(" ,;:")
     return f"{pref}: {t}"
+
+
+def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
+    """Título breve: se queda con el primer asunto y, si el título oficial dice
+    «por el que se …», pone el verbo inicial en singular activo mediante una tabla cerrada."""
+    corto = _titulo_corto_rdl_original(numero, titulo, max_len)
+    oficial = _RE_RDL_PREFIJO_FECHA.sub("", " ".join(str(titulo or "").split()), count=1).strip()
+    if ": " in corto and _RE_RDL_CONECTOR.match(oficial):
+        pref, asunto = corto.split(": ", 1)
+        return f"{pref}: {_verbo_activo_singular(asunto)}"
+    return corto
 
 
 def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, norma_url, visibles_n: int = 3) -> str:
