@@ -418,6 +418,9 @@ blockquote.pull p{ font-family:'Lora',Georgia,serif; }
 .miga a:hover{color:var(--red-ink,var(--red))}
 .miga a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
 .miga span[aria-current]{opacity:1;color:var(--ink-soft)}
+/* La miga de la ficha salta entre elementos; la referencia BOE-A no se parte. */
+body:has(.norma) nav.miga{white-space:normal}
+body:has(.norma) nav.miga span[aria-current]{white-space:nowrap}
 .norma{max-width:44rem;margin:0 auto 28px}
 .norma h1.display{font-size:clamp(26px,5.4vw,46px);line-height:1.02;margin:4px 0 12px}
 /* ---------------------------------------------------------- titulares largos
@@ -2949,3 +2952,32 @@ nav.miga{letter-spacing:0;text-transform:none}
  body:has(.em-cuerpo) nav.miga span{white-space:normal}
  body:has(.em-cuerpo) .em-cuerpo-saltos ul{flex-wrap:wrap;gap:0 4px}
 }
+
+
+/* Títulos oficiales que sustituyen a un titular fragmento: texto completo.
+   Hasta 140 caracteres, tamaño normal; hasta 300, un paso menor; más de 300,
+   otro paso menor. */
+.norma.norma h1.display.titular-oficial{
+  display:block;
+  text-transform:none;
+  font-family:'Work Sans','Segoe UI',Arial,sans-serif;
+  font-weight:600;
+  letter-spacing:0;
+  line-height:1.22;
+  text-wrap:pretty;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.norma.norma h1.display.titular-oficial.titular-normal{font-size:clamp(26px,5.4vw,46px)}
+.norma.norma h1.display.titular-oficial.titular-medio{font-size:clamp(21px,4vw,32px);line-height:1.28}
+.norma.norma h1.display.titular-oficial.titular-extenso{font-size:clamp(18px,3vw,25px);font-weight:500;line-height:1.36}
+.story .titular-oficial,.story.lead h3.titular-oficial{
+  text-transform:none;font-family:'Work Sans','Segoe UI',Arial,sans-serif;
+  font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.story h3.titular-oficial.titular-normal{font-size:21px}
+.story h3.titular-oficial.titular-medio{font-size:18px}
+.story h3.titular-oficial.titular-extenso{font-size:16px}
+.norma .entradilla.contexto-oficial,.story .standfirst.contexto-oficial{
+  font:400 14px/1.5 'Work Sans',system-ui,sans-serif;
+  color:var(--ink-soft);opacity:1;overflow-wrap:anywhere}

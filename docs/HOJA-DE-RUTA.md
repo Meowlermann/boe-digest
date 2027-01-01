@@ -36,6 +36,7 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 
 ### Otros pendientes
 
+- **Rediseño: titular corto e informativo para las normas.** Las reglas de recorte de #158 «Normas: titulares generados sin frases rotas» se abandonaron porque el informe 107 encontró 16 de 30 fichas cortadas antes de decir de qué trataban, aunque el sentido ya era correcto. Mientras tanto, los titulares fragmento se sustituyen por el título oficial completo del BOE, con tamaño según su longitud, y la entradilla indica el organismo y la fecha de publicación. Queda pendiente en el rediseño crear un titular corto que informe de la materia sin alterar el sentido.
 - **Futura PR «Diseño: sistema común»** (informe 89 del cliente misterioso):
   - **A2:** contenedor de 1100 px también en `/empleo/` y líneas de 68 caracteres como máximo.
   - **M2:** tipografía con 3 papeles (titulares, texto, datos y etiquetas) y sin `system-ui`.
@@ -54,6 +55,7 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
   - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.
   - BOE-A-2026-9793: el title debe conservar «transporte».
   - BOE-A-2026-10117: en el encabezado visible, «900.000 euros» sale sin contexto.
+  - Siguen abiertos tras «Normas: titulares generados sin frases rotas»: ese arreglo solo sustituye titulares que son fragmentos, y estos cuatro no lo son. 10042 y 9793 ya dicen «tabaco» y «transporte» en el titular guardado; el pendiente es el title. 11392 pierde la segunda fecha de la huelga. 10117 añade «900.000 euros» a un encabezado que sí tiene materia.
 - **A la espera de fuentes oficiales:** cargar los datos de la proclamación de la JEC (resultados, comparativa XV–XVI y «Tus senadores»; ver [OPERACION.md](OPERACION.md)) y de la investidura. Revisar las frases temporales antes de que caduquen el 31-01-2027 (`legislatura.py`). No hay un feed público en directo de Interior para la noche electoral.
 - **Empleo, enero de 2027:** revisar las tablas salariales de 2027 (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
 - **Tanda 9 (Fable):** clasificador de interés público y extractor de valor añadido, todavía en la rama `seo/interes-publico-y-valor-anadido`, sin conectar a `build.py`. Pendiente revisarla, el `noindex` previsto, guardar sección y epígrafe en `data/`, priorizar las páginas indexables en el tope diario y una tercera muestra de unas 60 normas.
