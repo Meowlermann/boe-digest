@@ -6,6 +6,7 @@ import json
 import pathlib
 import re
 import tempfile
+import unicodedata
 import unittest
 
 from bs4 import BeautifulSoup
@@ -13,28 +14,6 @@ from bs4 import BeautifulSoup
 import portada_sd
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-
-
-def _asunto_conserva_titulo(asunto: str, titulo: str) -> bool:
-    """El resto del texto procede literalmente del título oficial."""
-    oficial = " ".join(titulo.split())
-    if asunto in oficial:
-        return True
-    m = re.match(r"^Real Decreto-ley\s+\d+/\d{4},.*?,\s*por el que se\s+(.*)$", oficial)
-    if not m:
-        return False
-    resto = m.group(1)
-    # Quita el verbo o los verbos iniciales coordinados y compara lo que queda.
-    palabras = asunto.split()
-    for i in range(1, min(5, len(palabras)) + 1):
-        if " ".join(palabras[i:]) and " ".join(palabras[i:]) in resto:
-            cabecera = palabras[:i]
-            mapa = {"modifica": "modifican", "adopta": "adoptan", "aprueba": "aprueban",
-                    "establece": "establecen", "prorroga": "prorrogan", "regula": "regulan"}
-            if all(w in mapa or w == "y" for w in cabecera) and cabecera[0] in mapa:
-                originales = [mapa.get(w, w) for w in cabecera]
-                return resto.startswith(originales[0])
-    return False
 
 
 class PortadaSalaYDiario(unittest.TestCase):
@@ -244,8 +223,9 @@ class PortadaSalaYDiario(unittest.TestCase):
         visibles = soup.select(".sd-dl-panel > ul.dl-lista > li.sd-dl-fila")
         self.assertEqual(len(visibles), 3)
         self.assertIn("Los 1 anteriores", h)
-        corto42 = portada_sd.titulo_corto_rdl(datos["decretos"][0]["numero"], datos["decretos"][0]["titulo"])
-        self.assertTrue(corto42.startswith("RDL 42/2026: modifica el texto refundido de la Ley del Estatuto de los Trabajadores"))
+        corto42 = portada_sd.titulo_panel_rdl(datos["decretos"][0])
+        # Estos datos de prueba no traen titulo_corto: se muestra el título oficial completo.
+        self.assertEqual(corto42, datos["decretos"][0]["titulo"])
         self.assertEqual(portada_sd.rango_fechas_decretos([{"numero": "Real Decreto-ley 1/2026"}]), "")
 
     def test_topes_diputados_consultado_flechas_y_sin_punto_suelto(self):
@@ -329,155 +309,71 @@ class PortadaSalaYDiario(unittest.TestCase):
             self.assertNotRegex(visible, r"\b(cadadiputado|lasvotaciones)\b")
             self.assertRegex(visible, r"\S\s+(→|›)$")
 
-    def test_titulos_cortos_de_decretos_ley_con_titulos_reales(self):
-        reales = {
-            "Real Decreto-ley 45/2026": "Real Decreto-ley 45/2026, de 24 de noviembre, de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027 y de medidas financieras para la renovación de la flota española por razones medioambientales.",
-            "Real Decreto-ley 44/2026": "Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos.",
-            "Real Decreto-ley 43/2026": "Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria para incentivar la actividad económica llevada a cabo por los trabajadores autónomos y medidas urgentes para el impulso de la competitividad económica.",
-            "Real Decreto-ley 42/2026": "Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.",
-        }
-        esperado = {
-            "Real Decreto-ley 45/2026": "RDL 45/2026: medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027",
-            "Real Decreto-ley 44/2026": "RDL 44/2026: contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos",
-            "Real Decreto-ley 43/2026": "RDL 43/2026: prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras",
-            "Real Decreto-ley 42/2026": "RDL 42/2026: modifica el texto refundido de la Ley del Estatuto de los Trabajadores",
-        }
-        for num, titulo in reales.items():
-            corto = portada_sd.titulo_corto_rdl(num, titulo)
-            self.assertEqual(corto, esperado[num])
-            self.assertNotIn("…", corto)
-            asunto = corto.split(": ", 1)[1]
-            # Solo palabras del título oficial, en su orden.
-            self.assertTrue(_asunto_conserva_titulo(asunto, titulo), corto)
-            self.assertNotIn(asunto.split()[-1].lower(), {"y", "e", "de", "del", "para", "en", "la", "el"})
-
-        ruta = RAIZ / "curated" / "decretos_ley.json"
-        if ruta.is_file():
-            for r in json.loads(ruta.read_text(encoding="utf-8"))["decretos"]:
-                corto = portada_sd.titulo_corto_rdl(r["numero"], r["titulo"])
-                self.assertNotIn("…", corto, r["numero"])
-                asunto = corto.split(": ", 1)[1]
-                self.assertTrue(_asunto_conserva_titulo(asunto, r["titulo"]), corto)
-
-    def test_titulo_corto_quita_solo_la_preposicion_inicial(self):
-        titulo = 'Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos.'
-        esperado = "RDL 44/2026: contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos"
-        self.assertEqual(portada_sd.titulo_corto_rdl("Real Decreto-ley 44/2026", titulo), esperado)
-        self.assertEqual(
-            portada_sd.titulo_corto_rdl("Real Decreto-ley 21/2026", 'Real Decreto-ley 21/2026, de 25 de agosto, de transparencia e integridad de las actividades de los grupos de interés.'),
-            "RDL 21/2026: transparencia e integridad de las actividades de los grupos de interés",
-        )
-        # «para» inicial y «sobre» interno se conservan.
-        self.assertEqual(
-            portada_sd.titulo_corto_rdl("Real Decreto-ley 31/2026", 'Real Decreto-ley 31/2026, de 20 de octubre, para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales.'),
-            "RDL 31/2026: para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales",
-        )
-        base = "Real Decreto-ley 44/2026, de 24 de noviembre, "
-        for inicial, resto in (
-            ("sobre contratos de créditos al consumo", "contratos de créditos al consumo"),
-            ("del régimen de contratos de créditos al consumo", "régimen de contratos de créditos al consumo"),
-            ("determinadas medidas sobre contratos de créditos", "determinadas medidas sobre contratos de créditos"),
-        ):
-            self.assertEqual(portada_sd.titulo_corto_rdl("44/2026", base + inicial + "."), "RDL 44/2026: " + resto)
-
-    def test_titulo_corto_largo_corta_en_la_primera_coma(self):
-        casos = {
-            43: "prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras",
-            42: "modifica el texto refundido de la Ley del Estatuto de los Trabajadores",
-            33: "adopta medidas urgentes en respuesta a los daños causados por las inundaciones y otros sucesos acaecidos entre los días 17 y 19 de octubre de 2026",
-            # La primera coma introduce la fecha de la ley: no se deja «modifica la Ley 1/2005».
-            41: "modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero",
-            16: "medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E",
-        }
-        titulos = {'43': 'Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria para incentivar la actividad económica llevada a cabo por los trabajadores autónomos y medidas urgentes para el impulso de la competitividad económica.', '42': 'Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.', '33': 'Real Decreto-ley 33/2026, de 10 de noviembre, por el que se adoptan medidas urgentes en respuesta a los daños causados por las inundaciones y otros sucesos acaecidos entre los días 17 y 19 de octubre de 2026, como consecuencia de la Depresión Aislada en Niveles Altos (DANA), denominada Adam.', '41': 'Real Decreto-ley 41/2026, de 20 de noviembre, por el que se modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero.', '16': 'Real Decreto-ley 16/2026, de 16 de junio, de medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E.'}
-        decretos = []
-        for n, esperado in casos.items():
-            r = dict(json.loads((RAIZ / "curated/decretos_ley.json").read_text(encoding="utf-8"))["decretos"][0])
-            r.update(numero=f"Real Decreto-ley {n}/2026", titulo=titulos[str(n)])
-            decretos.append(r)
-            self.assertEqual(portada_sd.titulo_corto_rdl(r["numero"], r["titulo"]), f"RDL {n}/2026: {esperado}")
-        h = portada_sd.render_decretos_sd({"decretos": decretos}, {}, lambda u: "", lambda i: f"/normas/{i}.html")
-        soup = BeautifulSoup(h, "html.parser")
-        oficiales = [x.get_text() for x in soup.select("details.sd-dl-det .sd-dl-oficial")]
-        self.assertCountEqual(oficiales, list(titulos.values()))
-        # Una primera coma que deja una frase incompleta no sirve para cortar.
-        incompleto = ("Real Decreto-ley 43/2026, de 24 de noviembre, por el que se adoptan medidas para proteger "
-                      "a los usuarios de créditos al consumo en los supuestos de, y no se alteran otras disposiciones "
-                      "vigentes sobre la misma materia.")
-        self.assertEqual(portada_sd._primer_tramo_completo(incompleto.split(", de 24 de noviembre, por el que se ")[1]), "")
-        # Por debajo del límite se conserva entero aunque tenga comas.
-        breve = "Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga el Impuesto sobre el margen de intereses, se adoptan medidas tributarias."
-        self.assertEqual(portada_sd.titulo_corto_rdl("43/2026", breve),
-                         "RDL 43/2026: prorroga el Impuesto sobre el margen de intereses, se adoptan medidas tributarias")
-
-    def test_titulos_cortos_en_singular_e_invariantes_de_todos_los_rdl(self):
-        esperados = {
-            '45/2026': 'RDL 45/2026: medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027',
-            '44/2026': 'RDL 44/2026: contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos',
-            '43/2026': 'RDL 43/2026: prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras',
-            '42/2026': 'RDL 42/2026: modifica el texto refundido de la Ley del Estatuto de los Trabajadores',
-            '41/2026': 'RDL 41/2026: modifica la Ley 1/2005, de 9 de marzo, por la que se regula el régimen del comercio de derechos de emisión de gases de efecto invernadero',
-            '40/2026': 'RDL 40/2026: medidas urgentes para el impulso de la competitividad y la soberanía tecnológica en el ámbito científico e investigador',
-            '39/2026': 'RDL 39/2026: modifica el texto refundido de la Ley del Estatuto de los Trabajadores',
-            '38/2026': 'RDL 38/2026: adopta medidas relativas a los recursos de los sistemas de financiación territorial',
-            '37/2026': 'RDL 37/2026: aprueba medidas urgentes en materia de retribuciones del personal al servicio del sector público',
-            '36/2026': 'RDL 36/2026: medidas para el adecuado despliegue de la reforma del Sistema para la Autonomía y Atención a la Dependencia',
-            '35/2026': 'RDL 35/2026: medidas urgentes para el reconocimiento y protección a las familias monoparentales y otras medidas de apoyo a familias',
-            '34/2026': 'RDL 34/2026: medidas urgentes para el refuerzo de la seguridad operacional en el transporte ferroviario y la protección social del personal ferroviario',
-            '33/2026': 'RDL 33/2026: adopta medidas urgentes en respuesta a los daños causados por las inundaciones y otros sucesos acaecidos entre los días 17 y 19 de octubre de 2026',
-            '32/2026': 'RDL 32/2026: ayudas a las víctimas del accidente ferroviario de Urda (Toledo)',
-            '31/2026': 'RDL 31/2026: para la mejora de la acción protectora de la Seguridad Social y de otras normas sociales',
-            '30/2026': 'RDL 30/2026: aprueba medidas extraordinarias y urgentes de apoyo financiero a la Ciudad de Ceuta',
-            '29/2026': 'RDL 29/2026: adopta medidas urgentes para la protección de la función social de la vivienda y la ampliación de la oferta de vivienda asequible',
-            '28/2026': 'RDL 28/2026: adopta medidas urgentes para reforzar la estabilidad de los contratos de arrendamiento de vivienda habitual',
-            '27/2026': 'RDL 27/2026: adopta medidas urgentes para reforzar la estabilidad de los contratos de arrendamiento de vivienda habitual',
-            '26/2026': 'RDL 26/2026: adopta medidas urgentes para la protección de la función social de la vivienda y la ampliación de la oferta de vivienda asequible',
-            '25/2026': 'RDL 25/2026: adopta y prorroga determinadas medidas en el marco del Plan Integral de Respuesta a la Crisis en Oriente Medio',
-            '24/2026': 'RDL 24/2026: establece medidas relacionadas con el plan de respuesta inmediata',
-            '23/2026': 'RDL 23/2026: adopta medidas fiscales y financieras urgentes que contribuyan a la reconstrucción económica y social de la isla de La Palma',
-            '22/2026': 'RDL 22/2026: aprueba medidas urgentes de carácter social y económico de apoyo a la ciudad de Ceuta',
-            '21/2026': 'RDL 21/2026: transparencia e integridad de las actividades de los grupos de interés',
-            '20/2026': 'RDL 20/2026: establece medidas urgentes de protección laboral y social frente a los incendios forestales',
-            '19/2026': 'RDL 19/2026: medidas urgentes en materia de jubilación parcial anticipada del personal laboral de las Administraciones Públicas y de complemento de insularidad en Illes Balears',
-            '18/2026': 'RDL 18/2026: adopta determinadas medidas en el marco del Plan Integral de Respuesta a la Crisis en Oriente Medio',
-            '17/2026': 'RDL 17/2026: medidas extraordinarias para el fortalecimiento y consolidación del Sistema para la Autonomía y Atención a la Dependencia',
-            '16/2026': 'RDL 16/2026: medidas para garantizar la prestación del servicio público encomendado a la Corporación Radio Televisión Española, S.A., S.M.E',
-            '15/2026': 'RDL 15/2026: autorización de operaciones de crédito extraordinarias a organismos y entidades integrantes del sector público institucional estatal',
-            '14/2026': 'RDL 14/2026: medidas de promoción del uso del transporte público colectivo por parte de la juventud para los viajes realizados en el periodo estival de 2026',
-        }
-        datos = json.loads((RAIZ / "curated/decretos_ley.json").read_text(encoding="utf-8"))
-        self.assertTrue(datos["decretos"])
+    def _panel_decretos(self):
+        import decretos_ley as dl
+        import glob
+        dias = [json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
+                for f in sorted(glob.glob(str(RAIZ / "data" / "202*.json")), reverse=True)]
+        datos = dl.completar_con_ediciones(dl.cargar(), dias)
         h = portada_sd.render_decretos_sd(datos, {}, lambda u: "", lambda i: f"/normas/{i}.html")
-        filas = BeautifulSoup(h, "html.parser").select("li.sd-dl-fila")
-        self.assertEqual(len(filas), len(datos["decretos"]))
-        oficiales = {r["titulo"] for r in datos["decretos"]}
-        vistos = set()
-        for fila in filas:
-            corto = fila.select_one(".sd-dl-tit").get_text(" ", strip=True)
-            prefijo, asunto = corto.split(": ", 1)
-            num = prefijo.removeprefix("RDL ")
-            vistos.add(num)
-            with self.subTest(rdl=num):
-                self.assertTrue(asunto)
-                self.assertIsNone(re.match(r"^(?:por el que|se|y|de|del|sobre)\b", asunto, re.I), corto)
-                self.assertNotIn(asunto.split()[0].lower(), {
-                    "modifican", "adoptan", "aprueban", "establecen", "prorrogan", "regulan"})
-                self.assertNotIn(" y por el que se", asunto)
-                self.assertNotIn("…", corto)
-                self.assertIn(fila.select_one("details.sd-dl-det .sd-dl-oficial").get_text(), oficiales)
-                if num in esperados:
-                    self.assertEqual(corto, esperados[num])
-        self.assertTrue(set(esperados) <= vistos)
+        return datos, BeautifulSoup(h, "html.parser")
 
-        base = "Real Decreto-ley 1/2026, de 1 de enero, "
-        for oficial, esperado in (
-            ("por el que se adoptan y se prorrogan medidas", "adopta y prorroga medidas"),
-            ("por el que se regulan los contratos", "regula los contratos"),
-            ("por el que se establece un régimen", "establece un régimen"),
-            ("sobre contratos que adoptan las administraciones", "contratos que adoptan las administraciones"),
-            ("de medidas que adoptan las administraciones", "medidas que adoptan las administraciones"),
-        ):
-            self.assertEqual(portada_sd.titulo_corto_rdl("1/2026", base + oficial + "."), "RDL 1/2026: " + esperado)
+    def test_todos_los_rdl_del_panel_tienen_titulo_corto(self):
+        datos, soup = self._panel_decretos()
+        filas = soup.select("li.sd-dl-fila")
+        self.assertEqual(len(filas), len(datos["decretos"]))
+        self.assertGreaterEqual(len(filas), 36)
+        curados = {r["numero"]: r for r in json.loads((RAIZ / "curated" / "decretos_ley.json").read_text(encoding="utf-8"))["decretos"]}
+        por_oficial = {}
+        for fila, r in zip(filas, sorted(datos["decretos"], key=lambda r: dl_clave(r["numero"]), reverse=True)):
+            corto = " ".join(str(r.get("titulo_corto") or "").split())
+            with self.subTest(rdl=r["numero"]):
+                self.assertTrue(corto, f"{r['numero']} no tiene titulo_corto")
+                mostrado = fila.select_one(".sd-dl-tit").get_text(" ", strip=True)
+                num = r["numero"].split()[-1]
+                self.assertEqual(mostrado, f"RDL {num}: {corto}")
+                self.assertTrue(60 <= len(corto) <= 110, f"{r['numero']}: {len(corto)} caracteres")
+                self.assertNotIn(corto.split()[0].lower(), {"para", "de", "por", "del"})
+                self.assertNotIn("…", corto)
+            por_oficial[r["numero"]] = corto
+        self.assertEqual(len(por_oficial), len(filas))
+        self.assertTrue(all(r.get("titulo_corto") for r in curados.values()))
+
+    def test_palabras_clave_del_titulo_corto_estan_en_el_titulo_oficial(self):
+        datos, _ = self._panel_decretos()
+        for r in datos["decretos"]:
+            corto = r.get("titulo_corto") or ""
+            faltan = [w for w in _palabras_clave(corto) if not _aparece(w, r["titulo"])]
+            with self.subTest(rdl=r["numero"]):
+                self.assertEqual(faltan, [], f"{r['numero']}: {corto}")
+        # Tolerancias: singular/plural y verbo frente a sustantivo.
+        self.assertTrue(_aparece("modifica", "por el que se modifican el texto"))
+        self.assertTrue(_aparece("modificación", "por el que se modifican el texto"))
+        self.assertTrue(_aparece("revalorización", "para la revalorización de las pensiones"))
+        self.assertFalse(_aparece("empresas", "de medidas urgentes en materia económica y empresarial"))
+
+    def test_sin_titulo_corto_se_muestra_el_titulo_oficial_completo(self):
+        r = {"numero": "Real Decreto-ley 47/2026",
+             "titulo": "Real Decreto-ley 47/2026, de 21 de diciembre, de medidas urgentes en materia económica y empresarial."}
+        self.assertEqual(portada_sd.titulo_panel_rdl(r), r["titulo"])
+        self.assertEqual(portada_sd.titulo_panel_rdl(dict(r, titulo_corto="  ")), r["titulo"])
+        self.assertEqual(portada_sd.titulo_panel_rdl(dict(r, titulo_corto="medidas urgentes en materia económica y empresarial")),
+                         "RDL 47/2026: medidas urgentes en materia económica y empresarial")
+        self.assertFalse(hasattr(portada_sd, "titulo_corto_rdl"))
+
+    def test_nota_del_hemiciclo_de_la_portada(self):
+        import tempfile as _t
+        with _t.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / "parlamento.json").write_text(json.dumps({"diputados": [
+                {"n": "Diputado A", "s": "dip-a", "g": "PP", "c": "28", "iv": 5}]}), encoding="utf-8")
+            (d / "hemiciclo.svg").write_text(
+                '<svg class="hemiciclo" viewBox="0 0 720 386"><circle class="escano fuera-dp" data-d="dip-a" cx="10" cy="10" r="5" fill="#2b5fa8"/></svg>',
+                encoding="utf-8")
+            sala = portada_sd.render_sala_sd(d, {"cualquiera": True})
+        nota = BeautifulSoup(sala, "html.parser").select_one(".sd-sala-nota").get_text()
+        self.assertEqual(nota, "Archivo de la XV Legislatura. Cada punto es un escaño, con el color de su grupo parlamentario; la colocación es ilustrativa")
+        self.assertNotIn("Diputación Permanente", sala)
 
     def test_leyenda_justo_debajo_del_hemiciclo_en_movil(self):
         css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
@@ -490,3 +386,56 @@ class PortadaSalaYDiario(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def dl_clave(numero: str):
+    import decretos_ley as dl
+    return dl.clave(numero)
+
+
+_VACIAS = set("""a al algo ante bajo con contra cual cuando de del desde donde durante e el ella ellas ellos en entre
+era es esa ese eso esta este esto ha han hasta la las le les lo los mas me mi mis muy ni no nos o os otra otras otro
+otros para pero por porque que se sea segun si sin sobre su sus te tras tu tus un una unas uno unos y ya como""".split())
+
+
+def _normalizar(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def _raices(palabra: str) -> set[str]:
+    """Raíces candidatas: sin plural, sin marca de género y sin sufijo verbal o deverbal."""
+    w = _normalizar(palabra)
+    bases = {w}
+    if len(w) > 4 and w.endswith("es") and w[-3] in "lrndzj":
+        bases.add(w[:-2])
+    if len(w) > 3 and w.endswith("s"):
+        bases.add(w[:-1])
+    salida = set()
+    for b in bases:
+        salida.add(b)
+        if len(b) > 4 and b[-1] in "oa":
+            b = b[:-1]
+            salida.add(b)
+        for suf in ("cion", "sion", "miento", "iendo", "ando", "ado", "ido", "ar", "er", "ir", "an", "en", "a", "e", "o"):
+            if len(b) - len(suf) >= 4 and b.endswith(suf):
+                raiz = b[: -len(suf)]
+                salida.add(raiz)
+                # «modificación» -> «modifica» -> «modific», como «modifica».
+                if len(raiz) > 4 and raiz[-1] in "oa":
+                    salida.add(raiz[:-1])
+    return {x for x in salida if len(x) >= 4} or {_normalizar(palabra)}
+
+
+def _palabras(t: str) -> list[str]:
+    import re
+    return re.findall(r"[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+", t)
+
+
+def _palabras_clave(corto: str) -> list[str]:
+    return [w for w in _palabras(corto) if _normalizar(w) not in _VACIAS and len(w) > 2]
+
+
+def _aparece(palabra: str, oficial: str) -> bool:
+    raices = _raices(palabra)
+    return any(raices & _raices(w) for w in _palabras(oficial))

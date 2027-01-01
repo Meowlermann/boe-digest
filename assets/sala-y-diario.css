@@ -2433,3 +2433,13 @@ body.sd {
     padding-top: var(--sd-sp-4);
   }
 }
+
+/* ---------------------------------------- Fase 3 v4: informe 106 */
+
+/* A 768 px la leyenda y la nota se alinean con la barra de colores y el diario (32 px). */
+@media (min-width: 768px) and (max-width: 1039px) {
+  .sd-portada .sd-sala-leyenda-bloque {
+    padding-left: var(--sd-sp-8);
+    padding-right: var(--sd-sp-8);
+  }
+}

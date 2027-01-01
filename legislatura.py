@@ -164,8 +164,10 @@ def pie_hemiciclo_portada(con_dp: bool, valor: str | None = None) -> str | None:
     if disuelta(valor):
         return ("Cortes disueltas: en color, los miembros de la Diputación Permanente, que ejerce "
                 "las funciones del Congreso hasta que se constituya la nueva Cámara.")
-    return (f"Archivo de la {LEG_NOMBRE}: en color, los miembros de la Diputación Permanente, que ejerció "
-            f"las funciones del Congreso mientras las Cortes estuvieron disueltas.")
+    # El hemiciclo colorea cada escaño con su grupo parlamentario: el color no
+    # señala a la Diputación Permanente.
+    return (f"Archivo de la {LEG_NOMBRE}. Cada punto es un escaño, con el color de su grupo "
+            f"parlamentario; la colocación es ilustrativa")
 
 
 def rotulo_archivo_portada(valor: str | None = None) -> str:

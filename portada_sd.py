@@ -60,34 +60,6 @@ _MESES_ES = (
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
 _RE_FECHA_BOE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
-_RE_RDL_PREFIJO_FECHA = re.compile(
-    r"^Real Decreto-ley\s+\d+/\d{4},\s*de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?,\s*",
-    re.I,
-)
-_RE_RDL_CONECTOR = re.compile(r"^(?:por el que|por la que)\s+se\s+", re.I)
-_RE_RDL_PREF = re.compile(
-    r"^Real Decreto-ley\s+\d+/\d{4}(?:,\s*de\s+\d+\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?)?,?\s*",
-    re.I,
-)
-_RE_RDL_APROB = re.compile(
-    r",?\s*aprobad[oa]s?\s+por\s+(?:el\s+)?Real Decreto Legislativo\s+\d+/\d{4}"
-    r"(?:,\s*de\s+\d+\s+de\s+[a-záéíóúñ]+)?,?",
-    re.I,
-)
-_RE_RDL_TREF = re.compile(r"\bel texto refundido de la Ley del\s+", re.I)
-_RE_RDL_BOILER = re.compile(
-    r"^(?:"
-    r"por el que se (?:modifican?|aprueban?|adoptan?|establecen?|prorrogan?|regulan?|actualizan?|crean?|declaran?)\s+"
-    r"(?:para \d{4}\s+)?(?:la aplicación del?\s+|el |la |los |las )?"
-    r"|de medidas (?:urgentes )?(?:en materia de |para (?:el |la |los |las )?|de )?"
-    r"|para (?:el |la |los |las )?"
-    r"|de "
-    r")",
-    re.I,
-)
-_PREPOS_FINAL = {"de", "del", "en", "el", "la", "los", "las", "y", "e", "o", "u", "a", "al", "por", "para", "con", "sin", "sobre", "entre"}
-
-
 def _fecha_boe(texto: str) -> tuple[int, int, int] | None:
     m = _RE_FECHA_BOE.search(str(texto or ""))
     if not m:
@@ -116,142 +88,22 @@ def rango_fechas_decretos(decretos: list[dict]) -> str:
     )
 
 
-_LIMITE_TITULO_CORTO = 170
-_RE_FECHA_TRAS_COMA = re.compile(r"^\s*de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+", re.I)
+def titulo_panel_rdl(r: dict) -> str:
+    """Texto del título en el panel de decretos-ley de la portada del rediseño.
 
-
-def _limites_naturales(t: str) -> list[int]:
-    """Posiciones de corte que dejan una frase entera: coma (no la de una fecha),
-    punto y coma, « y », « e » o « para »."""
-    cortes = set()
-    for m in re.finditer(r"[,;]", t):
-        if m.group(0) == "," and _RE_FECHA_TRAS_COMA.match(t[m.end():]):
-            continue
-        cortes.add(m.start())
-    for m in re.finditer(r"\s(?:y|e)\s", t):
-        # «entre el 28 de octubre y el 4 de noviembre»: la «y» une fechas, no frases.
-        if re.match(r"(?:el|la|los|las)?\s*\d", t[m.end():]):
-            continue
-        # Solo separa frases si lo que sigue empieza otra cláusula o complemento.
-        if not re.match(r"(?:el|la|los|las|de|del|se|por|para|otras|otros|medidas)\b", t[m.end():], re.I):
-            continue
-        cortes.add(m.start())
-    for m in re.finditer(r"\spara\s", t):
-        cortes.add(m.start())
-    return sorted(c for c in cortes if c > 0)
-
-
-_LIMITE_PRIMERA_COMA = 120
-_RE_RDL_PREPOSICION_INICIAL = re.compile(r"^(?:de|del|sobre)\s+", re.I)
-_FINAL_INCOMPLETO = _PREPOS_FINAL | {
-    "ni", "que", "se", "según", "mediante", "contra", "desde", "hasta",
-    "durante", "tras", "como", "así", "un", "una", "unos", "unas", "su", "sus",
-}
-_FORMA_SOCIETARIA = re.compile(r"^\s*(?:S\.\s?A\.|S\.\s?L\.|S\.\s?M\.\s?E\.|S\.\s?Coop\.)", re.I)
-
-
-def _primer_tramo_completo(t: str) -> str:
-    """Lo anterior a la primera coma, si forma por sí solo una frase completa."""
-    m = re.search(r",(?!\d)", t)  # no parte números decimales
-    if not m:
-        return ""
-    izq, der = t[:m.start()].strip(), t[m.end():].strip()
-    palabras = izq.split()
-    if len(palabras) < 4 or not der:
-        return ""
-    if palabras[-1].lower() in _FINAL_INCOMPLETO:
-        return ""
-    # La fecha de una ley o la forma de una sociedad pertenecen al nombre anterior.
-    if _RE_FECHA_TRAS_COMA.match(der) or _FORMA_SOCIETARIA.match(der):
-        return ""
-    if izq.count("(") != izq.count(")") or izq.count("«") != izq.count("»"):
-        return ""
-    return izq
-
-
-_VERBOS_RDL_SINGULAR = {
-    "modifican": "modifica",
-    "adoptan": "adopta",
-    "aprueban": "aprueba",
-    "establecen": "establece",
-    "prorrogan": "prorroga",
-    "regulan": "regula",
-}
-_RE_RDL_SEGUNDO_ASUNTO = re.compile(r"[\s,]+y\s+por\s+(?:el|la)\s+que\s+se\s+", re.I)
-
-
-def _verbo_activo_singular(t: str) -> str:
-    """Lee el verbo inicial (y los coordinados con él) en singular: el RDL actúa."""
-    formas = set(_VERBOS_RDL_SINGULAR) | set(_VERBOS_RDL_SINGULAR.values())
-    m = re.match(r"^([^\W\d_]+)(?=\s|$)", t)
-    if not m or m.group(1).lower() not in formas:
-        return t
-    inicial = m.group(1)
-    salida = _VERBOS_RDL_SINGULAR.get(inicial.lower(), inicial)
-    resto = t[m.end():]
-    while True:
-        c = re.match(r"^(\s+y\s+)(?:se\s+)?([^\W\d_]+)(?=\s|$)", resto, re.I)
-        if not c or c.group(2).lower() not in formas:
-            break
-        segundo = c.group(2)
-        salida += c.group(1) + _VERBOS_RDL_SINGULAR.get(segundo.lower(), segundo)
-        resto = resto[c.end():]
-    return salida + resto
-
-
-def _titulo_corto_rdl_original(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
-    """Título breve determinista: «RDL N/AAAA: » + el asunto del título oficial,
-    sin el prefijo «Real Decreto-ley N/AAAA, de …,» ni «por el que se», y sin la
-    preposición inicial «de», «del» o «sobre».
-
-    Si el asunto supera unos 120 caracteres, se corta en la primera coma cuando lo
-    anterior es una frase completa. Si no, y supera max_len, se corta solo en otro
-    límite natural (coma, «y», «para»), sin puntos suspensivos. Nunca añade palabras."""
-    m = re.search(r"(\d+/\d{4})", str(numero or ""))
-    pref = f"RDL {m.group(1)}" if m else str(numero or "RDL").strip()
-    t = " ".join(str(titulo or "").split()).rstrip(".")
-    t = _RE_RDL_PREFIJO_FECHA.sub("", t, count=1).strip()
-    t = t[:_RE_RDL_SEGUNDO_ASUNTO.search(t).start()].strip() if _RE_RDL_SEGUNDO_ASUNTO.search(t) else t
-    t = _RE_RDL_CONECTOR.sub("", t, count=1).strip()
-    t = re.sub(r"\s+,", ",", t).strip(" ,;.")
-    t = _RE_RDL_PREPOSICION_INICIAL.sub("", t, count=1).strip()
-    if not t:
-        return pref
-    if len(t) > _LIMITE_PRIMERA_COMA:
-        primero = _primer_tramo_completo(t)
-        if primero:
-            return f"{pref}: {primero}"
-    if len(t) > max_len:
-        cortes = [c for c in _limites_naturales(t) if c <= max_len]
-        # No dejar la frase colgando en una conjunción o preposición.
-        cortes = [c for c in cortes
-                  if t[:c].rstrip(" ,;:").split()[-1].lower() not in _PREPOS_FINAL]
-        if cortes:
-            corte = cortes[-1]
-            # Si el último tramo empieza por «y»/«e», es un complemento que
-            # necesita lo que sigue: se corta antes de esa conjunción.
-            previos = [c for c in _limites_naturales(t) if c < corte]
-            inicio = (previos[-1] + 1) if previos else 0
-            tramo = t[inicio:corte].lstrip(" ,;: ")
-            if tramo.lower().startswith(("y ", "e ")):
-                corte = previos[-1] if previos else corte
-            t = t[:corte].rstrip(" ,;:")
-    return f"{pref}: {t}"
-
-
-def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
-    """Título breve: se queda con el primer asunto y, si el título oficial dice
-    «por el que se …», pone el verbo inicial en singular activo mediante una tabla cerrada."""
-    corto = _titulo_corto_rdl_original(numero, titulo, max_len)
-    oficial = _RE_RDL_PREFIJO_FECHA.sub("", " ".join(str(titulo or "").split()), count=1).strip()
-    if ": " in corto and _RE_RDL_CONECTOR.match(oficial):
-        pref, asunto = corto.split(": ", 1)
-        return f"{pref}: {_verbo_activo_singular(asunto)}"
-    return corto
+    Usa el «titulo_corto» escrito a mano en curated/decretos_ley.json, precedido de
+    «RDL N/AAAA: ». Si falta, muestra el título oficial completo. No recorta nada."""
+    numero = str(r.get("numero") or "")
+    corto = " ".join(str(r.get("titulo_corto") or "").split())
+    if not corto:
+        return " ".join(str(r.get("titulo") or "").split())
+    m = re.search(r"(\d+/\d{4})", numero)
+    pref = f"RDL {m.group(1)}" if m else (numero.strip() or "RDL")
+    return f"{pref}: {corto}"
 
 
 def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, norma_url, visibles_n: int = 3) -> str:
-    """Bloque compacto de decretos-ley para la portada Sala y diario (3 visibles, títulos cortos deterministas)."""
+    """Bloque compacto de decretos-ley para la portada Sala y diario (3 visibles, títulos cortos escritos a mano)."""
     if not datos or not datos.get("decretos"):
         return ""
     import decretos_ley as dl
@@ -294,7 +146,7 @@ def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, nor
             if destino
             else f'<span class="dl-estado dl-sin">{_esc(texto)}</span>'
         )
-        corto = titulo_corto_rdl(r.get("numero") or "", r.get("titulo") or "")
+        corto = titulo_panel_rdl(r)
         tit_html = f'<a class="sd-dl-a" href="{_attr(norma)}">{_esc(corto)}</a>' if norma else _esc(corto)
         boe_txt = f'<span class="dl-boe">{_esc(r["boe"])}</span>' if r.get("boe") else ""
         detalle_lit = dl._detalle(r, fuente)
@@ -516,6 +368,11 @@ def _piezas_unicas(stories: list[dict]) -> list[tuple[int, dict]]:
     return salida
 
 
+NOTA_HEMICICLO_PORTADA = (
+    "Archivo de la XV Legislatura. Cada punto es un escaño, con el color de su grupo parlamentario; la colocación es ilustrativa"
+)
+
+
 def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
     """Panel izquierdo de la portada: El hemiciclo (SVG provisional en fase 3)."""
     try:
@@ -588,16 +445,10 @@ def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
         for g in orden
     )
 
-    try:
-        dp = cd.diputacion_permanente(congreso_estado) if congreso_estado else None
-        pie_leg = legislatura.pie_hemiciclo_portada(bool(dp))
-    except Exception:                                         # noqa: BLE001
-        pie_leg = None
-
-    nota_ilustrativa = (
-        pie_leg
-        or f"XV legislatura · Colocación ilustrativa por grupo parlamentario ({total} escaños según composición oficial)."
-    )
+    # El hemiciclo de la portada colorea cada escaño con su grupo parlamentario
+    # (la hoja del rediseño no atenúa los escaños «fuera-dp»), así que la nota
+    # no puede decir que el color señale a la Diputación Permanente.
+    nota_ilustrativa = NOTA_HEMICICLO_PORTADA
 
     return (
         '<section class="sd-sala-panel" aria-labelledby="h-sala">'
