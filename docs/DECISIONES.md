@@ -153,6 +153,8 @@ Van al final del `<title>`, entre paréntesis y seguidas del número oficial: «
 
 La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones llevan delante «Corrección de errores» o «Corrección».
 
+- **Ajustes informe 101 en portada (2027-01-01):** en móvil se compacta la sala en una línea («Archivo / XV» + «El hemiciclo» + «Explorar grupos») con el SVG reducido y la leyenda completa debajo del diario para que la fecha y el titular principal completo queden por encima de la barra fija a 360×800 y 375×812; en escritorio se reparten los bloques (izquierda: BOE en 2 columnas, «Lo que te cambia», 3 decretos-ley con título corto determinista y «Lo más consultado» con 4; derecha: Las Cortes, votaciones, 3 diputados destacados y buscador) con diferencia entre columnas de 179 px (≤ 200 px); en móvil se intercalan mediante display: contents + order sin duplicar HTML (altura a 360 px: 8.269 px ≤ 9.113 px). La nota ilustrativa sube a #33352E en modo claro (> 9:1), se oculta .leg-corta en la banda XVI, se calcula en lenguaje llano el rango de fechas de los decretos-ley desde el BOE real, se blindan las flechas con .sd-no-partir en .sd, se elimina el punto suelto de .vt-pie, se amplía el degradado derecho de la navegación móvil y se agrupa «Ayer» con «Archivo» en una sola fila a 768 px. No se añade «3,5 %» en «Pensiones 2027» porque cifras_clave.py solo renderiza y no aporta esa cifra.
+
 ## Rigor de las cifras de la portada (2026-12-30, actualizado 2026-12-31)
 
 - **Regla:** ninguna cifra lleva una etiqueta que no corresponda a su origen. No se muestra un total acumulado bajo una etiqueta con «hoy». Si el sumario del BOE leído es anterior a la edición, las cifras diarias se muestran sin «hoy».

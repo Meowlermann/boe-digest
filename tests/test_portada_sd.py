@@ -163,5 +163,109 @@ class PortadaSalaYDiario(unittest.TestCase):
         self.assertIn("text-transform: none;", css)
         self.assertNotIn(".sd-lead-h { text-transform: uppercase", css)
 
+    def test_decretos_cortos_y_rango_fechas_en_llano(self):
+        datos = {
+            "decretos": [
+                {
+                    "numero": "Real Decreto-ley 42/2026",
+                    "boe": "BOE núm. 293, de 25/11/2026",
+                    "id_boe": "BOE-A-2026-25000",
+                    "estado": "Convalidado",
+                    "estado_campo": "Resultado tramitación",
+                    "organo": "Pleno",
+                    "expediente": "130/000099",
+                    "titulo": (
+                        "Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican "
+                        "el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por "
+                        "el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de "
+                        "la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto "
+                        "Legislativo 5/2015, de 30 de octubre, en materia de permisos."
+                    ),
+                },
+                {
+                    "numero": "Real Decreto-ley 14/2026",
+                    "boe": "BOE núm. 141, de 10/06/2026",
+                    "id_boe": "BOE-A-2026-12516",
+                    "estado": "Convalidado",
+                    "estado_campo": "Resultado tramitación",
+                    "organo": "Pleno",
+                    "expediente": "130/000045",
+                    "titulo": "Real Decreto-ley 14/2026, de 9 de junio, de medidas de promoción del transporte.",
+                },
+                {
+                    "numero": "Real Decreto-ley 43/2026",
+                    "boe": "BOE núm. 293, de 25/11/2026",
+                    "id_boe": "BOE-A-2026-25001",
+                    "estado": "Derogado",
+                    "estado_campo": "Resultado tramitación",
+                    "organo": "Pleno",
+                    "expediente": "130/000100",
+                    "titulo": "Real Decreto-ley 43/2026, de 24 de noviembre, de medidas tributarias.",
+                },
+                {
+                    "numero": "Real Decreto-ley 44/2026",
+                    "boe": "BOE núm. 293, de 25/11/2026",
+                    "id_boe": "BOE-A-2026-25002",
+                    "estado": "Convalidado",
+                    "estado_campo": "Resultado tramitación",
+                    "organo": "Pleno",
+                    "expediente": "130/000101",
+                    "titulo": "Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de crédito.",
+                },
+            ]
+        }
+        h = portada_sd.render_decretos_sd(datos, {}, lambda u: "", lambda i: f"/normas/{i}.html")
+        soup = BeautifulSoup(h, "html.parser")
+        self.assertIn("del 10 de junio al 25 de noviembre de 2026", h)
+        self.assertNotIn("Desde el 14/2026", h)
+        visibles = soup.select(".sd-dl-panel > ul.dl-lista > li.sd-dl-fila")
+        self.assertEqual(len(visibles), 3)
+        self.assertIn("Los 1 anteriores", h)
+        corto42 = portada_sd.titulo_corto_rdl(datos["decretos"][0]["numero"], datos["decretos"][0]["titulo"])
+        self.assertTrue(corto42.startswith("RDL 42/2026: Estatuto de los Trabajadores y EBEP"))
+        self.assertEqual(portada_sd.rango_fechas_decretos([{"numero": "Real Decreto-ley 1/2026"}]), "")
+
+    def test_topes_diputados_consultado_flechas_y_sin_punto_suelto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / "parlamento.json").write_text(
+                json.dumps({"diputados": [
+                    {"n": f"Diputado {i}", "s": f"dip-{i}", "g": "PP", "c": "28", "iv": 50 - i}
+                    for i in range(6)
+                ]}),
+                encoding="utf-8",
+            )
+            (d / "ultimas-votaciones.html").write_text(
+                '<ul class="vt-filas"></ul><p class="vt-pie">'
+                '<a class="vt-a" href="/votaciones/1.html">Ver qué votó cada diputado&nbsp;→</a> · '
+                '<a class="vt-a" href="/votaciones/">Todas las votaciones&nbsp;→</a></p>',
+                encoding="utf-8",
+            )
+            cortes = portada_sd.render_cortes_rail_sd(
+                {"id": "2026-12-31"}, "ediciones/2026-12-31.html", "31 DIC.", datos_dir=d,
+            )
+        s_cor = BeautifulSoup(cortes, "html.parser")
+        self.assertEqual(len(s_cor.select(".sd-dip-lista li")), 3)
+        self.assertNotIn("·", s_cor.select_one(".vt-pie").get_text())
+        self.assertIn("sd-no-partir", cortes)
+
+        destacados = [
+            {"titulo": f"Enlace {i}", "href": f"/x{i}/", "descripcion": "Desc"}
+            for i in range(6)
+        ]
+        boe = portada_sd.render_boe_detalle_sd(
+            {"id": "2026-12-31", "boe": {"stories": []}},
+            "ediciones/2026-12-31.html",
+            "31 de diciembre de 2026",
+            set(),
+            destacados=destacados,
+        )
+        s_boe = BeautifulSoup(boe, "html.parser")
+        self.assertEqual(len(s_boe.select(".sd-cons-lista li")), 4)
+        css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
+        self.assertIn(".sd-portada .leg-corta", css)
+        self.assertIn(".sd .sd-no-partir", css)
+
+
 if __name__ == "__main__":
     unittest.main()

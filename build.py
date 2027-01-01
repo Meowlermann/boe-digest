@@ -3031,6 +3031,36 @@ def render_decretos_ley_ssr(dias: list | None = None) -> str:
     return dl.panel_html(dl.completar_con_ediciones(dl.cargar(), dias or []), vr.cargar(), votacion, norma)
 
 
+def render_decretos_ley_sd_ssr(dias: list | None = None) -> str:
+    """Versión compacta del panel de decretos-ley para la portada Sala y diario."""
+    try:
+        import decretos_ley as dl
+        import portada_sd as _portada_sd
+        import votos_rdl as vr
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"decretos-ley sd: panel no generado ({exc})")
+        return ""
+    det = CONGRESO_ESTADO.get("detalle") or {}
+
+    def votacion(url_json: str) -> str:
+        d = det.get(url_json)
+        return ("/votaciones/" + pagina_votacion(d)) if d else url_json
+
+    en_sitio = {ref_norma(s) for d in (dias or []) for s in ((d.get("boe") or {}).get("stories") or [])}
+
+    def norma(ident: str) -> str:
+        if not RE_REF_BOE.fullmatch(ident or ""):
+            return ""
+        return f"/normas/{ident}.html" if ident in en_sitio else f"https://www.boe.es/diario_boe/txt.php?id={ident}"
+
+    return _portada_sd.render_decretos_sd(
+        dl.completar_con_ediciones(dl.cargar(), dias or []),
+        vr.cargar(),
+        votacion,
+        norma,
+    )
+
+
 def render_scoreboard_ssr(day: dict) -> tuple[bool, str]:
     sb = (day.get("cortes", {}) or {}).get("scoreboard")
     if not sb or not sb.get("rows"):
@@ -4436,11 +4466,12 @@ def renderizar_index(dias: list[dict]) -> None:
             day0, permalink, _fecha_larga, _mostradas,
             cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de,
             nomb_html=_sd_nomb, temas=_temas,
+            decretos_html=render_decretos_ley_sd_ssr(dias),
+            destacados=_destacados,
         ),
         "SD_CORTES": _portada_sd.render_cortes_rail_sd(
             day0, permalink, _portada.fecha_corta_cabecera(day0["id"]).upper(),
-            datos_dir=DATOS_DIR, decretos_html=render_decretos_ley_ssr(dias),
-            destacados=_destacados, banda_leg_html=_sd_banda_leg,
+            datos_dir=DATOS_DIR, banda_leg_html=_sd_banda_leg,
             campana_html="", nombre_circ_fn=nombre_circunscripcion,
         ),
         "PIE_MATERIAS": pie_materias(),

@@ -44,6 +44,173 @@ def _esc(s) -> str:
 def _attr(s) -> str:
     return html_mod.escape(str(s or ""), quote=True)
 
+def _enlazar_flecha(texto: str, flecha: str = "→") -> str:
+    """Une la última palabra con la flecha mediante espacio irrompible y nowrap."""
+    partes = str(texto or "").rsplit(" ", 1)
+    if len(partes) == 2:
+        return (
+            f'<span>{_esc(partes[0])} '
+            f'<span class="sd-no-partir">{_esc(partes[1])}&nbsp;<span aria-hidden="true">{flecha}</span></span></span>'
+        )
+    return f'<span class="sd-no-partir">{_esc(texto)}&nbsp;<span aria-hidden="true">{flecha}</span></span>'
+
+
+_MESES_ES = (
+    "", "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+_RE_FECHA_BOE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+_RE_RDL_PREF = re.compile(
+    r"^Real Decreto-ley\s+\d+/\d{4}(?:,\s*de\s+\d+\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?)?,?\s*",
+    re.I,
+)
+_RE_RDL_APROB = re.compile(
+    r",?\s*aprobad[oa]s?\s+por\s+(?:el\s+)?Real Decreto Legislativo\s+\d+/\d{4}"
+    r"(?:,\s*de\s+\d+\s+de\s+[a-záéíóúñ]+)?,?",
+    re.I,
+)
+_RE_RDL_TREF = re.compile(r"\bel texto refundido de la Ley del\s+", re.I)
+_RE_RDL_BOILER = re.compile(
+    r"^(?:"
+    r"por el que se (?:modifican?|aprueban?|adoptan?|establecen?|prorrogan?|regulan?|actualizan?|crean?|declaran?)\s+"
+    r"(?:para \d{4}\s+)?(?:la aplicación del?\s+|el |la |los |las )?"
+    r"|de medidas (?:urgentes )?(?:en materia de |para (?:el |la |los |las )?|de )?"
+    r"|para (?:el |la |los |las )?"
+    r"|de "
+    r")",
+    re.I,
+)
+_PREPOS_FINAL = {"de", "del", "en", "el", "la", "los", "las", "y", "e", "o", "u", "a", "al", "por", "para", "con", "sin", "sobre", "entre"}
+
+
+def _fecha_boe(texto: str) -> tuple[int, int, int] | None:
+    m = _RE_FECHA_BOE.search(str(texto or ""))
+    if not m:
+        return None
+    d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if not (1 <= mo <= 12 and 1 <= d <= 31):
+        return None
+    return (y, mo, d)
+
+
+def rango_fechas_decretos(decretos: list[dict]) -> str:
+    """Rango de fechas en lenguaje llano a partir del campo BOE real, o '' si no hay datos."""
+    fechas = [f for f in (_fecha_boe(r.get("boe") or "") for r in (decretos or [])) if f]
+    if not fechas:
+        return ""
+    a, b = min(fechas), max(fechas)
+    if a == b:
+        return f"Publicado en el BOE el {a[2]} de {_MESES_ES[a[1]]} de {a[0]}."
+    if a[0] == b[0] and a[1] == b[1]:
+        return f"Publicados en el BOE del {a[2]} al {b[2]} de {_MESES_ES[a[1]]} de {a[0]}."
+    if a[0] == b[0]:
+        return f"Publicados en el BOE del {a[2]} de {_MESES_ES[a[1]]} al {b[2]} de {_MESES_ES[b[1]]} de {a[0]}."
+    return (
+        f"Publicados en el BOE del {a[2]} de {_MESES_ES[a[1]]} de {a[0]} "
+        f"al {b[2]} de {_MESES_ES[b[1]]} de {b[0]}."
+    )
+
+
+def titulo_corto_rdl(numero: str, titulo: str, max_len: int = 72) -> str:
+    """Deriva de forma 100 % determinista un título corto a partir del título oficial del BOE."""
+    m = re.search(r"(\d+/\d{4})", str(numero or ""))
+    pref = f"RDL {m.group(1)}" if m else str(numero or "RDL").strip()
+    t = " ".join(str(titulo or "").split()).rstrip(".")
+    t = _RE_RDL_PREF.sub("", t, count=1).strip()
+    t = _RE_RDL_APROB.sub("", t)
+    t = _RE_RDL_TREF.sub("", t)
+    t = re.sub(r"\bEstatuto Básico del Empleado Público\b", "EBEP", t)
+    t = _RE_RDL_BOILER.sub("", t, count=1).strip()
+    t = re.sub(r"\s+,", ",", t)
+    t = re.sub(r"\s{2,}", " ", t).strip(" ,;.")
+    if not t:
+        return pref
+    t = t[0].upper() + t[1:]
+    if len(t) > max_len:
+        palabras = t[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:").split()
+        while len(palabras) > 3 and palabras[-1].lower().rstrip(",;:") in _PREPOS_FINAL:
+            palabras.pop()
+        t = " ".join(palabras).rstrip(" ,;:") + "…"
+    return f"{pref}: {t}"
+
+
+def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, norma_url, visibles_n: int = 3) -> str:
+    """Bloque compacto de decretos-ley para la portada Sala y diario (3 visibles, títulos cortos deterministas)."""
+    if not datos or not datos.get("decretos"):
+        return ""
+    import decretos_ley as dl
+
+    por_num = {}
+    for v in (votos or {}).get("votaciones") or []:
+        m = dl.RE_NUM.match(v.get("texto") or "")
+        if m:
+            por_num[m.group(0)] = v
+
+    ordenados = sorted(datos["decretos"], key=lambda r: dl.clave(r["numero"]), reverse=True)
+    rango = rango_fechas_decretos(ordenados)
+    organo = (
+        "el Congreso (con las Cortes disueltas, su Diputación Permanente)"
+        if legislatura.disuelta()
+        else "el Pleno del Congreso"
+    )
+    nota_partes = [
+        f"Qué ha pasado con cada decreto-ley: {organo} tiene que convalidarlo o derogarlo."
+    ]
+    if rango:
+        nota_partes.append(rango)
+    nota_txt = " ".join(nota_partes)
+
+    def _fila_sd(r: dict) -> str:
+        texto, fuente = dl.etiqueta(r)
+        v = por_num.get(r["numero"])
+        vot = votacion_url(v["json"]) if v else ""
+        norma = norma_url(r.get("id_boe") or "")
+        if vot:
+            destino = vot
+        elif fuente == "expediente":
+            destino = dl.EXPTE_URL.format(expte=r["expediente"])
+        elif fuente == "resolucion":
+            destino = dl.BOE_URL.format(id=r["resolucion"]["id"])
+        else:
+            destino = ""
+        estado = (
+            f'<a class="dl-estado" href="{_attr(destino)}">{_esc(texto)}</a>'
+            if destino
+            else f'<span class="dl-estado dl-sin">{_esc(texto)}</span>'
+        )
+        corto = titulo_corto_rdl(r.get("numero") or "", r.get("titulo") or "")
+        tit_html = f'<a class="sd-dl-a" href="{_attr(norma)}">{_esc(corto)}</a>' if norma else _esc(corto)
+        boe_txt = f'<span class="dl-boe">{_esc(r["boe"])}</span>' if r.get("boe") else ""
+        detalle_lit = dl._detalle(r, fuente)
+        return (
+            '<li class="dl-fila sd-dl-fila">'
+            f'<p class="dl-tit sd-dl-tit">{tit_html}</p>'
+            f'<p class="dl-est sd-dl-est">{estado}' + (f' · {boe_txt}' if boe_txt else '') + '</p>'
+            '<details class="sd-dl-det">'
+            '<summary>Título oficial y fuente</summary>'
+            f'<p class="sd-dl-oficial">{_esc(r.get("titulo") or "")}</p>'
+            f'<p class="dl-lit">{detalle_lit}</p>'
+            '</details>'
+            '</li>'
+        )
+
+    filas = [_fila_sd(r) for r in ordenados]
+    visibles, resto = filas[:visibles_n], filas[visibles_n:]
+    return (
+        '<div class="dl-panel sd-dl-panel" id="decretos-ley">'
+        '<h3 class="sd-rail-h">Decretos-ley: qué ha pasado con cada uno</h3>'
+        f'<p class="dl-nota">{_esc(nota_txt)} '
+        f'<a class="sd-inline-a" href="/diputados/#circunscripciones">{_enlazar_flecha("¿Quién votó qué en tu provincia?")}</a></p>'
+        f'<ul class="dl-lista">{"".join(visibles)}</ul>'
+        + (
+            f'<details class="dl-mas"><summary>Los {len(resto)} anteriores</summary>'
+            f'<ul class="dl-lista">{"".join(resto)}</ul></details>'
+            if resto
+            else ""
+        )
+        + '</div>'
+    )
+
 
 def _clave_pieza(st: dict, idx: int) -> str:
     boe_id = str(st.get("boe_id") or st.get("boeId") or st.get("id") or "").strip()
@@ -319,27 +486,29 @@ def render_sala_sd(datos_dir: pathlib.Path, congreso_estado=None) -> str:
     return (
         '<section class="sd-sala-panel" aria-labelledby="h-sala">'
         '<div class="sd-sala-top">'
-        '<div>'
-        '<p class="sd-eyebrow sd-eyebrow-marca"><span class="sd-punto" aria-hidden="true"></span>Archivo / XV legislatura</p>'
+        '<div class="sd-sala-cab-lin">'
+        '<p class="sd-eyebrow sd-eyebrow-marca"><span class="sd-punto" aria-hidden="true"></span>Archivo / XV<span class="sd-sala-leg-larga"> legislatura</span></p>'
         '<h1 id="h-sala" class="sd-sala-h">El hemiciclo</h1>'
         '</div>'
-        '<a class="sd-btn sd-sala-btn" href="/diputados/">Explorar grupos&nbsp;<span aria-hidden="true">›</span></a>'
+        f'<a class="sd-btn sd-sala-btn" href="/diputados/">{_enlazar_flecha("Explorar grupos", "›")}</a>'
         '</div>'
         '<div class="sd-sala-escena">'
         f'<div class="sd-hemi-marco">{hemi}'
         '<div id="hemiciclo-app" data-src="datos/parlamento.json" data-base="diputados/" data-compacto></div>'
         '</div>'
         '</div>'
-        '<div class="sd-sala-pie">'
+        '<div class="sd-sala-barra-wrap">'
         f'<div class="sd-g-barra" role="img" aria-label="Reparto de los {total} escaños por grupo parlamentario">{barra}</div>'
+        '</div>'
+        '</section>'
+        '<div class="sd-sala-leyenda-bloque" aria-label="Leyenda del hemiciclo">'
         f'<ul class="sd-g-leyenda" aria-label="Todos los grupos parlamentarios">{leyenda}</ul>'
         '<div class="sd-sala-acciones">'
         f'<p class="sd-sala-nota">{_esc(nota_ilustrativa)}</p>'
-        '<a class="sd-enlace-dir" href="/diputados/">Los 350 diputados, uno a uno&nbsp;<span aria-hidden="true">→</span></a>'
-        '</div>'
+        f'<a class="sd-enlace-dir" href="/diputados/">{_enlazar_flecha("Los 350 diputados, uno a uno")}</a>'
         '</div>'
         '<script src="assets/parlamento.js" defer></script>'
-        '</section>'
+        '</div>'
     )
 
 
@@ -362,7 +531,7 @@ def render_lector_sd(
             '<section class="sd-lector-panel" aria-labelledby="h-lector">'
             '<div class="sd-lector-top">'
             f'<span class="sd-eyebrow">{_esc(fecha_larga)}</span>'
-            f'<a class="sd-lector-ed" href="{_attr(permalink)}">Edición&nbsp;<span aria-hidden="true">↗</span></a>'
+            f'<a class="sd-lector-ed" href="{_attr(permalink)}">{_enlazar_flecha("Edición", "↗")}</a>'
             '</div>'
             '<hr class="sd-lector-regla">'
             '<h2 id="h-lector" class="sd-lead-h">Sin disposiciones destacadas hoy</h2>'
@@ -400,14 +569,14 @@ def render_lector_sd(
         '<section class="sd-lector-panel" aria-labelledby="h-lector">'
         '<div class="sd-lector-top">'
         f'<span class="sd-eyebrow">{_esc(fecha_larga)}</span>'
-        f'<a class="sd-lector-ed" href="{_attr(permalink)}">Edición&nbsp;<span aria-hidden="true">↗</span></a>'
+        f'<a class="sd-lector-ed" href="{_attr(permalink)}">{_enlazar_flecha("Edición", "↗")}</a>'
         '</div>'
         '<hr class="sd-lector-regla">'
         '<article class="sd-lead">'
         f'<p class="sd-kicker">{_esc(lead_kicker)}</p>'
         f'<h2 id="h-lector" class="sd-lead-h"><a href="{_attr(lead_href)}">{_esc(_titular_limpio(lead))}</a></h2>'
         + (f'<p class="sd-lead-res">{_esc(lead_res)}</p>' if lead_res else "")
-        + f'<a class="sd-lead-mas" href="{_attr(lead_href)}">Leer noticia&nbsp;<span aria-hidden="true">→</span></a>'
+        + f'<a class="sd-lead-mas" href="{_attr(lead_href)}">{_enlazar_flecha("Leer noticia")}</a>'
         '</article>'
         + "".join(secundarias_html)
         + '<div class="sd-lector-pie">'
@@ -467,7 +636,12 @@ def render_franja_edicion_sd(
         if ayer_id:
             ayer = f'<a class="sd-franja-item" href="ediciones/{_attr(ayer_id)}.html"><span>Ayer</span></a>'
 
-    items.append(ayer + '<a class="sd-franja-item sd-franja-arch" href="/ediciones/"><span>Archivo</span><span aria-hidden="true">↗</span></a>')
+    items.append(
+        '<span class="sd-franja-fin">'
+        + ayer
+        + f'<a class="sd-franja-item sd-franja-arch" href="/ediciones/">{_enlazar_flecha("Archivo", "↗")}</a>'
+        + '</span>'
+    )
     return (
         '<nav class="sd-franja-edicion" aria-label="Resumen de la edición y cifras del día">'
         '<div class="sd-franja-in">'
@@ -487,8 +661,10 @@ def render_boe_detalle_sd(
     ancla_fn=None,
     nomb_html: str = "",
     temas: list[dict] | None = None,
+    decretos_html: str = "",
+    destacados: list[dict] | None = None,
 ) -> str:
-    """Columna izquierda del diario: El BOE en detalle + dossier «Lo que te cambia» + nombramientos."""
+    """Columna izquierda (escritorio) y bloques intercalados (móvil): BOE, dossier, decretos-ley y Lo más consultado."""
     boe = day0.get("boe") or {}
     numero = str(boe.get("numero") or "").strip()
     num_txt = f"N.º {numero}" if numero else "Edición completa"
@@ -496,7 +672,6 @@ def render_boe_detalle_sd(
     unicas = _piezas_unicas(boe.get("stories") or [])
     restantes = [(i, st) for i, st in unicas if _clave_pieza(st, i) not in mostradas]
 
-    # Categorías reales presentes en la edición (solo las que existen en nuestros datos)
     conteo_cat: dict[str, int] = {}
     for _, st in unicas:
         c = str(st.get("cat") or "otros").strip().lower()
@@ -527,14 +702,13 @@ def render_boe_detalle_sd(
             + '</div>'
             f'<h3 class="sd-boe-h"><a href="{_attr(href)}">{_esc(_titular_limpio(st))}</a></h3>'
             + (f'<p class="sd-boe-res">{_esc(res)}</p>' if res else "")
-            + f'<a class="sd-boe-mas" href="{_attr(href)}">Leer más&nbsp;<span aria-hidden="true">→</span></a>'
+            + f'<a class="sd-boe-mas" href="{_attr(href)}">{_enlazar_flecha("Leer más")}</a>'
             '</article>'
         )
 
-    bloque_1 = "".join(_articulo(i, st) for i, st in restantes[:5])
-    bloque_2 = "".join(_articulo(i, st) for i, st in restantes[5:10])
+    bloque_1 = "".join(_articulo(i, st) for i, st in restantes[:4])
+    bloque_2 = "".join(_articulo(i, st) for i, st in restantes[4:6])
 
-    # Dossier editorial «Lo que te cambia» (Pensiones 2027 + guías + empleo) integrado en el flujo
     enlaces_guia = []
     for t in (temas or []):
         enlaces_guia.append(
@@ -554,7 +728,7 @@ def render_boe_detalle_sd(
         '<span class="sd-dossier-f" aria-hidden="true">→</span></a></li>',
     ])
     dossier = (
-        '<aside class="sd-dossier" aria-labelledby="h-dossier">'
+        '<aside class="sd-bloque sd-b-dossier sd-dossier" aria-labelledby="h-dossier">'
         '<p class="sd-eyebrow sd-eyebrow-marca">Lo que te cambia</p>'
         '<h3 id="h-dossier" class="sd-titular-bloque">Guías prácticas con la norma oficial</h3>'
         f'<ul class="sd-dossier-lista">{"".join(enlaces_guia)}</ul>'
@@ -567,23 +741,70 @@ def render_boe_detalle_sd(
         else ""
     )
 
-    return (
-        '<section class="sd-boe-col" aria-labelledby="h-boe">'
+    sec_boe1 = (
+        '<section class="sd-bloque sd-b-boe1 sd-boe-col" aria-labelledby="h-boe">'
         '<div class="sd-col-top">'
         '<h2 id="h-boe" class="sd-titular-bloque">El BOE en detalle</h2>'
-        f'<a class="sd-col-ed" href="{_attr(permalink)}">{_esc(num_txt)}&nbsp;<span aria-hidden="true">↗</span></a>'
+        f'<a class="sd-col-ed" href="{_attr(permalink)}">{_enlazar_flecha(num_txt, "↗")}</a>'
         '</div>'
         '<hr class="sd-regla-fuerte">'
         f'<nav class="sd-filtros-cat" aria-label="Categorías del día">{"".join(filtros)}</nav>'
         f'<div class="sd-boe-lista">{bloque_1}</div>'
-        f'{dossier}'
+        '</section>'
+    )
+
+    sec_boe2 = (
+        '<section class="sd-bloque sd-b-boe2 sd-boe-col" aria-label="Más disposiciones del BOE">'
         + (f'<div class="sd-boe-lista">{bloque_2}</div>' if bloque_2 else "")
         + '<div class="sd-boe-pie">'
-        f'<a class="sd-btn" href="{_attr(permalink)}">Ver las {len(unicas)} disposiciones del {_esc(fecha_larga)}&nbsp;<span aria-hidden="true">→</span></a>'
+        f'<a class="sd-btn" href="{_attr(permalink)}">{_enlazar_flecha(f"Ver las {len(unicas)} disposiciones del {fecha_larga}")}</a>'
         '</div>'
         f'{nomb_bloque}'
         '</section>'
     )
+
+    sec_decretos = (
+        f'<section class="sd-bloque sd-b-decretos sd-dec-bloque">{decretos_html}</section>'
+        if decretos_html
+        else ""
+    )
+
+    sec_consultado = ""
+    if destacados:
+        filas_c = "".join(
+            f'<li><a class="sd-cons-a" href="{_attr(e["href"])}">'
+            f'<span class="sd-cons-t">{_esc(e["titulo"])}</span>'
+            + (f'<span class="sd-cons-d">{_esc(e["descripcion"])}</span>' if e.get("descripcion") else "")
+            + '</a></li>'
+            for e in destacados[:4]
+        )
+        sec_consultado = (
+            '<section class="sd-bloque sd-b-consultado" id="destacados" aria-labelledby="h-destacados">'
+            '<h3 id="h-destacados" class="sd-rail-h">Lo más consultado</h3>'
+            f'<ul class="sd-cons-lista">{filas_c}</ul>'
+            '</section>'
+        )
+
+    return (
+        '<div class="sd-col-izq">'
+        f'{sec_boe1}'
+        f'{sec_boe2}'
+        f'{dossier}'
+        f'{sec_decretos}'
+        f'{sec_consultado}'
+        '</div>'
+    )
+
+
+def _limpiar_ultimas_votaciones(html_raw: str) -> str:
+    """Quita el punto suelto entre enlaces en .vt-pie y blinda las flechas."""
+    h = re.sub(r"</a>\s*·\s*<a", "</a> <a", html_raw)
+    h = re.sub(
+        r"([^\s<>]+)(?:&nbsp;|\u00a0|\s+)→</a>",
+        r'<span class="sd-no-partir">\1&nbsp;<span aria-hidden="true">→</span></span></a>',
+        h,
+    )
+    return h
 
 
 def render_cortes_rail_sd(
@@ -598,17 +819,18 @@ def render_cortes_rail_sd(
     campana_html: str = "",
     nombre_circ_fn=None,
 ) -> str:
-    """Columna derecha del diario: Las Cortes, votaciones, decretos-ley, diputados, Lo más consultado y buscador."""
+    """Columna derecha (escritorio) y bloques intercalados (móvil): Las Cortes, votaciones, 3 diputados y buscador."""
     try:
-        ultimas_html = (datos_dir / "ultimas-votaciones.html").read_text(encoding="utf-8")
+        ultimas_html = _limpiar_ultimas_votaciones(
+            (datos_dir / "ultimas-votaciones.html").read_text(encoding="utf-8")
+        )
     except Exception:                                         # noqa: BLE001
         ultimas_html = ""
 
-    # Diputados destacados (top 4 por intervenciones reales)
     dip_html = ""
     try:
         parl = json.loads((datos_dir / "parlamento.json").read_text(encoding="utf-8"))
-        dips = sorted(parl.get("diputados") or [], key=lambda d: -(d.get("iv") or 0))[:4]
+        dips = sorted(parl.get("diputados") or [], key=lambda d: -(d.get("iv") or 0))[:3]
         if dips:
             filas = []
             for d in dips:
@@ -621,37 +843,19 @@ def render_cortes_rail_sd(
                     '</a></li>'
                 )
             dip_html = (
-                '<div class="sd-rail-bloque">'
+                '<section class="sd-bloque sd-b-diputados sd-rail-bloque">'
                 '<div class="sd-rail-sub">'
                 '<h3 class="sd-rail-h">Diputados destacados</h3>'
-                '<a class="sd-rail-ver" href="/diputados/">Los 350&nbsp;<span aria-hidden="true">→</span></a>'
+                f'<a class="sd-rail-ver" href="/diputados/">{_enlazar_flecha("Los 350")}</a>'
                 '</div>'
                 f'<ul class="sd-dip-lista">{"".join(filas)}</ul>'
-                '</div>'
+                '</section>'
             )
     except Exception:                                         # noqa: BLE001
         dip_html = ""
 
-    # Lo más consultado (curated/portada_destacados.json vigente)
-    consultado_html = ""
-    if destacados:
-        filas_c = "".join(
-            f'<li><a class="sd-cons-a" href="{_attr(e["href"])}">'
-            f'<span class="sd-cons-t">{_esc(e["titulo"])}</span>'
-            + (f'<span class="sd-cons-d">{_esc(e["descripcion"])}</span>' if e.get("descripcion") else "")
-            + '</a></li>'
-            for e in destacados
-        )
-        consultado_html = (
-            '<div class="sd-rail-bloque" id="destacados">'
-            '<h3 id="h-destacados" class="sd-rail-h">Lo más consultado</h3>'
-            f'<ul class="sd-cons-lista">{filas_c}</ul>'
-            '</div>'
-        )
-
-    # Buscador rápido interno (44 px)
     buscador_html = (
-        '<div class="sd-rail-bloque sd-buscar-bloque">'
+        '<section class="sd-bloque sd-b-buscar sd-rail-bloque sd-buscar-bloque">'
         '<h3 class="sd-rail-h">Buscar en el archivo</h3>'
         '<form class="sd-buscar-form" action="/buscar/" method="get" role="search">'
         '<label class="sd-sr" for="q-portada">Buscar normas, oposiciones o diputados</label>'
@@ -669,30 +873,33 @@ def render_cortes_rail_sd(
         '<a href="/seguimiento/">Seguimiento</a>'
         '<a href="/semana/">Resumen semanal</a>'
         '</p>'
+        '<div class="sd-rail-pie">'
+        f'<a class="sd-enlace-dir" href="{_attr(permalink)}#cortes-1">{_enlazar_flecha("Auditoría completa de la edición")}</a>'
         '</div>'
+        '</section>'
     )
 
-    banda = f'<div class="sd-leg-banda">{banda_leg_html}</div>' if banda_leg_html else ""
+    banda_limpia = re.sub(
+        r"([^\s<>]+)(?:&nbsp;|\u00a0|\s+)→</a>",
+        r'<span class="sd-no-partir">\1&nbsp;<span aria-hidden="true">→</span></span></a>',
+        banda_leg_html or "",
+    )
+    banda = f'<div class="sd-leg-banda">{banda_limpia}</div>' if banda_limpia else ""
     campana = f'<div class="sd-campana">{campana_html}</div>' if campana_html else ""
     vot_bloque = (
         '<div class="sd-rail-bloque sd-vot-bloque">'
         '<div class="sd-rail-sub">'
         '<h3 class="sd-rail-h">Últimas votaciones</h3>'
-        '<a class="sd-rail-ver" href="/votaciones/">Ver todas&nbsp;<span aria-hidden="true">→</span></a>'
+        f'<a class="sd-rail-ver" href="/votaciones/">{_enlazar_flecha("Ver todas")}</a>'
         '</div>'
         f'{ultimas_html}'
         '</div>'
         if ultimas_html
         else ""
     )
-    dec_bloque = (
-        f'<div class="sd-rail-bloque sd-dec-bloque">{decretos_html}</div>'
-        if decretos_html
-        else ""
-    )
 
-    return (
-        '<aside class="sd-cortes-rail" aria-labelledby="h-cortes">'
+    sec_cortes = (
+        '<section class="sd-bloque sd-b-cortes">'
         '<div class="sd-col-top">'
         '<h2 id="h-cortes" class="sd-titular-bloque">Las Cortes</h2>'
         f'<span class="sd-eyebrow">{_esc(fecha_corta)}</span>'
@@ -701,12 +908,13 @@ def render_cortes_rail_sd(
         f'{banda}'
         f'{campana}'
         f'{vot_bloque}'
-        f'{dec_bloque}'
+        '</section>'
+    )
+
+    return (
+        '<aside class="sd-col-der sd-cortes-rail" aria-labelledby="h-cortes">'
+        f'{sec_cortes}'
         f'{dip_html}'
-        f'{consultado_html}'
         f'{buscador_html}'
-        '<div class="sd-rail-pie">'
-        f'<a class="sd-enlace-dir" href="{_attr(permalink)}#cortes-1">Auditoría completa de la edición&nbsp;<span aria-hidden="true">→</span></a>'
-        '</div>'
         '</aside>'
     )
