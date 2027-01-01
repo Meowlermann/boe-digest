@@ -2874,6 +2874,20 @@ def render_boe_stats_ssr(day: dict) -> str:
     return "".join(out)
 
 
+def _cabecera_tarjeta_boe(s: dict, day: dict) -> str:
+    if "headline_fragmento" in s:
+        import titulares_rotos
+        h = s.get("headline") or ""
+        return (
+            f'<h3 class="titular-oficial {titulares_rotos.clase_tamano(h)}">{esc_html(h)}</h3>'
+            f'<p class="standfirst contexto-oficial">{esc_html(contexto_titulo_oficial(s, day))}</p>'
+        )
+    return (
+        f'<h3>{esc_html(s.get("headline"))}</h3>'
+        f'<p class="standfirst">{esc_html(s.get("standfirst"))}</p>'
+    )
+
+
 def render_boe_grid_ssr(day: dict) -> str:
     out = []
     for i, s in enumerate(day.get("boe", {}).get("stories") or []):
@@ -2886,8 +2900,7 @@ def render_boe_grid_ssr(day: dict) -> str:
             f'<article id="{esc_attr(ancla_de(s, i))}" class="story {esc_attr(s.get("size",""))}" '
             f'style="--cat:var(--{cat});--catsoft:var(--{cat}-soft)">'
             f'<div class="kicker"><span class="pill">{icono(cat)}{esc_html(CAT_LABEL.get(cat, "Varios"))}</span></div>'
-            f'<h3>{esc_html(s.get("headline"))}</h3>'
-            f'<p class="standfirst">{esc_html(s.get("standfirst"))}</p>'
+            f'{_cabecera_tarjeta_boe(s, day)}'
             f'{articulo}'
             f'<div class="foot"><span>{esc_html(s.get("dept"))}</span>'
             f'{pie_enlaces_boe(s)}'
@@ -4911,6 +4924,82 @@ def linea_materias_boe(s: dict) -> str:
             + esc_html(" · ".join(ms)) + "</p>")
 
 
+def _buscador_titulo_mixto(dias: list[dict]):
+    """Busca, solo si el título guardado está en mayúsculas, su versión oficial
+    con mayúscula y minúscula: primero en los datos del repositorio y después
+    en la página de texto del BOE permitida por robots.txt."""
+    import titulares_rotos as tr
+    cache: dict[tuple[str, str], str] = {}
+    disco: list | None = None
+
+    def buscar(s: dict, oficial: str) -> str:
+        nonlocal disco
+        ref = ref_norma(s)
+        if not ref:
+            return ""
+        clave = (ref, oficial)
+        if clave in cache:
+            return cache[clave]
+        encontrado = ""
+        fuentes = [dias]
+        for i in range(2):
+            if i == 1:
+                if disco is None:
+                    disco = []
+                    for ruta in sorted(DATA_DIR.glob("*.json")):
+                        try:
+                            d = json.loads(ruta.read_text(encoding="utf-8"))
+                        except (OSError, ValueError):
+                            continue
+                        if isinstance(d, dict):
+                            disco.append(d)
+                fuentes.append(disco)
+            for d in fuentes[i]:
+                for o in ((d.get("boe") or {}).get("stories") or []):
+                    if o.get("ref") == ref:
+                        encontrado = tr.alternativa_mixta(o, oficial)
+                        if encontrado:
+                            break
+                if encontrado:
+                    break
+            if encontrado:
+                break
+        if not encontrado and not SIN_RED:
+            url = f"https://www.boe.es/diario_boe/txt.php?id={ref}"
+            if _boe_permitido(url):
+                try:
+                    respuesta = get(url, tries=1)
+                    if respuesta is not None:
+                        from bs4 import BeautifulSoup
+                        soup = BeautifulSoup(respuesta.content, "html.parser")
+                        nodo = soup.find("h3", class_="documento-tit")
+                        if nodo is not None:
+                            candidato = " ".join(nodo.get_text(" ", strip=True).split())
+                            if tr.es_mixto(candidato):
+                                encontrado = candidato
+                except Exception as exc:                      # noqa: BLE001
+                    log(f"  {ref}: no se pudo leer el título oficial ({exc})")
+        if not encontrado:
+            log(f"  AVISO: {ref} no tiene título oficial en mayúscula y minúscula")
+        cache[clave] = encontrado
+        return encontrado
+
+    return buscar
+
+
+def contexto_titulo_oficial(s: dict, day: dict) -> str:
+    """Organismo y fecha de publicación, tal como constan en los datos."""
+    import indices as ix
+    partes = []
+    dept = s.get("dept") or ""
+    if dept:
+        partes.append(ix.organo(dept, limite=10**6))
+    fecha = fecha_boe_iso(day)
+    if fecha:
+        partes.append(f"Publicado: {fmt_date_es(fecha)}")
+    return " · ".join(partes)
+
+
 def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list[dict]:
     """Una página por disposición del BOE.
 
@@ -4985,7 +5074,20 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     "RELACIONADAS": relacionadas,
                     "RELACIONADAS_HIDDEN": "" if relacionadas else "hidden",
                 }
-                html = _replace_placeholders(plantilla, frag)
+                plantilla_ficha = plantilla
+                if "headline_fragmento" in s:
+                    import titulares_rotos
+                    completo = s["headline"]
+                    frag["HEADLINE"] = esc_html(completo)
+                    frag["STANDFIRST"] = esc_html(contexto_titulo_oficial(s, day))
+                    clase = titulares_rotos.clase_tamano(completo)
+                    plantilla_ficha = plantilla.replace(
+                        '<h1 class="display">',
+                        f'<h1 class="display titular-oficial {clase}">', 1)
+                    plantilla_ficha = plantilla_ficha.replace(
+                        '<p class="entradilla">',
+                        '<p class="entradilla contexto-oficial">', 1)
+                html = _replace_placeholders(plantilla_ficha, frag)
             except Exception as exc:                          # noqa: BLE001
                 log(f"  normas/{ref}.html NO generada: {exc}")
                 continue
@@ -8788,8 +8890,11 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
     # memoria, se sustituyen por el título oficial. Si la redacción en caché
     # ya puso un titular que se sostiene, no se toca.
     import titulares_rotos
-    n_frag = titulares_rotos.corregir_dias(dias, titulo_oficial_de)
-    n_frag += titulares_rotos.corregir_dias(todos, titulo_oficial_de)
+    buscar_mixto = _buscador_titulo_mixto(list(dias) + list(todos))
+    def oficial_exacto(s):
+        return s.get("titulo_oficial") or titulo_oficial_de(s)
+    n_frag = titulares_rotos.corregir_dias(dias, oficial_exacto, buscar_mixto)
+    n_frag += titulares_rotos.corregir_dias(todos, oficial_exacto, buscar_mixto)
     if n_frag:
         log(f"titulares fragmento sustituidos al pintar: {n_frag}")
 
