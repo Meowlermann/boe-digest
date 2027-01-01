@@ -2734,3 +2734,218 @@ a,a:link,a:visited,a:hover,a:focus,a:focus-visible,a:active{text-decoration:none
 @media (max-width:1050px){
  .portada .portada-cifras-nombramientos .cifras-clave[data-n="3"]{grid-template-columns:minmax(0,.76fr) minmax(0,1.32fr) minmax(0,.92fr)}
 }
+
+
+/* Páginas por oposición: listas y texto, sin tarjetas ni subrayados. */
+.em-cuerpo{max-width:68ch}
+.em-cuerpo-sec{margin:1.4rem 0 0}
+.em-cuerpo-sec h2{margin:0 0 .45rem;font-size:1.25rem;line-height:1.3}
+.em-cuerpo-lista{margin:.3rem 0 .6rem;padding-left:1.15rem}
+.em-cuerpo-lista li{margin:.35rem 0}
+.em-cuerpo-lista a,.em-cuerpo a,.em-cuerpos-acceso a,.em-cuerpo-desde-ficha a{text-decoration:none;font-weight:650}
+.em-cuerpo-lista a:hover,.em-cuerpo a:hover,.em-cuerpos-acceso a:hover,.em-cuerpo-desde-ficha a:hover{text-decoration:none}
+.em-cuerpo-fuente{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:.15rem}
+.em-cuerpo-fuente a{font-weight:650}
+.em-cuerpo-dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 0;margin:.3rem 0 .6rem}
+.em-cuerpo-dl dt{font-weight:700}
+.em-cuerpo-dl dd{margin:0 0 .7rem}
+.em-cuerpo-meta{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:.1rem}
+.em-cuerpos-acceso{margin:1rem 0}
+.em-cifra{font-weight:700}
+.em-cuerpo-anual{margin:0 0 1rem;color:var(--ink)}
+
+/* Páginas por oposición: resumen inicial al estilo de la entrada de la portada. */
+.norma:has(.em-cuerpo){max-width:58rem}
+.norma:has(.em-cuerpo) h1.display{font-size:clamp(30px,5.4vw,46px);line-height:1.05;text-transform:uppercase}
+.miga:has(+ article .em-cuerpo),.norma:has(.em-cuerpo) .miga{white-space:nowrap}
+nav.miga{white-space:nowrap}
+nav.miga a,nav.miga span{white-space:nowrap}
+.em-ref{white-space:nowrap}
+.em-cuerpo{max-width:none}
+.em-cuerpo-resumen{
+ --hero-enlace:#ffc2b5; --hero-texto:#f5f2e9; --hero-suave:#d5d7dc; --hero-linea:#59606c;
+ margin:8px 0 0;padding:18px 18px 8px;background:#171a21;color:var(--hero-texto);
+ border-top:4px solid #c81e2c;border-radius:4px;
+}
+.em-cuerpo-resumen-t{margin:0 0 8px;font:700 13px/1.2 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--hero-suave)}
+.em-cuerpo-resumen .em-cuerpo-anual{margin:0 0 8px;color:var(--hero-texto)}
+.em-cuerpo-resumen .em-cuerpo-anual a{color:var(--hero-enlace);font-weight:700}
+.em-cuerpo-trabajo{margin:0 0 12px;font:400 16px/1.4 "Work Sans",system-ui,sans-serif;color:var(--hero-texto)}
+.em-cuerpo-resumen .em-cuerpo-cifras{margin:0;padding:12px 0;border-top:1px solid var(--hero-linea);border-bottom:1px solid var(--hero-linea);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 0}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra{padding:0 12px;border-left:1px solid var(--hero-linea)}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra:first-child{padding-left:0;border-left:0}
+.em-cuerpo-resumen .cifra-valor{font-size:36px;line-height:1;color:#fff;white-space:nowrap}
+.em-cuerpo-resumen .cifra-valor .em-cifra{font-weight:600;color:inherit}
+.em-cuerpo-resumen .cifra-etiqueta{color:var(--hero-texto);font-size:13px}
+.em-cuerpo-resumen .cifra-nota{color:var(--hero-suave)}
+.em-cuerpo-datos{margin:10px 0 0;display:grid;gap:6px}
+.em-cuerpo-datos div{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:4px 12px}
+.em-cuerpo-datos dt{font-weight:700;color:var(--hero-suave)}
+.em-cuerpo-datos dd{margin:0;color:var(--hero-texto)}
+.em-cuerpo-resumen a{color:var(--hero-enlace);font-weight:700;text-decoration:none}
+.em-cuerpo-base{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--hero-suave)}
+.em-cuerpo-base a{color:var(--hero-enlace)}
+.em-cuerpo-saltos{margin:4px 0 0}
+.em-cuerpo-saltos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 8px}
+.em-cuerpo-saltos a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px;color:var(--hero-enlace);font-weight:700;text-decoration:none}
+.em-cuerpo-sec{margin:32px 0 0;scroll-margin-top:12px}
+.em-cuerpo-sec h2{margin:0 0 10px;font-size:1.7rem;line-height:1.15}
+.em-cuerpo-sec h3{margin:16px 0 6px;font-size:1.15rem;line-height:1.25}
+.em-cuerpo-plazas{list-style:none;margin:.2rem 0 .6rem;padding:0}
+.em-cuerpo-plazas li{margin:0 0 12px}
+.em-cuerpo-plaza-valor{display:block;font:600 34px/1 'Oswald','Arial Narrow',sans-serif;color:var(--red-ink,var(--red))}
+.em-cuerpo-plaza-valor .em-cifra{font-weight:600;color:inherit}
+.em-cuerpo-donde{color:var(--ink-soft);font-size:.92rem}
+.em-cuerpo a,.em-cuerpo a:visited{color:var(--red-ink,var(--red));font-weight:700;text-decoration:none}
+.em-cuerpo-resumen a,.em-cuerpo-resumen a:visited{color:var(--hero-enlace)}
+.em-cuerpo-enlace{display:inline-flex;align-items:center;min-height:44px}
+.em-cuerpo-sueldo-principal{margin:8px 0 12px}
+.em-cuerpo-sueldo-cifra{display:block;font:600 40px/1 'Oswald','Arial Narrow',sans-serif;color:var(--red-ink,var(--red))}
+.em-cuerpo-sueldo-cifra .em-cifra{font-weight:600;color:inherit}
+.em-cuerpo-aviso{padding:10px 12px;border-left:3px solid var(--red-ink,var(--red))}
+nav.miga a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+@media (min-width:768px){
+ .em-cuerpo-resumen{padding:22px 26px 10px}
+ .em-cuerpo-resumen .cifra-valor{font-size:48px}
+ .em-cuerpo-sec{margin-top:48px}
+ .em-cuerpo-sec h2{font-size:2rem}
+ .em-cuerpo-plaza-valor{font-size:42px}
+ .em-cuerpo-sueldo-cifra{font-size:48px}
+}
+@media (max-width:420px){
+ .em-cuerpo-datos div{grid-template-columns:minmax(0,1fr);gap:0}
+ .em-cuerpo-resumen .cifra-valor{font-size:32px}
+}
+
+/* Compactación móvil: el resumen «En 10 segundos» debe caber antes de la barra fija. */
+nav.miga{letter-spacing:0;text-transform:none}
+.em-cuerpo-fuente a,.em-cuerpo-meta a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+@media (max-width:600px){
+ .norma:has(.em-cuerpo) .rotulo{display:none}
+ nav.miga{margin:4px 0 0}
+ .norma:has(.em-cuerpo) h1.display{font-size:28px;margin:2px 0 6px}
+ .em-cuerpo-resumen{margin-top:0;padding:10px 12px 2px}
+ .em-cuerpo-resumen-t{margin:0 0 4px}
+ .em-cuerpo-resumen .em-cuerpo-anual{margin:0 0 4px;font-size:14px;line-height:1.3}
+ .em-cuerpo-trabajo{margin:0 0 6px;font-size:14px;line-height:1.3}
+ .em-cuerpo-resumen .em-cuerpo-cifras{padding:6px 0}
+ .em-cuerpo-resumen .cifra-valor{font-size:32px}
+ .em-cuerpo-resumen .cifra-etiqueta{font-size:12px;line-height:1.2}
+ .em-cuerpo-resumen .cifra-nota{font-size:11px}
+ .em-cuerpo-datos{margin:6px 0 0;gap:3px}
+ .em-cuerpo-datos div{grid-template-columns:5.6rem minmax(0,1fr);gap:2px 8px}
+ .em-cuerpo-datos dt,.em-cuerpo-datos dd{font-size:13.5px;line-height:1.25}
+ .em-cuerpo-datos a.em-cuerpo-enlace{min-height:44px}
+ .em-cuerpo-base{margin:2px 0 0;font-size:11.5px;line-height:1.3}
+ .em-cuerpo-saltos a{min-height:44px}
+}
+.em-cuerpo-datos .em-cuerpo-anual{display:inline;margin:0}
+@media (max-width:600px){.em-cuerpo-saltos ul{flex-wrap:nowrap;gap:0 10px}.em-cuerpo-saltos a{font-size:14px}}
+
+.em-cuerpo-anual a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.em-cuerpo-enlace{white-space:normal}
+.em-cuerpo-saltos{margin:4px 0 0}
+@media (max-width:600px){.em-cuerpo-trabajo{margin-bottom:4px}.em-cuerpo-resumen{padding-bottom:0}.em-cuerpo-datos .em-cuerpo-anual{line-height:1.25}}
+@media (max-width:600px){.em-cuerpo-resumen{padding-top:8px}.norma:has(.em-cuerpo) h1.display{margin-bottom:4px}}
+.em-cuerpo-ver{white-space:nowrap}
+
+
+/* Sueldo del resumen: aviso a todo el ancho e importes que caben en la columna. */
+.em-importe{white-space:nowrap}
+.em-cuerpo-resumen .em-cuerpo-cifras{
+ grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
+ grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;gap:6px 0;align-items:start
+}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra{
+ display:flex;flex-direction:column;grid-row:auto;grid-template-rows:none;
+ min-width:0;padding:0 12px;gap:3px
+}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra:first-child{padding-left:0}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra:last-of-type,
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra-sueldo{padding-right:0}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra-sueldo{padding-right:0}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra>*{grid-row:auto}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra-valor{
+ display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.2em;
+ max-width:100%;white-space:normal;font-size:36px;line-height:1.05;overflow-wrap:normal
+}
+.em-cuerpo-resumen .em-cuerpo-cifras .cifra-aviso{
+ grid-column:1 / -1;margin:2px 0 0;padding:6px 0 0;border-top:1px solid var(--hero-linea);
+ color:#fff;font:600 13px/1.3 "Work Sans",system-ui,sans-serif
+}
+.em-cuerpo-resumen .em-cuerpo-cifras-rango{grid-template-columns:repeat(2,minmax(0,1fr))}
+.em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo{
+ grid-column:1 / -1;border-left:0;padding-left:0
+}
+.em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra:first-child{grid-column:1 / -1}
+@media (min-width:768px){
+ .em-cuerpo-resumen .em-cuerpo-cifras,
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango{grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr)}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo{grid-column:auto;border-left:1px solid var(--hero-linea);padding-left:12px}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra:first-child{grid-column:auto}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra-valor{font-size:48px}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo .cifra-valor{font-size:clamp(36px,4.8vw,48px)}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra-aviso{font-size:14px}
+}
+@media (max-width:767px){
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra-valor{font-size:clamp(26px,8.4vw,36px)}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra:first-child{
+   display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:0;align-items:center
+ }
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra:first-child .cifra-valor{grid-row:1 / span 2;font-size:28px}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo{border-top:1px solid var(--hero-linea);padding-top:6px}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo .cifra-valor{font-size:clamp(23px,7.8vw,36px)}
+}
+@media (max-width:600px){
+ .em-cuerpo-resumen{padding:10px 12px 8px}
+ .em-cuerpo-resumen .em-cuerpo-cifras{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:5px 0}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango{grid-template-columns:minmax(0,1fr)}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra{padding-left:12px;padding-right:0;gap:2px}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra:first-child{padding-left:0}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo{padding-left:0}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra-valor{font-size:clamp(25px,8.3vw,32px)}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra:first-child .cifra-valor{font-size:26px}
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo .cifra-valor{font-size:clamp(23px,7.7vw,32px)}
+ .em-cuerpo-resumen .em-cuerpo-cifras .cifra-aviso{padding-top:5px;font-size:12.5px}
+ .em-cuerpo-datos div.em-cuerpo-datos-conv{grid-template-columns:minmax(0,1fr)}
+ .em-cuerpo-datos>div:nth-child(3){grid-template-columns:minmax(0,1fr)}
+ .em-cuerpo-datos>div:nth-child(3)>dt{display:none}
+}
+
+#em-c-sueldo .em-cuerpo-sueldo-cifra{
+ white-space:normal;max-width:100%;font-size:clamp(28px,9vw,40px);line-height:1.1;margin-bottom:6px
+}
+#em-c-sueldo .em-cuerpo-sueldo-cifra .em-importe{display:inline-block;max-width:100%}
+@media (min-width:768px){#em-c-sueldo .em-cuerpo-sueldo-cifra{font-size:48px}}
+#em-c-sueldo .em-cuerpo-sueldos{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 24px}
+#em-c-sueldo .em-cuerpo-sueldos dt,
+#em-c-sueldo .em-cuerpo-sueldos dd{padding:10px 0;margin:0;border-bottom:1px solid var(--border)}
+#em-c-sueldo .em-cuerpo-sueldos dt:first-of-type{border-top:1px solid var(--border)}
+@media (max-width:600px){
+ #em-c-sueldo .em-cuerpo-sueldos{grid-template-columns:minmax(0,1fr);gap:0;margin:.8rem 0 1rem;font-size:15px;line-height:1.45}
+ #em-c-sueldo .em-cuerpo-sueldos dt{padding:12px 0 4px;border-bottom:0;border-top:1px solid var(--border)}
+ #em-c-sueldo .em-cuerpo-sueldos dd{padding:0 0 12px;border-bottom:0}
+ #em-c-sueldo .em-cuerpo-sueldos dd:last-child{border-bottom:1px solid var(--border)}
+}
+
+/* La referencia de la convocatoria fluye con el texto y conserva un área táctil de 44 px. */
+.em-cuerpo-datos .em-cuerpo-anual .em-ref{
+ display:inline;font-size:inherit;min-height:0;padding-block:14px;min-width:0
+}
+.em-cuerpo-datos .em-cuerpo-anual{line-height:1.4}
+#em-c-sueldo .em-cuerpo-sueldo-cifra .em-rango-a{white-space:nowrap}
+@media (max-width:767px){
+ #em-c-sueldo .em-cuerpo-sueldo-cifra.em-cuerpo-rango{font-size:clamp(23px,8vw,40px)}
+}
+
+.em-cuerpo-datos a.em-cuerpo-ver{display:flex;width:max-content;max-width:100%;vertical-align:middle}
+@media (max-width:767px){
+ .em-cuerpo-resumen .em-cuerpo-cifras-rango .cifra-sueldo{border-top:0;padding-top:2px}
+}
+#em-c-req > p a.em-ref,#em-c-pub .em-cuerpo-pubs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%}
+
+@media (max-width:359px){
+ body:has(.em-cuerpo) nav.miga{white-space:normal;overflow-wrap:anywhere}
+ body:has(.em-cuerpo) nav.miga span{white-space:normal}
+ body:has(.em-cuerpo) .em-cuerpo-saltos ul{flex-wrap:wrap;gap:0 4px}
+}
