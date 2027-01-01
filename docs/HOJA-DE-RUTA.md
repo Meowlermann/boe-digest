@@ -45,6 +45,7 @@ Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main`
 
 ### Otros pendientes
 
+- **Rediseño: titular corto e informativo para las normas.** Las reglas de recorte de #158 «Normas: titulares generados sin frases rotas» se abandonaron porque el informe 107 encontró 16 de 30 fichas cortadas antes de decir de qué trataban, aunque el sentido ya era correcto. Mientras tanto, los titulares fragmento se sustituyen por el título oficial completo del BOE, con tamaño según su longitud, y la entradilla indica el organismo y la fecha de publicación. Queda pendiente en el rediseño crear un titular corto que informe de la materia sin alterar el sentido.
 - **Futura PR «Diseño: sistema común»** (informe 89 del cliente misterioso):
   - **A2:** contenedor de 1100 px también en `/empleo/` y líneas de 68 caracteres como máximo.
   - **M2:** tipografía con 3 papeles (titulares, texto, datos y etiquetas) y sin `system-ui`.
@@ -64,6 +65,7 @@ Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main`
   - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.
   - BOE-A-2026-9793: el title debe conservar «transporte».
   - BOE-A-2026-10117: en el encabezado visible, «900.000 euros» sale sin contexto.
+  - Siguen abiertos tras «Normas: titulares generados sin frases rotas»: ese arreglo solo sustituye titulares que son fragmentos, y estos cuatro no lo son. 10042 y 9793 ya dicen «tabaco» y «transporte» en el titular guardado; el pendiente es el title. 11392 pierde la segunda fecha de la huelga. 10117 añade «900.000 euros» a un encabezado que sí tiene materia.
 - **A la espera de fuentes oficiales:** cargar los datos de la proclamación de la JEC (resultados, comparativa XV–XVI y «Tus senadores»; ver [OPERACION.md](OPERACION.md)) y de la investidura. Revisar las frases temporales antes de que caduquen el 31-01-2027 (`legislatura.py`). No hay un feed público en directo de Interior para la noche electoral.
 - **Empleo, enero de 2027:** revisar las tablas salariales de 2027 (Real Decreto-ley 37/2026) y el posible 0,5 % adicional de 2026.
 - **Tanda 9 (Fable):** clasificador de interés público y extractor de valor añadido, todavía en la rama `seo/interes-publico-y-valor-anadido`, sin conectar a `build.py`. Pendiente revisarla, el `noindex` previsto, guardar sección y epígrafe en `data/`, priorizar las páginas indexables en el tope diario y una tercera muestra de unas 60 normas.
@@ -108,4 +110,13 @@ Aprobada por Dirección el 22 de noviembre de 2026.
   concreta, código postal a diputados (no hay una tabla pública
   versionada) y personalización con `localStorage`.
 - **#126 «Fichas de provincia: quiénes son, arriba».** Cerrada sin fusionar el 10-12-2026: la sustituyó el trabajo de la nueva cámara. La rama `fichas/quienes-son-arriba` se conserva.
+
+- **Rediseño «Sala y diario» — Fase 3 (portada):** completada en rama `rediseno/fase-3-portada` contra `rediseno/sala-y-diario`. Incluye arrastres del informe 100 (atribución por elemento en `medidas.json`, capturas de foco completo con margen, indicio de scroll a 360 px, `outline-offset` en prosa, pie móvil en rejilla sin separadores colgantes y cabecera a 768 px sin línea extra), hemiciclo SVG provisional con modo oscuro dedicado sin `filter`, y vista previa descargada sin desplegar.
+
+- **Rediseño fase 3, correcciones previas a la revisión:** La leyenda y la barra del hemiciclo de la portada muestran todos los grupos en el orden de orden_hemiciclo(), con el color de los escaños dibujados. Los titulares de la portada se muestran en caja de oración, recuperando la redacción original guardada o ajustando solo la presentación; el generador de titulares no cambia.
+
 - **Decretos-ley desde el BOE (1-1-2027).** `decretos_ley.py` incorpora automáticamente los nuevos reales decretos-ley publicados en `data/*.json` y lee las convalidaciones/derogaciones desde las resoluciones y referencias posteriores del BOE (corrigiendo RDL 42–44/2026 y añadiendo 46–49/2026). `tools/generar_decretos_ley.py` usa `/diario_boe/txt.php?id=` con `robots_boe.py`.
+
+- **Rediseño fase 3, informe 106 (2027-01-01):** títulos cortos de decretos-ley escritos a mano en `curated/decretos_ley.json`, sin recorte automático en la portada del rediseño; nota del hemiciclo corregida; leyenda alineada a 768 px; capturas completas de la misma versión en `capturas-fase-3/v4/`. Pendiente: la versión de producción de los títulos cortos irá en otra PR.
+
+- **Rediseño fase 3, informe 109 (2027-01-01):** se incorpora main con #158 «Normas: titulares generados sin frases rotas» en rediseno/fase-3-portada; se ajustan los títulos de los RDL 47 y 48, se añade la relación documentada entre los RDL 27 y 28 y se distingue el estado «Derogado». Capturas completas, incluida la lista desplegada de decretos-ley, en capturas-fase-3/v5/. El titular principal erróneo del 1 de enero se corrige en otro proceso.

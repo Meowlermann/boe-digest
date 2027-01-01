@@ -177,7 +177,7 @@ class TestSeoYOrdenPortada(unittest.TestCase):
         tpl = (RAIZ / "template.html").read_text(encoding="utf-8")
         self.assertNotIn("__SSR_TICKER__", tpl)
         self.assertNotIn('class="ticker"', tpl)
-        self.assertIn("__SSR_AHORA_BOE__", tpl)
+        self.assertIn("__SSR_SD_LECTOR__", tpl)
         ahora = portada.render_ahora_boe(DIA_EJEMPLO, "ediciones/2026-12-30.html")
         s = BeautifulSoup(ahora, "html.parser")
         self.assertIsNotNone(s.select_one("section.ahora-boe"))
@@ -188,14 +188,14 @@ class TestSeoYOrdenPortada(unittest.TestCase):
     def test_orden_primera_pantalla_y_accesos(self):
         tpl = (RAIZ / "template.html").read_text(encoding="utf-8")
         orden = [
-            '<div class="portada-hero">',
-            "__SSR_PUERTA_ENTRADA__",
-            "__SSR_CIFRAS_PORTADA__",
-            "__SSR_AHORA_BOE__",
-            "__SSR_VOTACIONES_BANNER__",
-            'id="h-boe"',
-            "__SSR_DESTACADOS_PORTADA__",
-            'id="h-cortes"',
+            "__SSR_SD_CABECERA__",
+            "__SSR_SD_SALA__",
+            "__SSR_SD_LECTOR__",
+            "__SSR_SD_FRANJA__",
+            "__SSR_SD_BOE__",
+            "__SSR_SD_CORTES__",
+            "__SSR_PIE_MATERIAS__",
+            "__SSR_SD_TABBAR__",
         ]
         pos = [tpl.index(m) for m in orden]
         self.assertEqual(pos, sorted(pos))

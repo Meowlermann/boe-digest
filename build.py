@@ -2874,6 +2874,20 @@ def render_boe_stats_ssr(day: dict) -> str:
     return "".join(out)
 
 
+def _cabecera_tarjeta_boe(s: dict, day: dict) -> str:
+    if "headline_fragmento" in s:
+        import titulares_rotos
+        h = s.get("headline") or ""
+        return (
+            f'<h3 class="titular-oficial {titulares_rotos.clase_tamano(h)}">{esc_html(h)}</h3>'
+            f'<p class="standfirst contexto-oficial">{esc_html(contexto_titulo_oficial(s, day))}</p>'
+        )
+    return (
+        f'<h3>{esc_html(s.get("headline"))}</h3>'
+        f'<p class="standfirst">{esc_html(s.get("standfirst"))}</p>'
+    )
+
+
 def render_boe_grid_ssr(day: dict) -> str:
     out = []
     for i, s in enumerate(day.get("boe", {}).get("stories") or []):
@@ -2886,8 +2900,7 @@ def render_boe_grid_ssr(day: dict) -> str:
             f'<article id="{esc_attr(ancla_de(s, i))}" class="story {esc_attr(s.get("size",""))}" '
             f'style="--cat:var(--{cat});--catsoft:var(--{cat}-soft)">'
             f'<div class="kicker"><span class="pill">{icono(cat)}{esc_html(CAT_LABEL.get(cat, "Varios"))}</span></div>'
-            f'<h3>{esc_html(s.get("headline"))}</h3>'
-            f'<p class="standfirst">{esc_html(s.get("standfirst"))}</p>'
+            f'{_cabecera_tarjeta_boe(s, day)}'
             f'{articulo}'
             f'<div class="foot"><span>{esc_html(s.get("dept"))}</span>'
             f'{pie_enlaces_boe(s)}'
@@ -3029,6 +3042,36 @@ def render_decretos_ley_ssr(dias: list | None = None) -> str:
         return f"/normas/{ident}.html" if ident in en_sitio else f"https://www.boe.es/diario_boe/txt.php?id={ident}"
 
     return dl.panel_html(dl.completar_con_ediciones(dl.cargar(), dias or []), vr.cargar(), votacion, norma)
+
+
+def render_decretos_ley_sd_ssr(dias: list | None = None) -> str:
+    """Versión compacta del panel de decretos-ley para la portada Sala y diario."""
+    try:
+        import decretos_ley as dl
+        import portada_sd as _portada_sd
+        import votos_rdl as vr
+    except Exception as exc:                                  # noqa: BLE001
+        log(f"decretos-ley sd: panel no generado ({exc})")
+        return ""
+    det = CONGRESO_ESTADO.get("detalle") or {}
+
+    def votacion(url_json: str) -> str:
+        d = det.get(url_json)
+        return ("/votaciones/" + pagina_votacion(d)) if d else url_json
+
+    en_sitio = {ref_norma(s) for d in (dias or []) for s in ((d.get("boe") or {}).get("stories") or [])}
+
+    def norma(ident: str) -> str:
+        if not RE_REF_BOE.fullmatch(ident or ""):
+            return ""
+        return f"/normas/{ident}.html" if ident in en_sitio else f"https://www.boe.es/diario_boe/txt.php?id={ident}"
+
+    return _portada_sd.render_decretos_sd(
+        dl.completar_con_ediciones(dl.cargar(), dias or []),
+        vr.cargar(),
+        votacion,
+        norma,
+    )
 
 
 def render_scoreboard_ssr(day: dict) -> tuple[bool, str]:
@@ -4407,46 +4450,45 @@ def renderizar_index(dias: list[dict]) -> None:
     _f_nomb = (day0.get("boe") or {}).get("fechaISO") or ""
     _nomb_regs = render_nombramientos_ssr_regs(_f_nomb) if _f_nomb else []
 
+    import navegacion_sd as _nav_sd
+    import portada_sd as _portada_sd
+    _temas = _portada.temas_disponibles()
+    _destacados = _portada.cargar_destacados(hoy=day0["id"])
+    _fecha_larga = fmt_date_es(day0["id"])
+    _sd_lector, _mostradas = _portada_sd.render_lector_sd(
+        day0, permalink, _fecha_larga.upper(),
+        cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de,
+    )
+    _sd_nomb = _portada.render_nombramientos_portada(day0, permalink, _nomb_regs)
+    _sd_banda_leg = legislatura.bloque_portada() or _leer_fragmento("votaciones-banner.html")
+
     frag = {
         "TITLE": esc_html(build_title(day0)),
         "META_DESC": esc_attr(build_portada_description(day0)),
         "JSONLD": jsonld_portada(day0, f"{SITE_URL}{permalink}"),
-        "EDITION_DATE": fmt_date_es(day0["id"]).upper(),
-        "EDITION_DATE_CORTA": esc_html(_portada.fecha_corta_cabecera(day0["id"])),
-        "PUERTA_ENTRADA": _portada.render_puerta_entrada(),
-        "CIFRAS_PORTADA": _portada.render_cifras_portada(
-            day0, empleo_hoy=emp_hoy, fecha_corta=_fecha_corta,
-            nombramientos_hoy=len(_nomb_regs)
+        "SD_CABECERA": _nav_sd.render_cabecera_sd("portada"),
+        "SD_SALA": _portada_sd.render_sala_sd(DATOS_DIR, CONGRESO_ESTADO),
+        "SD_LECTOR": _sd_lector,
+        "SD_FRANJA": _portada_sd.render_franja_edicion_sd(
+            day0, dias, permalink, emp_hoy=emp_hoy, nombramientos_hoy=len(_nomb_regs), temas=_temas,
         ),
-        "AHORA_BOE": _portada.render_ahora_boe(
-            day0, permalink, ancla_fn=ancla_de, resumen_fn=una_linea, marca_fn=marca_ia_corta_html),
-        "DESTACADOS_PORTADA": _portada.render_destacados(hoy=day0["id"]),
-        "DAYSTRIP": _portada.render_daystrip_compacto(dias, day0["id"]),
-        "DATELINE": render_dateline_ssr(day0, permalink),
-        "BOE_LEAD": render_boe_lead_ssr(day0, permalink),
-        "BOE_DESTACADOS": _portada.render_boe_destacados_portada(
-            day0, permalink, cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de
-        ),
-        "BOE_RESTO": render_boe_resto_ssr(day0, permalink),
-        "BOE_NOTE": render_boe_note_ssr(day0),
-        "NOMBRAMIENTOS": _portada.render_nombramientos_portada(day0, permalink, _nomb_regs),
-        "COVERAGE_HIDDEN": "hidden" if cov_hidden else "",
-        "COVERAGE_NOTE": cov_html,
-        "CHAMBER_CARDS": render_chamber_cards_ssr(day0),
-        "DECRETOS_LEY": render_decretos_ley_ssr(dias),
-        "SCOREBOARD_HIDDEN": "hidden" if sb_hidden else "",
-        "SCOREBOARD": sb_html,
-        "CORTES_LEAD": render_cortes_lead_ssr(day0, permalink),
-        "CORTES_RESTO": render_cortes_resto_ssr(day0, permalink),
-        "PERMALINK_HOY": permalink,
-        "FECHA_HOY": esc_html(fmt_date_es(day0["id"])),
-        "PARLAMENTO_HIDDEN": "hidden" if parl_hidden else "",
-        "PARLAMENTO": parl_html,
+        "CAMPANA": linea_campana_portada(),
         "VOTACIONES_BANNER": (legislatura.bloque_portada()
                               or _leer_fragmento("votaciones-banner.html")),
-        "CAMPANA": linea_campana_portada(),
+        "SD_BOE": _portada_sd.render_boe_detalle_sd(
+            day0, permalink, _fecha_larga, _mostradas,
+            cat_label=CAT_LABEL, una_linea_fn=una_linea, ancla_fn=ancla_de,
+            nomb_html=_sd_nomb, temas=_temas,
+            decretos_html=render_decretos_ley_sd_ssr(dias),
+            destacados=_destacados,
+        ),
+        "SD_CORTES": _portada_sd.render_cortes_rail_sd(
+            day0, permalink, _portada.fecha_corta_cabecera(day0["id"]).upper(),
+            datos_dir=DATOS_DIR, banda_leg_html=_sd_banda_leg,
+            campana_html="", nombre_circ_fn=nombre_circunscripcion,
+        ),
         "PIE_MATERIAS": pie_materias(),
-        "IA_ETIQUETA": "",
+        "SD_TABBAR": _nav_sd.render_barra_movil_sd("portada"),
     }
     html = _replace_placeholders(TEMPLATE.read_text(encoding="utf-8"), frag)
     escribir_si_cambia(OUTPUT, html)
@@ -4911,6 +4953,82 @@ def linea_materias_boe(s: dict) -> str:
             + esc_html(" · ".join(ms)) + "</p>")
 
 
+def _buscador_titulo_mixto(dias: list[dict]):
+    """Busca, solo si el título guardado está en mayúsculas, su versión oficial
+    con mayúscula y minúscula: primero en los datos del repositorio y después
+    en la página de texto del BOE permitida por robots.txt."""
+    import titulares_rotos as tr
+    cache: dict[tuple[str, str], str] = {}
+    disco: list | None = None
+
+    def buscar(s: dict, oficial: str) -> str:
+        nonlocal disco
+        ref = ref_norma(s)
+        if not ref:
+            return ""
+        clave = (ref, oficial)
+        if clave in cache:
+            return cache[clave]
+        encontrado = ""
+        fuentes = [dias]
+        for i in range(2):
+            if i == 1:
+                if disco is None:
+                    disco = []
+                    for ruta in sorted(DATA_DIR.glob("*.json")):
+                        try:
+                            d = json.loads(ruta.read_text(encoding="utf-8"))
+                        except (OSError, ValueError):
+                            continue
+                        if isinstance(d, dict):
+                            disco.append(d)
+                fuentes.append(disco)
+            for d in fuentes[i]:
+                for o in ((d.get("boe") or {}).get("stories") or []):
+                    if o.get("ref") == ref:
+                        encontrado = tr.alternativa_mixta(o, oficial)
+                        if encontrado:
+                            break
+                if encontrado:
+                    break
+            if encontrado:
+                break
+        if not encontrado and not SIN_RED:
+            url = f"https://www.boe.es/diario_boe/txt.php?id={ref}"
+            if _boe_permitido(url):
+                try:
+                    respuesta = get(url, tries=1)
+                    if respuesta is not None:
+                        from bs4 import BeautifulSoup
+                        soup = BeautifulSoup(respuesta.content, "html.parser")
+                        nodo = soup.find("h3", class_="documento-tit")
+                        if nodo is not None:
+                            candidato = " ".join(nodo.get_text(" ", strip=True).split())
+                            if tr.es_mixto(candidato):
+                                encontrado = candidato
+                except Exception as exc:                      # noqa: BLE001
+                    log(f"  {ref}: no se pudo leer el título oficial ({exc})")
+        if not encontrado:
+            log(f"  AVISO: {ref} no tiene título oficial en mayúscula y minúscula")
+        cache[clave] = encontrado
+        return encontrado
+
+    return buscar
+
+
+def contexto_titulo_oficial(s: dict, day: dict) -> str:
+    """Organismo y fecha de publicación, tal como constan en los datos."""
+    import indices as ix
+    partes = []
+    dept = s.get("dept") or ""
+    if dept:
+        partes.append(ix.organo(dept, limite=10**6))
+    fecha = fecha_boe_iso(day)
+    if fecha:
+        partes.append(f"Publicado: {fmt_date_es(fecha)}")
+    return " · ".join(partes)
+
+
 def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list[dict]:
     """Una página por disposición del BOE.
 
@@ -4985,7 +5103,20 @@ def renderizar_normas(dias: list[dict], todos: list[dict] | None = None) -> list
                     "RELACIONADAS": relacionadas,
                     "RELACIONADAS_HIDDEN": "" if relacionadas else "hidden",
                 }
-                html = _replace_placeholders(plantilla, frag)
+                plantilla_ficha = plantilla
+                if "headline_fragmento" in s:
+                    import titulares_rotos
+                    completo = s["headline"]
+                    frag["HEADLINE"] = esc_html(completo)
+                    frag["STANDFIRST"] = esc_html(contexto_titulo_oficial(s, day))
+                    clase = titulares_rotos.clase_tamano(completo)
+                    plantilla_ficha = plantilla.replace(
+                        '<h1 class="display">',
+                        f'<h1 class="display titular-oficial {clase}">', 1)
+                    plantilla_ficha = plantilla_ficha.replace(
+                        '<p class="entradilla">',
+                        '<p class="entradilla contexto-oficial">', 1)
+                html = _replace_placeholders(plantilla_ficha, frag)
             except Exception as exc:                          # noqa: BLE001
                 log(f"  normas/{ref}.html NO generada: {exc}")
                 continue
@@ -8783,6 +8914,18 @@ def renderizar(archivo_ids: list[str] | None = None) -> None:
         log(f"redacción IA: {DIAG['redaccion']}")
     except Exception as exc:                                  # noqa: BLE001
         log(f"redacción IA no disponible en este pase ({exc})")
+
+    # Titulares deterministas que son un fragmento: al pintar, y solo en
+    # memoria, se sustituyen por el título oficial. Si la redacción en caché
+    # ya puso un titular que se sostiene, no se toca.
+    import titulares_rotos
+    buscar_mixto = _buscador_titulo_mixto(list(dias) + list(todos))
+    def oficial_exacto(s):
+        return s.get("titulo_oficial") or titulo_oficial_de(s)
+    n_frag = titulares_rotos.corregir_dias(dias, oficial_exacto, buscar_mixto)
+    n_frag += titulares_rotos.corregir_dias(todos, oficial_exacto, buscar_mixto)
+    if n_frag:
+        log(f"titulares fragmento sustituidos al pintar: {n_frag}")
 
     # Los diputados van primero: la portada enseña el hemiciclo y las cifras,
     # y para eso datos/parlamento.json tiene que existir ya.

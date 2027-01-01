@@ -786,6 +786,8 @@ def comprobar_migas(raiz: pathlib.Path, paginas: list[pathlib.Path] | None = Non
 
 RE_NAV_PRINCIPAL = re.compile(r'<nav class="nav"[^>]*>(.*?)</nav>', re.S)
 RE_TABBAR = re.compile(r'<nav class="tabbar"[^>]*>(.*?)</nav>', re.S)
+RE_NAV_SD = re.compile(r'<nav class="sd-nav"[^>]*>(.*?)</nav>', re.S)
+RE_TABBAR_SD = re.compile(r'<nav class="sd-tabbar"[^>]*>(.*?)</nav>', re.S)
 MENU_OBLIGATORIO = "/empleo/"
 
 
@@ -827,7 +829,7 @@ def problemas_estructura_menu(nav: str, tab: str) -> list[str]:
             faltan.append(f"el enlace directo «{clave}» lleva aria-expanded sin panel")
     if tuple(nombres) != MENU_ENTRADAS:
         faltan.append(f"el menú tiene {nombres} y debe ser {list(MENU_ENTRADAS)}")
-    hrefs = re.findall(r'href="([^"]+)"', m.group(1))
+    hrefs = re.findall(r'<a\s+[^>]*href="([^"]+)"', m.group(1))
     if (rep := sorted({h for h in hrefs if hrefs.count(h) > 1})):
         faltan.append("URL repetidas en el menú: " + ", ".join(rep))
     th = re.findall(r'href="([^"]+)"', tab)
@@ -843,6 +845,19 @@ def problemas_estructura_menu(nav: str, tab: str) -> list[str]:
 def problemas_menu(texto: str) -> list[str]:
     if "<html" not in texto:
         return []
+    if RE_NAV_SD.search(texto) or RE_TABBAR_SD.search(texto):
+        faltan = []
+        for nombre, rx in (("barra principal", RE_NAV_SD), ("barra inferior móvil", RE_TABBAR_SD)):
+            m = rx.search(texto)
+            if not m:
+                faltan.append(f"falta la {nombre}")
+            else:
+                hrefs = re.findall(r'<a[^>]*href="([^"]+)"', m.group(1))
+                if hrefs.count(MENU_OBLIGATORIO) != 1:
+                    faltan.append(f"la {nombre} no enlaza a {MENU_OBLIGATORIO} exactamente una vez")
+                if len(hrefs) != 5 or len(set(hrefs)) != 5:
+                    faltan.append(f"la {nombre} tiene {len(hrefs)} enlaces ({len(set(hrefs))} distintos); deben ser 5 distintos")
+        return faltan
     faltan = []
     for nombre, rx in (("barra principal", RE_NAV_PRINCIPAL), ("barra inferior móvil", RE_TABBAR)):
         m = rx.search(texto)
@@ -860,7 +875,7 @@ def problemas_destinos_menu(raiz: pathlib.Path, texto: str) -> list[str]:
     """Cada enlace del menú apunta a un fichero publicado y, si lleva #ancla,
     a un id que existe en esa página."""
     faltan, cache = [], {}
-    menu = "".join(m.group(1) for rx in (RE_NAV_PRINCIPAL, RE_TABBAR) if (m := rx.search(texto)))
+    menu = "".join(m.group(1) for rx in (RE_NAV_PRINCIPAL, RE_TABBAR, RE_NAV_SD, RE_TABBAR_SD) if (m := rx.search(texto)))
     for href in dict.fromkeys(re.findall(r'href="([^"]+)"', menu)):
         ruta = _ruta_interna(html_unescape(href), "index.html")
         if not ruta:
@@ -889,7 +904,7 @@ def comprobar_menu(raiz: pathlib.Path, paginas: list[pathlib.Path] | None = None
                                       "la página tiene que llevar __SSR_NAV__ (build.render_nav)."))
         # El menú es el mismo en casi todas las páginas: sus destinos se miran
         # una vez por variante distinta.
-        menu = (m.group(0) if (m := RE_NAV_PRINCIPAL.search(texto)) else "")
+        menu = (m.group(0) if (m := (RE_NAV_PRINCIPAL.search(texto) or RE_NAV_SD.search(texto))) else "")
         if menu and menu not in menus_vistos:
             menus_vistos.add(menu)
             for problema in problemas_destinos_menu(raiz, texto):

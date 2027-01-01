@@ -30,7 +30,8 @@ class TestMenu(unittest.TestCase):
     def test_plantillas_llevan_la_navegacion(self):
         for nombre in ("template.html", "template_edicion.html", "template_norma.html",
                        "template_archivo.html"):
-            self.assertIn("__SSR_NAV__", (RAIZ_REPO / nombre).read_text(encoding="utf-8"), nombre)
+            txt = (RAIZ_REPO / nombre).read_text(encoding="utf-8")
+            self.assertTrue("__SSR_NAV__" in txt or "__SSR_SD_CABECERA__" in txt, nombre)
 
     def test_falta_en_la_barra_movil(self):
         nav = build.render_nav().replace('<a href="/empleo/" data-pilar="empleo">', '<a href="/x/">', 1)

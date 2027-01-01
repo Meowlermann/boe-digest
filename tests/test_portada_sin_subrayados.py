@@ -37,7 +37,7 @@ def legislatura_bloque():
 
 class Portada(unittest.TestCase):
     def test_body_marca_la_portada(self):
-        self.assertIn('<body class="portada">', (RAIZ / "template.html").read_text(encoding="utf-8"))
+        self.assertRegex((RAIZ / "template.html").read_text(encoding="utf-8"), r'<body[^>]*\bclass="[^"]*\bportada\b')
 
     def test_sin_subrayado_en_reposo_y_pistas_de_enlace(self):
         # Ningún subrayado en ningún estado (tampoco hover, foco ni pie).
