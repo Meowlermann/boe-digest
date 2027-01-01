@@ -222,3 +222,9 @@ La misma tabla está en `ABREVIATURAS` de `titulos_norma.py`. Las correcciones l
 - **Butacas del hemiciclo:** asignación determinista con `orden_hemiciclo()`, agrupada por grupo parlamentario, con una nota visible y accesible que explique que la colocación es ilustrativa por grupo y no es el asiento real.
 - **Prototipo:** no se incorpora al repositorio. Solo entran los recursos optimizados que usa el sitio, con una nota de su procedencia en `docs/rediseno/`.
 - **Fase 1:** en marcha tras las decisiones visuales del 01-01-2027 (hoja `assets/sala-y-diario.css`, fuentes WOFF2 y licencias OFL en `assets/fuentes/`, sin alterar las páginas no migradas).
+
+## Decretos-ley: convalidaciones y nuevos RDL desde el BOE (2027-01-01)
+
+- El panel «Decretos-ley» (`decretos_ley.py`) deja de depender solo de la copia fija `curated/decretos_ley.json` y de las piezas de resolución seleccionadas en la edición del día. Al pintar sin red, `completar_con_ediciones()` incorpora automáticamente cualquier real decreto-ley nuevo publicado en `data/*.json` (desde el 14/2026 en adelante) y resuelve su convalidación o derogación desde el BOE en tres niveles deterministas: (1) texto completo de la resolución del Congreso en las piezas del día, (2) título oficial de la resolución en piezas o `referencias_adicionales`, y (3) `referencias.posteriores` del propio real decreto-ley (`SE PUBLICA Acuerdo de convalidación` / `derogación` o `SE DEROGA` «por Resolución…», excluyendo derogaciones parciales por otras normas).
+- `tools/generar_decretos_ley.py` sustituye `/diario_boe/xml.php?id=` por `/diario_boe/txt.php?id=` con comprobación explícita de `robots_boe.permitido()`, y conserva las fichas previas de `curated/` si `congreso.es` devuelve 403 sin esquivar el bloqueo.
+- No se calculan fechas ni plazos que no consten en los datos oficiales.
