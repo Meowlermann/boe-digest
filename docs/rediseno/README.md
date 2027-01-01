@@ -7,8 +7,8 @@ sitemaps o pasa a `noindex`.
 
 ## De dónde sale
 
-- Código: `rediseno/fase-0-inventario` en `c06c62f80ef58c1a17cb7de32d0c0d1fd80f46c0`, con `main` incorporado hasta `b0508ad1` (#152 «Publicar: desplegar solo desde main y vista previa sin coste»). La rama de integración `rediseno/sala-y-diario` partió de `6301523a` (#150 «Portada: puerta de entrada a lo que la gente busca»).
-- Datos: rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. Línea base regenerada el 31-12-2026 tras incorporar `main`; el mismo commit figura en `origen.datos_commit` de `inventario-base-resumen.json`.
+- Código: `rediseno/sala-y-diario` en `697f8a92b3225cd07dbf95c0ff50e83cb1c23d57`, con `main` incorporado hasta `cf124d04` (#151 «Empleo: páginas por oposición») y #155 «Rediseño fase 1: tokens, tipografía y base» (`dc0a761e`).
+- Datos: rama `datos` en `5feae584513edd482e64692322fa8a0a943fea64`. Línea base regenerada el 01-01-2027 tras incorporar `main` con #151; el mismo commit figura en `origen.datos_commit` de `inventario-base-resumen.json`.
 - Generación: `python3 build.py --render --sin-red --sitio-completo` y después `python3 tools/montar_sitio.py`, que deja en `_site/` solo lo publicable (`tools/publicables.txt`). El inventario se lee de `_site/`.
 
 ## Ficheros
@@ -33,7 +33,7 @@ Tres ficheros HTML publicados no son páginas: los fragmentos `/datos/ultimas-vo
 | normas | 4872 | 4872 | 0 | 307697 |
 | personas | 2018 | 2018 | 0 | 97349 |
 | tramitacion | 550 | 550 | 0 | 27206 |
-| empleo | 525 | 475 | 50 | 26525 |
+| empleo | 528 | 478 | 50 | 26683 |
 | votaciones | 427 | 427 | 0 | 22529 |
 | diputados | 413 | 413 | 0 | 33757 |
 | ediciones | 332 | 332 | 0 | 24117 |
@@ -48,9 +48,9 @@ Tres ficheros HTML publicados no son páginas: los fragmentos `/datos/ultimas-vo
 | datos | 2 | 0 | 0 | 11 |
 | portada, buscar, correcciones, investidura, mapa, pensiones, plazos, seguimiento, seguir | 1 cada una | 1 cada una | 0 | — |
 | error (`/404.html`) | 1 | 0 | 1 | 54 |
-| **Total** | **9473** | **9418** | **52** | **567608** |
+| **Total** | **9476** | **9421** | **52** | **567765** |
 
-Sitemaps: 22 ficheros. `sitemap.xml` es el índice y enlaza los otros 21. Los 21 sitemaps de URL suman 9418 URL, todas distintas.
+Sitemaps: 22 ficheros. `sitemap.xml` es el índice y enlaza los otros 21. Los 21 sitemaps de URL suman 9421 URL, todas distintas.
 
 ## Comparar una versión nueva
 

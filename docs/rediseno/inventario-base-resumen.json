@@ -38,10 +38,10 @@
    "rutas": 54
   },
   "empleo": {
-   "en_sitemap": 475,
-   "enlaces_internos": 26525,
+   "en_sitemap": 478,
+   "enlaces_internos": 26683,
    "noindex": 50,
-   "rutas": 525
+   "rutas": 528
   },
   "error": {
    "en_sitemap": 0,
@@ -87,7 +87,7 @@
   },
   "plazos": {
    "en_sitemap": 1,
-   "enlaces_internos": 366,
+   "enlaces_internos": 365,
    "noindex": 0,
    "rutas": 1
   },
@@ -165,7 +165,7 @@
   }
  },
  "origen": {
-  "codigo_commit": "c06c62f80ef58c1a17cb7de32d0c0d1fd80f46c0",
+  "codigo_commit": "697f8a92b3225cd07dbf95c0ff50e83cb1c23d57",
   "datos_commit": "5feae584513edd482e64692322fa8a0a943fea64"
  },
  "sitemaps": [
@@ -262,7 +262,7 @@
   {
    "fichero": "sitemap-prioritario.xml",
    "tipo": "urls",
-   "urls": 108
+   "urls": 111
   },
   {
    "fichero": "sitemap-tramitacion.xml",
@@ -282,12 +282,12 @@
  ],
  "sitio": "https://terceracamara.es/",
  "totales": {
-  "enlaces_internos": 567608,
-  "rutas": 9473,
-  "rutas_en_sitemap": 9418,
+  "enlaces_internos": 567765,
+  "rutas": 9476,
+  "rutas_en_sitemap": 9421,
   "rutas_noindex": 52,
   "sitemaps": 22,
-  "urls_distintas_en_sitemaps": 9418,
-  "urls_en_sitemaps": 9418
+  "urls_distintas_en_sitemaps": 9421,
+  "urls_en_sitemaps": 9421
  }
 }
