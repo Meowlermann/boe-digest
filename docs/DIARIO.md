@@ -6,6 +6,8 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 
 ## 2027-01-01
 
+- **Fase 3 portada v5 (informe 109, 2027-01-01):** en rediseno/fase-3-portada se incorpora main (f2bf08a6, #158 «Normas: titulares generados sin frases rotas») con merge, se corrigen los títulos cortos de los RDL 47 y 48, se añade al RDL 28 la línea documentada sobre la derogación del RDL 27 y se distingue visualmente el estado «Derogado». Se regeneran todas las capturas en v5, con la lista de decretos-ley desplegada.
+
 - **Fase 3 portada v4 (informe 106, 2027-01-01):** en rediseno/fase-3-portada se sustituye el recorte automático de títulos de decretos-ley por títulos cortos escritos a mano, se corrige la nota del hemiciclo, se alinea la leyenda a 768 px y se comprueba que a 360 px el inicio de la entradilla queda por encima de la barra fija. Se regeneran todas las capturas de la fase en v4 desde el mismo HEAD.
 
 - **Integración del rediseño (incorporación de #159):** se incorpora `main` (`c7309b79`, #159 «Decretos-ley: convalidaciones y nuevos RDL desde el BOE») en `rediseno/sala-y-diario` con `git merge` (`05203b82`). Los conflictos eran solo de documentación y se conservan ambos lados. Se regenera la línea base con los datos de `18d86eedcb0482e6f6889453ae2caa39111ea4d1`: 9476 rutas, 9421 URL en 22 sitemaps y 567769 enlaces internos (567765 antes). La única diferencia es la portada, que pasa de 115 a 119 enlaces internos por los cuatro nuevos decretos-ley (46 a 49/2026).

@@ -141,23 +141,39 @@ def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, nor
             destino = dl.BOE_URL.format(id=r["resolucion"]["id"])
         else:
             destino = ""
+        derogado = texto.startswith("Derogado")
+        clase_estado = "dl-estado sd-dl-derogado" if derogado else "dl-estado"
+        marca = '<span class="sd-dl-cruz" aria-hidden="true">×</span>' if derogado else ""
+        etiqueta_estado = f"{marca}<span>{_esc(texto)}</span>" if derogado else _esc(texto)
         estado = (
-            f'<a class="dl-estado" href="{_attr(destino)}">{_esc(texto)}</a>'
+            f'<a class="{clase_estado}" href="{_attr(destino)}">{etiqueta_estado}</a>'
             if destino
-            else f'<span class="dl-estado dl-sin">{_esc(texto)}</span>'
+            else f'<span class="{clase_estado} dl-sin">{etiqueta_estado}</span>'
         )
         corto = titulo_panel_rdl(r)
         tit_html = f'<a class="sd-dl-a" href="{_attr(norma)}">{_esc(corto)}</a>' if norma else _esc(corto)
         boe_txt = f'<span class="dl-boe">{_esc(r["boe"])}</span>' if r.get("boe") else ""
         detalle_lit = dl._detalle(r, fuente)
+        nueva = r.get("nueva_aprobacion") or {}
+        nueva_html = ""
+        fuente_nueva = ""
+        if nueva.get("texto") and nueva.get("fuente") and nueva.get("url"):
+            nueva_html = f'<p class="sd-dl-nueva">{_esc(nueva["texto"])}</p>'
+            fuente_nueva = (
+                f'<p class="dl-lit">Fuente de «{_esc(nueva["texto"])}»: '
+                f'<a class="sd-dl-fuente" href="{_attr(nueva["url"])}">{_esc(nueva["fuente"])}</a></p>'
+            )
+        clase_fila = "dl-fila sd-dl-fila sd-dl-fila-derogada" if derogado else "dl-fila sd-dl-fila"
         return (
-            '<li class="dl-fila sd-dl-fila">'
+            f'<li class="{clase_fila}">'
             f'<p class="dl-tit sd-dl-tit">{tit_html}</p>'
+            + nueva_html +
             f'<p class="dl-est sd-dl-est">{estado}' + (f' {boe_txt}' if boe_txt else '') + '</p>'
             '<details class="sd-dl-det">'
             '<summary>Título oficial y fuente</summary>'
             f'<p class="sd-dl-oficial">{_esc(r.get("titulo") or "")}</p>'
             f'<p class="dl-lit">{detalle_lit}</p>'
+            + fuente_nueva +
             '</details>'
             '</li>'
         )

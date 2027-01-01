@@ -332,12 +332,90 @@ class PortadaSalaYDiario(unittest.TestCase):
                 mostrado = fila.select_one(".sd-dl-tit").get_text(" ", strip=True)
                 num = r["numero"].split()[-1]
                 self.assertEqual(mostrado, f"RDL {num}: {corto}")
-                self.assertTrue(60 <= len(corto) <= 110, f"{r['numero']}: {len(corto)} caracteres")
+                self._comprobar_longitud_titulo_corto(r["numero"], corto, r["titulo"])
                 self.assertNotIn(corto.split()[0].lower(), {"para", "de", "por", "del"})
                 self.assertNotIn("…", corto)
             por_oficial[r["numero"]] = corto
         self.assertEqual(len(por_oficial), len(filas))
         self.assertTrue(all(r.get("titulo_corto") for r in curados.values()))
+
+    def _comprobar_longitud_titulo_corto(self, numero: str, corto: str, oficial: str):
+        """Longitud del título corto, sin contar el prefijo «RDL n/2026: ».
+
+        La regla general es de 60 a 110 caracteres. Se admiten menos de 60 solo
+        cuando el asunto del propio título oficial tampoco llega a 60, como en
+        el RDL 47/2026: alargarlo obligaría a añadir palabras o a repetir el tipo
+        de norma. En ese caso, el título corto debe conservar el asunto completo.
+        El asunto es lo que sigue a la fecha del título oficial, sin la
+        preposición inicial y sin el punto final.
+        """
+        self.assertTrue(corto)
+        self.assertLessEqual(len(corto), 110, f"{numero}: {len(corto)} caracteres")
+        if len(corto) < 60:
+            asunto = _asunto_oficial(oficial)
+            self.assertLess(
+                len(asunto), 60,
+                f"{numero}: {len(corto)} caracteres, pero el asunto oficial tiene {len(asunto)}",
+            )
+            self.assertEqual(
+                _normalizar(corto), _normalizar(asunto),
+                f"{numero}: un título corto de menos de 60 caracteres debe recoger todo el asunto oficial",
+            )
+
+    def test_excepcion_de_longitud_solo_si_el_asunto_oficial_es_corto(self):
+        oficial47 = ("Real Decreto-ley 47/2026, de 21 de diciembre, de medidas urgentes "
+                     "en materia económica y empresarial.")
+        self._comprobar_longitud_titulo_corto(
+            "Real Decreto-ley 47/2026", "medidas urgentes en materia económica y empresarial", oficial47)
+        oficial = ("Real Decreto-ley 21/2026, de 25 de agosto, de transparencia e integridad "
+                   "de las actividades de los grupos de interés.")
+        with self.assertRaises(AssertionError):
+            self._comprobar_longitud_titulo_corto("Real Decreto-ley 21/2026", "transparencia", oficial)
+        with self.assertRaises(AssertionError):
+            self._comprobar_longitud_titulo_corto("Real Decreto-ley 47/2026", "medidas urgentes", oficial47)
+
+    def test_ningun_titulo_corto_empieza_por_infinitivo(self):
+        datos, _ = self._panel_decretos()
+        for r in datos["decretos"]:
+            corto = " ".join(str(r.get("titulo_corto") or "").split())
+            with self.subTest(rdl=r["numero"]):
+                self.assertTrue(corto)
+                self.assertFalse(_empieza_por_infinitivo(corto), f"{r['numero']}: {corto}")
+        for ejemplo in ("garantizar la prestación", "Establecer medidas", "reducir la jornada",
+                        "adaptarse a cambios"):
+            self.assertTrue(_empieza_por_infinitivo(ejemplo), ejemplo)
+        for ejemplo in ("prestación del servicio público", "medidas urgentes", "adopta medidas"):
+            self.assertFalse(_empieza_por_infinitivo(ejemplo), ejemplo)
+
+    def test_derogados_y_nueva_aprobacion_con_fuente(self):
+        import decretos_ley as dl
+        datos, soup = self._panel_decretos()
+        ordenados = sorted(datos["decretos"], key=lambda r: dl_clave(r["numero"]), reverse=True)
+        filas = soup.select("li.sd-dl-fila")
+        derogados = 0
+        for fila, r in zip(filas, ordenados):
+            texto, _ = dl.etiqueta(r)
+            estado = fila.select_one(".dl-estado")
+            with self.subTest(rdl=r["numero"]):
+                if texto.startswith("Derogado"):
+                    derogados += 1
+                    self.assertIn("sd-dl-derogado", estado.get("class", []))
+                    self.assertIn(texto, estado.get_text())
+                    self.assertIsNotNone(estado.select_one(".sd-dl-cruz"))
+                else:
+                    self.assertNotIn("sd-dl-derogado", estado.get("class", []))
+                nueva = r.get("nueva_aprobacion")
+                if nueva:
+                    self.assertTrue(nueva.get("fuente"))
+                    self.assertTrue(nueva.get("url", "").startswith(
+                        ("https://www.boe.es/diario_boe/txt.php?id=", "https://www.congreso.es/")))
+                    self.assertEqual(fila.select_one(".sd-dl-nueva").get_text(strip=True), nueva["texto"])
+                else:
+                    self.assertIsNone(fila.select_one(".sd-dl-nueva"))
+        self.assertGreaterEqual(derogados, 3)
+        sin_fuente = dict(ordenados[0], nueva_aprobacion={"texto": "Nueva aprobación"})
+        h = portada_sd.render_decretos_sd({"decretos": [sin_fuente]}, {}, lambda u: "", lambda i: "")
+        self.assertNotIn("sd-dl-nueva", h)
 
     def test_palabras_clave_del_titulo_corto_estan_en_el_titulo_oficial(self):
         datos, _ = self._panel_decretos()
@@ -439,3 +517,34 @@ def _palabras_clave(corto: str) -> list[str]:
 def _aparece(palabra: str, oficial: str) -> bool:
     raices = _raices(palabra)
     return any(raices & _raices(w) for w in _palabras(oficial))
+
+def _asunto_oficial(oficial: str) -> str:
+    t = " ".join(str(oficial or "").split())
+    m = re.match(
+        r"Real Decreto-ley \d+/\d{4},\s*de \d{1,2} de [a-záéíóú]+(?: de \d{4})?,\s*(.*)",
+        t, flags=re.I,
+    )
+    asunto = m.group(1) if m else t
+    asunto = re.sub(r"^(?:por el que se |para |de |del |sobre )", "", asunto, flags=re.I)
+    return asunto.rstrip(" .")
+
+
+# Sustantivos que terminan como un infinitivo, por si encabezan un título futuro.
+_NOMBRES_EN_R = {
+    "hogar", "lugar", "bienestar", "presupuesto", "poder", "deber", "haber",
+    "porvenir", "pesar", "taller", "mujer", "mar", "par", "pilar", "particular",
+    "escolar", "familiar", "popular", "militar", "titular", "auxiliar",
+}
+
+
+def _empieza_por_infinitivo(corto: str) -> bool:
+    m = re.match(r"[\s«\"'(¿¡]*([\wáéíóúüñ]+)", corto, flags=re.I)
+    if not m:
+        return False
+    palabra = _normalizar(m.group(1))
+    if palabra in _NOMBRES_EN_R:
+        return False
+    return bool(re.fullmatch(r"[a-z]+(?:ar|er|ir)(?:se|lo|la|los|las|le|les|nos)?", palabra)) and (
+        bool(re.fullmatch(r"[a-z]+(?:ar|er|ir)", palabra))
+        or bool(re.fullmatch(r"[a-z]+(?:ar|er|ir)(?:se|lo|la|los|las|le|les)", palabra))
+    )
