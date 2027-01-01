@@ -418,9 +418,9 @@ blockquote.pull p{ font-family:'Lora',Georgia,serif; }
 .miga a:hover{color:var(--red-ink,var(--red))}
 .miga a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
 .miga span[aria-current]{opacity:1;color:var(--ink-soft)}
-/* La referencia BOE-A de la ficha no cabe en una línea a 360 px: puede partirse. */
+/* La miga de la ficha salta entre elementos; la referencia BOE-A no se parte. */
 body:has(.norma) nav.miga{white-space:normal}
-body:has(.norma) nav.miga span[aria-current]{white-space:normal;overflow-wrap:anywhere}
+body:has(.norma) nav.miga span[aria-current]{white-space:nowrap}
 .norma{max-width:44rem;margin:0 auto 28px}
 .norma h1.display{font-size:clamp(26px,5.4vw,46px);line-height:1.02;margin:4px 0 12px}
 /* ---------------------------------------------------------- titulares largos

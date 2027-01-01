@@ -103,28 +103,126 @@ def _cortes_naturales(texto: str, limite: int) -> list[int]:
     return cortes
 
 
-def titulo_desde_oficial(oficial: str) -> str:
-    """Título oficial, o un recorte en un límite natural, en mayúsculas.
+def _sin_fechas_de_norma(texto: str) -> str:
+    """Quita «, de 22 de enero» cuando sigue a un número de norma."""
+    return re.sub(
+        r"(?<=\d),\s+de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?",
+        "",
+        texto,
+        flags=re.I,
+    )
 
-    Si el título no cabe en 180 caracteres, se corta en el último límite
-    natural anterior (coma, «por el/la que», «de» + fecha) y, como queda
-    incompleto, se cierra con «…». El título entero sigue en la ficha.
+
+_CADENA = re.compile(
+    r"^(?P<cab>.+?),\s*por\s+(?:la|el)\s+que\s+se\s+modifican?\s+.+?,\s*"
+    r"(?P<cola>por\s+(?:la|el)\s+que\s+se\s+(?:aprueban?|regulan?|establecen?)\b.*)$",
+    re.I,
+)
+
+
+def _conservar_asunto_de_cadena(texto: str) -> str:
+    """Si una norma modifica otra que aprueba o regula algo, conserva el tipo
+    y el número de la primera y la cláusula que dice el asunto."""
+    m = _CADENA.match(texto)
+    if not m:
+        return texto
+    return f"{m.group('cab').rstrip(' ,')}, {m.group('cola')}"
+
+
+_VERBO_ASUNTO = re.compile(
+    r"\bse\s+(?:aprueban?|regulan?|fijan?|certifican?|establecen?|determinan?|"
+    r"publican?|convocan?|modifican?|crean?|dictan?|actualizan?|renuevan?|"
+    r"suspenden?|emplazan?|formalizan?|desarrollan?|corrigen?)\s+",
+    re.I,
+)
+
+
+def _fin_del_asunto(texto: str) -> int:
+    """Posición a partir de la cual ya ha aparecido el sustantivo del asunto."""
+    verbos = list(_VERBO_ASUNTO.finditer(texto))
+    if not verbos:
+        # Materia nominal de una ley: «Ley …, de Industria…», no el órgano emisor.
+        m2 = re.search(
+            r"\b(?:ley(?:\s+orgánica|\s+foral)?|decreto-ley)\b.*?\d/\d{4},\s+(?:de|del)\s+",
+            texto,
+            re.I,
+        )
+        if not m2:
+            # Sin verbo ni materia reconocible: no cortar antes del final.
+            return len(texto)
+        resto = texto[m2.end():]
+        palabra = re.match(r"\S+", resto)
+        return m2.end() + (palabra.end() if palabra else 0)
+    m = verbos[0]
+    # «se modifica el Real Decreto X, por el que se establecen …»: el asunto
+    # está en la cláusula siguiente, no en la norma modificada.
+    if re.match(r"se\s+modifican?\b", m.group(0), re.I) and len(verbos) > 1:
+        m = verbos[1]
+    resto = texto[m.end():]
+    trozo = re.match(
+        r"(?:(?:el|la|los|las|un|una)\s+)?\S+(?:\s+\d+[\w/]*)?",
+        resto,
+        re.I,
+    )
+    fin = m.end() + (trozo.end() if trozo else 0)
+    # «se publica el Convenio por el que se formaliza la encomienda…»:
+    # el asunto sigue en el relativo.
+    if re.match(r"(?:el|la|los|las)\s+(?:convenio|acuerdo)\b", resto, re.I):
+        sig = _VERBO_ASUNTO.search(texto, fin)
+        if sig:
+            resto2 = texto[sig.end():]
+            trozo2 = re.match(
+                r"(?:(?:el|la|los|las|un|una)\s+)?\S+(?:\s+\d+[\w/]*)?",
+                resto2,
+                re.I,
+            )
+            fin = sig.end() + (trozo2.end() if trozo2 else 0)
+    # «corrigen errores en la de 1 de diciembre…, por la que se publica…»:
+    # el asunto está en la cláusula siguiente.
+    if re.search(r"\b(?:la|el|las|los)\s+de\s+\d{1,2}\s+de\s+", texto[m.end():fin+80], re.I):
+        sig = _VERBO_ASUNTO.search(texto, fin)
+        if sig:
+            resto2 = texto[sig.end():]
+            trozo2 = re.match(
+                r"(?:(?:el|la|los|las|un|una)\s+)?\S+(?:\s+\d+[\w/]*)?",
+                resto2,
+                re.I,
+            )
+            fin = sig.end() + (trozo2.end() if trozo2 else 0)
+    return fin
+
+
+def titulo_desde_oficial(oficial: str) -> str:
+    """Título oficial preparado como titular de respaldo, en mayúsculas.
+
+    Orden: se quitan las fechas que siguen a un número de norma; si el título
+    encadena «se modifica …, por la que se aprueba/regula», se conserva el
+    tipo y número de la primera norma y la cláusula del asunto; si queda a
+    20 caracteres o menos del límite, no se corta; si hay que cortar, solo
+    en un límite natural y nunca antes del asunto. Si el recorte deja el
+    título incompleto, termina en «…».
     """
     t = " ".join((oficial or "").split()).strip().rstrip(".")
     if not t:
         return ""
-    if len(t) <= _LIMITE:
+    t = _sin_fechas_de_norma(t)
+    t = _conservar_asunto_de_cadena(t)
+    if len(t) <= _LIMITE + 20:
         return t.upper()
-    # El «…» cuenta dentro de los 180.
     hueco = _LIMITE - 1
-    cortes = _cortes_naturales(t, hueco)
+    asunto = _fin_del_asunto(t)
+    cortes = [c for c in _cortes_naturales(t, hueco) if c >= asunto]
     if cortes:
         pref = t[:max(cortes)].rstrip(" ,;:")
-    else:
-        pref = t[:hueco].rsplit(" ", 1)[0].rstrip(" ,;:")
-        while pref and _COLGANTE.search(pref):
-            pref = pref.rsplit(" ", 1)[0].rstrip(" ,;:")
-    return pref.upper() + "…"
+        return pref.upper() + "…"
+    posteriores = [c for c in _cortes_naturales(t, len(t)) if c >= asunto]
+    if posteriores:
+        pref = t[:min(posteriores)].rstrip(" ,;:")
+        if len(pref) < len(t):
+            return pref.upper() + "…"
+        return pref.upper()
+    # Sin límite natural posterior: se deja el título, que ya dice el asunto.
+    return t.upper()
 
 
 def titular_visible(headline: str, oficial: str) -> str:

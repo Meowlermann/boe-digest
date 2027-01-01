@@ -28,7 +28,7 @@ class TitularesRotos(unittest.TestCase):
         nuevo2 = tr.titular_visible(roto2, OFICIAL_27601)
         self.assertEqual(
             nuevo2,
-            "LEY FORAL 18/2026, DE 23 DE NOVIEMBRE, DE INDUSTRIA Y DE FOMENTO EMPRESARIAL",
+            "LEY FORAL 18/2026, DE INDUSTRIA Y DE FOMENTO EMPRESARIAL",
         )
 
     def test_fragmentos_que_empiezan_por_relativo(self):
@@ -71,8 +71,48 @@ class TitularesRotos(unittest.TestCase):
         self.assertIn("REAL DECRETO 1617/2007", nuevo)
         self.assertEqual(
             nuevo,
-            "ORDEN PJC/1413/2026, DE 29 DE DICIEMBRE, POR LA QUE SE DETERMINA "
-            "LA APLICACIÓN DEL REAL DECRETO 1617/2007, DE 7 DE DICIEMBRE…",
+            "ORDEN PJC/1413/2026, POR LA QUE SE DETERMINA LA APLICACIÓN "
+            "DEL REAL DECRETO 1617/2007…",
+        )
+
+
+    def test_asuntos_2621_1034_27598_3815(self):
+        o2621 = (
+            "Orden HAC/56/2026, de 22 de enero, por la que se modifica la Orden "
+            "HFP/826/2022, de 30 de agosto, por la que se aprueba el modelo 587 "
+            "«Impuesto sobre los Gases Fluorados de Efecto Invernadero. Autoliquidación» "
+            "y el modelo A23 «Impuesto sobre los Gases Fluorados de Efecto Invernadero. "
+            "Solicitud de devolución», se determinan la forma y procedimiento para la "
+            "presentación de los mismos, y se regulan la inscripción en el Registro "
+            "territorial y la llevanza de la contabilidad de existencias."
+        )
+        n2621 = tr.titulo_desde_oficial(o2621)
+        self.assertIn("ORDEN HAC/56/2026", n2621)
+        self.assertIn("MODELO 587", n2621)
+        self.assertIn("GASES FLUORADOS", n2621)
+
+        o1034 = (
+            "Resolución 1A0/38005/2025, de 22 de diciembre, del Centro Criptológico "
+            "Nacional, por la que se certifica la seguridad del producto «WSO2 Identity "
+            "Server v7.0.0, update level 126», solicitado por WSO2 LLC."
+        )
+        n1034 = tr.titulo_desde_oficial(o1034)
+        self.assertFalse(n1034.endswith("…"), n1034)
+        self.assertIn("WSO2 IDENTITY SERVER", n1034)
+        self.assertIn("SOLICITADO POR WSO2 LLC", n1034)
+
+        n27598 = tr.titulo_desde_oficial(OFICIAL_27598)
+        self.assertIn("APLICACIÓN", n27598)
+        self.assertTrue(n27598.endswith("…"))
+
+        o3815 = (
+            "Real Decreto 126/2026, de 18 de febrero, por el que se fija el salario "
+            "mínimo interprofesional para 2026."
+        )
+        n3815 = tr.titulo_desde_oficial(o3815)
+        self.assertEqual(
+            n3815,
+            "REAL DECRETO 126/2026, POR EL QUE SE FIJA EL SALARIO MÍNIMO INTERPROFESIONAL PARA 2026",
         )
 
     def test_no_reescribe_si_no_hay_titulo_oficial(self):
