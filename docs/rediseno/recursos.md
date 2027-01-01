@@ -21,6 +21,11 @@ y sin peticiones a `fonts.googleapis.com`.
   `googlefonts/manrope`, `undercasetype/Fraunces` y `googlefonts/dm-mono`.
 - **Total:** 114 412 B (317 324 B en los `.ttf` de partida).
 
+## Marca e iconos SVG
+
+- `assets/marca-sd.svg` (252 B): símbolo oficial de tres láminas en `#F3501D`, extraído y optimizado desde el prototipo aprobado (`referencia/index.html`, `<symbol id="brand">`).
+- Los iconos de navegación (lupa, información, plano, voto, libro, maletín, lista) y el símbolo de marca se incluyen en línea mediante `navegacion_sd.py` (`<svg><defs><symbol>…</symbol></defs></svg>`) sin peticiones extra.
+
 ## Imágenes del hemiciclo
 
 Pendientes de la fase 4 (versiones WebP/AVIF optimizadas en claro y con

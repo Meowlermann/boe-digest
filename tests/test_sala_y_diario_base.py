@@ -135,5 +135,24 @@ class TokensYContrastes(unittest.TestCase):
         self.assertIn(":hover", self.css)
 
 
+
+    def test_combinaciones_prohibidas_en_css(self):
+        # Ningún color prohibido del prototipo (#D34116, #99988F) ni tokens de
+        # barra/decoración usados como color de texto normal.
+        self.assertNotIn("#D34116", self.css.upper())
+        self.assertNotIn("#99988F", self.css.upper())
+        # --sd-marca solo se permite en .sd-logo-ico (símbolo gráfico), nunca como texto
+        for m in re.finditer(r"([^{}]+)\{[^{}]*color\s*:\s*var\(--sd-marca\)", self.css):
+            sel = m.group(1).strip()
+            self.assertIn(".sd-logo-ico", sel, f"--sd-marca no puede ser color de texto en: {sel}")
+        for prohibido in ("--sd-voto-abst", "--sd-voto-resto", "--sd-voto-no", "--sd-filete"):
+            self.assertIsNone(
+                re.search(rf"(?<![a-z-])color\s*:\s*var\({prohibido}\)", self.css),
+                f"{prohibido} prohibido como color de texto",
+            )
+        # Documentación de paleta y combinaciones prohibidas presente
+        paleta = (RAIZ / "docs" / "rediseno" / "paleta.md").read_text(encoding="utf-8")
+        self.assertIn("Combinaciones prohibidas", paleta)
+
 if __name__ == "__main__":
     unittest.main()
