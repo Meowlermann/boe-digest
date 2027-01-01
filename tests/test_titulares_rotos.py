@@ -62,6 +62,19 @@ class TitularesRotos(unittest.TestCase):
             self.assertEqual(tr.motivo_fragmento(h), "", h)
             self.assertEqual(tr.titular_visible(h, "Ley 1/2026, de prueba."), h)
 
+    def test_recorte_27598_no_queda_a_media_frase(self):
+        nuevo = tr.titulo_desde_oficial(OFICIAL_27598)
+        self.assertLessEqual(len(nuevo), 180)
+        self.assertTrue(nuevo.endswith("…"), nuevo)
+        self.assertFalse(nuevo.rstrip("…").endswith("PARA LA MEJORA"), nuevo)
+        self.assertTrue(nuevo.startswith("ORDEN PJC/1413/2026"), nuevo)
+        self.assertIn("REAL DECRETO 1617/2007", nuevo)
+        self.assertEqual(
+            nuevo,
+            "ORDEN PJC/1413/2026, DE 29 DE DICIEMBRE, POR LA QUE SE DETERMINA "
+            "LA APLICACIÓN DEL REAL DECRETO 1617/2007, DE 7 DE DICIEMBRE…",
+        )
+
     def test_no_reescribe_si_no_hay_titulo_oficial(self):
         roto = "INDUSTRIA Y DE FOMENTO EMPRESARIAL"
         self.assertEqual(tr.titular_visible(roto, ""), roto)

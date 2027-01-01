@@ -18,8 +18,6 @@ from __future__ import annotations
 
 import re
 
-import titulos_norma
-
 _INICIO = re.compile(
     r"^(?:DE|DEL|Y|E|O|U|EN|POR|PARA|CON|A|AL|QUE|SOBRE|ANTE|TRAS|DESDE|HASTA)\b"
 )
@@ -73,18 +71,60 @@ def motivo_fragmento(headline: str) -> str:
     return ""
 
 
+# Límites naturales de un título oficial. El corte va ANTES del límite,
+# salvo la coma y el punto y coma, que cierran el tramo anterior.
+_LIMITE_NATURAL = re.compile(
+    r"[,;]"
+    r"|\s+(?=por\s+(?:el|la|los|las)\s+(?:que|cual)\b)"
+    r"|\s+(?=de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+)",
+    re.I,
+)
+_COLGANTE = re.compile(
+    r"\b(?:de|del|la|el|los|las|y|e|o|u|por|para|en|con|a|al|que|su|sus)$",
+    re.I,
+)
+
+
+def _fuera_de_comillas(texto: str, pos: int) -> bool:
+    antes = texto[:pos]
+    return antes.count("«") == antes.count("»") and antes.count(chr(34)) % 2 == 0
+
+
+def _cortes_naturales(texto: str, limite: int) -> list[int]:
+    """Posiciones de fin de prefijo en un límite natural, dentro de `limite`."""
+    cortes = []
+    for m in _LIMITE_NATURAL.finditer(texto):
+        if not _fuera_de_comillas(texto, m.start()):
+            continue
+        fin = m.start()
+        pref = texto[:fin].rstrip(" ,;:")
+        if 0 < len(pref) <= limite and not _COLGANTE.search(pref):
+            cortes.append(len(pref))
+    return cortes
+
+
 def titulo_desde_oficial(oficial: str) -> str:
-    """Título oficial, o su recorte por segmentos, en mayúsculas."""
+    """Título oficial, o un recorte en un límite natural, en mayúsculas.
+
+    Si el título no cabe en 180 caracteres, se corta en el último límite
+    natural anterior (coma, «por el/la que», «de» + fecha) y, como queda
+    incompleto, se cierra con «…». El título entero sigue en la ficha.
+    """
     t = " ".join((oficial or "").split()).strip().rstrip(".")
     if not t:
         return ""
-    if len(t) > _LIMITE:
-        recorte = titulos_norma.recortar_segmentos(t, _LIMITE)
-        if recorte:
-            t = recorte
-        else:
-            t = t[:_LIMITE].rsplit(" ", 1)[0].rstrip(" ,;:")
-    return t.upper()
+    if len(t) <= _LIMITE:
+        return t.upper()
+    # El «…» cuenta dentro de los 180.
+    hueco = _LIMITE - 1
+    cortes = _cortes_naturales(t, hueco)
+    if cortes:
+        pref = t[:max(cortes)].rstrip(" ,;:")
+    else:
+        pref = t[:hueco].rsplit(" ", 1)[0].rstrip(" ,;:")
+        while pref and _COLGANTE.search(pref):
+            pref = pref.rsplit(" ", 1)[0].rstrip(" ,;:")
+    return pref.upper() + "…"
 
 
 def titular_visible(headline: str, oficial: str) -> str:

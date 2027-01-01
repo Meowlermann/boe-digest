@@ -7,6 +7,7 @@ Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DE
 ## 2027-01-01
 
 - **Normas: titulares generados sin frases rotas:** al pintar se detectan los titulares de norma que son fragmentos y se sustituyen, solo en memoria, por el título oficial del BOE o un recorte suyo que conserva el tipo y la materia. No se reescribe datos ni el generador. En origin/datos (5feae584) hay 212 titulares afectados de 4.871. Los pendientes medios 10042, 11392, 9793 y 10117 no se cierran: no son fragmentos.
+- **Ajuste de #158 «Normas: titulares generados sin frases rotas»:** el recorte a 180 caracteres del título oficial cae en un límite natural y, si queda incompleto, termina en «…». BOE-A-2026-27598 queda «ORDEN PJC/1413/2026, DE 29 DE DICIEMBRE, POR LA QUE SE DETERMINA LA APLICACIÓN DEL REAL DECRETO 1617/2007, DE 7 DE DICIEMBRE…». Las mayúsculas no cambian. En las fichas de norma, la miga puede partir la referencia BOE-A, y a 360 y 375 px el desbordamiento queda en 0.
 
 ## 2026-12-31
 
