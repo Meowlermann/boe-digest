@@ -4,6 +4,12 @@ Qué se ha hecho cada día de trabajo, con lo más reciente arriba. Horas de Eur
 
 Las entradas anteriores al 30-12-2026 se reconstruyeron ese día a partir de [DECISIONES.md](DECISIONES.md), el historial de PRs y los commits. Cada PR figura en el día en que se fusionó o se cerró. Los días sin entrada no tienen trabajo registrado en esas fuentes (las ediciones automáticas no cuentan). Antes del 22-11-2026 el resumen es semanal.
 
+## 2027-01-01
+
+- **Decisiones visuales cerradas para el rediseño «Sala y diario» (03:32):** el responsable aprueba las seis decisiones pendientes: modo oscuro propio en antracita cálida manteniendo el naranja y tratamiento oscuro específico del hemiciclo (sin filtro CSS); integración orgánica de los bloques actuales de portada (sin apilarlos al final); conservación de la barra inferior móvil rediseñada; sistema de diseño común para todo el sitio por fases; categorías existentes en los datos para los filtros; y texto activo pequeño en `#AD3510`, sin subrayado en titulares ni navegación (con respuesta visual clara) y enlaces inconfundibles dentro de texto corrido con foco de teclado siempre visible.
+- **Rediseño fase 1 (PR «Rediseño fase 1: tokens, tipografía y base», contra `rediseno/sala-y-diario`):** se añaden las fuentes WOFF2 autoalojadas (Manrope 400/700, Fraunces 400, DM Mono 400; 114 KB en total) con sus licencias SIL OFL 1.1 en `assets/fuentes/`, su nota de procedencia en `docs/rediseno/recursos.md` y la hoja `assets/sala-y-diario.css` acotada a `.sd` (tokens claro/oscuro, contraste >= 4,5:1, botones, formularios, tablas <= 4 columnas, objetivos táctiles de 44 px y movimiento reducido). Las páginas todavía no migradas no cambian.
+- **Reglas editoriales y hoja de ruta:** se matiza en `docs/REGLAS-EDITORIALES.md` el criterio de enlaces en texto corrido frente a titulares y navegación, y se añaden en `docs/HOJA-DE-RUTA.md` los pendientes de gravedad baja de los informes 95 y 98.
+
 ## 2026-12-31
 
 - **«CI: rama de rediseño y pensiones en .gitignore»** (rama `ci/rama-rediseno`, PR a `main`): `ci.yml` se ejecuta también en las PR hacia `rediseno/sala-y-diario` y en los push a esa rama; en `main` sigue comprobando solo las PR. `.gitignore` ignora la carpeta generada `/pensiones/`, que faltaba. Pendiente de aprobación de Dirección.

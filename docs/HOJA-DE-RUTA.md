@@ -25,7 +25,8 @@ El detalle de lo ya publicado está en [DECISIONES.md](DECISIONES.md) y [DIARIO.
 Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main` ni se publica sin revisión del responsable. Detalle en [DECISIONES.md](DECISIONES.md).
 
 - **Fase 0 · Base e inventario:** rama de integración creada; inventario de partida y comparación en `docs/rediseno/` y `tools/comparar_inventario.py` (PR «Rediseño fase 0: inventario de partida», contra la rama de integración). El blindaje de `publicar.yml` está en `main` desde #152 «Publicar: desplegar solo desde main y vista previa sin coste». Línea base regenerada con los datos de `5feae584`.
-- **Fases 1 a 9:** tokens y tipografía; cabecera, pie y navegación; portada «sala + lector + edición»; maqueta 3D del hemiciclo; interacciones; bloques actuales y estados límite; páginas de sección; resto de páginas; calidad final y entrega al responsable. La fase 1 espera las decisiones visuales del responsable.
+- **Fase 1 · Tokens, tipografía y base (en curso):** fuentes Manrope, Fraunces y DM Mono autoalojadas en WOFF2 con avisos OFL en `assets/fuentes/`, tokens en claro y modo oscuro en antracita cálida, y estilos base en `assets/sala-y-diario.css` acotados a `.sd` sin alterar las páginas no migradas (PR «Rediseño fase 1: tokens, tipografía y base», contra `rediseno/sala-y-diario`).
+- **Fases 2 a 9:** cabecera, pie y navegación (conservando la barra inferior móvil rediseñada); portada «sala + lector + edición» con integración orgánica de los bloques actuales; maqueta 3D del hemiciclo (con versión oscura específica, sin filtro CSS); interacciones; estados límite; páginas de sección; resto de páginas; calidad final y entrega al responsable.
 
 ### Estrategia de tráfico (desde el 30-12-2026)
 
@@ -51,6 +52,8 @@ Rama de integración `rediseno/sala-y-diario`. Nada del rediseño llega a `main`
   - **Informe 94, baja gravedad — titular técnico:** priorizar en la entrada de la portada una noticia que afecte a más gente o explicar en lenguaje llano las siglas del titular técnico.
   - **Informe 94, baja gravedad — tarjetas de la zona inferior:** unificar los estilos de las tarjetas y paneles de la zona inferior de la portada (recuadro «+N», Cortes y diputados) y sus espaciados.
   - **Informe 94, baja gravedad — ajuste fino de textos:** revisar las etiquetas y fuentes de las cifras, la repetición de «Titular con IA», los separadores dobles y los enlaces de «Lo más consultado».
+  - **Informe 95, baja gravedad — portada:** a 768 px quedan 212 px vacíos debajo de las cifras de la entrada; la lista «El BOE de hoy» ha perdido peso visual al desaparecer la tarjeta destacada.
+  - **Informe 98 (#151 «Empleo: páginas por oposición»), baja gravedad:** recuperar el tamaño de las cifras móviles (ahora 26–31 px, antes 32 px); explicar «BOE» la primera vez que aparece; aumentar el texto secundario pequeño en móvil («Convocatoria de 2026», «Bruto, 2027»); precisar en el aviso del sueldo lo que se cobra durante la academia («una vez en activo»); pulir frases como la redundancia «La Policía Nacional es el Cuerpo Nacional de Policía» y la explicación del subgrupo C1 en Guardia Civil.
 - **Prioridad media: pendientes de títulos y encabezados de normas** (revisión del cliente misterioso de #147 «Normas: títulos pobres y descripciones únicas», 30-12-2026; todavía sin abrir):
   - BOE-A-2026-10042: el title debe decir «tabaco» y el ámbito.
   - BOE-A-2026-11392: el recorte deja solo una fecha de la huelga.
