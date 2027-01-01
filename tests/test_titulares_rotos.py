@@ -203,97 +203,110 @@ class TitularesRotos(unittest.TestCase):
         )
         self.assertEqual(tr._fin_del_asunto(desconocido), len(desconocido))
 
-    def test_4159_recorte_alternativo_en_ultimo_limite(self):
-        oficial = 'Resolución de 22 de octubre de 2025, de la Dirección General de Seguridad Jurídica y Fe Pública, en el recurso interpuesto contra la calificación realizada por el registrador de la propiedad de San Cristóbal de La Laguna n.º 2-Área Metropolitana de Santa Cruz de Tenerife, por la que en un procedimiento administrativo de expropiación forzosa con solicitud de inmatriculación de una finca en favor del Cabildo Insular de Tenerife suspende la inscripción del acta de ocupación y pago por el defecto subsanable consistente en la no constancia del número de identificación fiscal o número de identificación de extranjero de todos los intervinientes.'
-        nuevo = tr.titular_visible(
-            "EN UN PROCEDIMIENTO ADMINISTRATIVO DE EXPROPIACIÓN FORZOSA CON SOLICITUD",
-            oficial,
-        )
-        self.assertEqual(
-            nuevo,
-            "RESOLUCIÓN DE 22 DE OCTUBRE DE 2025, DE LA DIRECCIÓN GENERAL DE "
-            "SEGURIDAD JURÍDICA Y FE PÚBLICA…",
-        )
-        self.assertEqual(len(nuevo), 96)
+    def caso_historico(self, numero):
+        ruta = Path(__file__).parent / "referencias_boe" / "titulares_sustituidos_195.json"
+        casos = json.loads(ruta.read_text(encoding="utf-8"))
+        return next(c for c in casos if c["ref"] == f"BOE-A-2026-{numero}")
 
-    def test_recorte_alternativo_conserva_primera_clausula(self):
+    def test_7124_quita_fecha_y_organo_sin_perder_modificacion(self):
+        c = self.caso_historico(7124)
+        h = tr.titular_visible(c["antes"], c["oficial"])
+        self.assertEqual(
+            h,
+            "RESOLUCIÓN, POR LA QUE SE ORDENA LA PUBLICACIÓN DEL ACUERDO DE CONVALIDACIÓN "
+            "DEL REAL DECRETO-LEY 6/2026, POR EL QUE SE MODIFICA LA LEY 20/2022…",
+        )
+        self.comprobar_modificacion(c["oficial"], h)
+        self.assertTrue(tr.detalle_titulo(c["oficial"])["excepcion"])
+
+    def test_26658_quita_organo_y_conserva_modificacion(self):
+        c = self.caso_historico(26658)
+        h = tr.titular_visible(c["antes"], c["oficial"])
+        self.assertEqual(
+            h,
+            "RESOLUCIÓN, POR LA QUE SE MODIFICAN PARCIALMENTE LOS ANEXOS I, II Y III "
+            "DE LA ORDEN APA/2442/2006, POR LA QUE SE ESTABLECEN MEDIDAS…",
+        )
+        self.assertLessEqual(len(h), 140)
+
+    def test_4276_conserva_organo_porque_cabe_tras_quitar_fecha(self):
+        c = self.caso_historico(4276)
+        detalle = tr.detalle_titulo(c["oficial"])
+        self.assertEqual(detalle["etapa"], "a2")
+        self.assertEqual(
+            detalle["titular"],
+            "RESOLUCIÓN DE LA UNIVERSIDAD DE JAÉN, POR LA QUE SE CORRIGEN ERRORES EN LA "
+            "DE 1 DE DICIEMBRE DE 2025, POR LA QUE SE PUBLICA LA MODIFICACIÓN…",
+        )
+        self.assertLessEqual(len(detalle["titular"]), 140)
+
+    def test_4159_no_corta_antes_de_suspende_la_inscripcion(self):
+        c = self.caso_historico(4159)
+        h = tr.titular_visible(c["antes"], c["oficial"])
+        self.assertTrue(h.startswith("RESOLUCIÓN, EN EL RECURSO INTERPUESTO"))
+        self.assertTrue(h.endswith("SUSPENDE LA INSCRIPCIÓN…"), h)
+        detalle = tr.detalle_titulo(c["oficial"])
+        self.assertEqual(detalle["etapa"], "a3")
+        self.assertIn("Excepción documentada", detalle["excepcion"])
+
+    def test_conserva_organo_si_cabe_desde_el_primer_paso(self):
         oficial = (
-            "Orden ABC/12/2026, de 1 de enero, del Ministerio de Industria, "
-            "transfiere distintas competencias relacionadas con la gestión "
-            "de la Ley 3/2020 para las comunidades autónomas y otras entidades "
-            "durante los próximos ejercicios presupuestarios."
+            "Resolución de 9 de febrero de 2026, de la Secretaría General Técnica, "
+            "por la que se aprueba el plan de ayudas."
         )
-        nuevo = tr.titulo_desde_oficial(oficial)
-        self.assertTrue(nuevo.startswith("ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA"))
-        self.assertTrue(nuevo.endswith("…"))
-        self.assertLessEqual(len(nuevo), 120)
+        detalle = tr.detalle_titulo(oficial)
+        self.assertEqual(detalle["etapa"], "a1")
+        self.assertEqual(detalle["titular"], oficial.rstrip(".").upper())
 
-        antes_ley = (
-            "Orden ABC/12/2026, del Ministerio de Industria, transfiere competencias "
-            "de la Ley 3/2020 para garantizar la prestación de servicios públicos "
-            "adicionales a todas las entidades locales y administraciones territoriales."
+        oficial2 = (
+            "Resolución 160/38030/2026, de 27 de enero, de la Jefatura de Enseñanza "
+            "de la Guardia Civil, por la que se emplaza a las personas interesadas "
+            "en el recurso contencioso-administrativo 698/2025, interpuesto ante el "
+            "Tribunal Superior de Justicia de Extremadura."
         )
-        self.assertEqual(
-            tr.titulo_desde_oficial(antes_ley),
-            "ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA, TRANSFIERE COMPETENCIAS "
-            "DE LA LEY 3/2020…",
-        )
+        detalle2 = tr.detalle_titulo(oficial2)
+        self.assertIn("JEFATURA DE ENSEÑANZA DE LA GUARDIA CIVIL", detalle2["titular"])
 
-        corto_ley = (
-            "Orden ABC/12/2026, del Ministerio de Industria, transfiere determinadas "
-            "competencias administrativas autonómicas de la Ley 3/2020 "
-            "a organizaciones empresariales encargadas de prestar servicios públicos "
-            "durante sucesivos ejercicios."
-        )
-        nuevo = tr.titulo_desde_oficial(corto_ley)
-        self.assertTrue(nuevo.startswith("ORDEN ABC/12/2026, DEL MINISTERIO DE INDUSTRIA"))
-        self.assertLessEqual(len(nuevo), 141)
-
-    def comprobar_longitud(self, oficial, titular, ref=""):
-        if len(titular) <= 141:
-            return
-        # Única excepción admitida de origen: quedan como máximo 32 caracteres
-        # después de un corte tardío, como en 1034.
-        if (
-            not titular.endswith("…")
-            and tr.es_excepcion_longitud(oficial, titular)
-        ):
-            return
-        # Conflicto independiente: la palabra de modificación está más allá
-        # del carácter 140 y ningún prefijo literal puede cumplir ambos límites.
-        if ref in {"BOE-A-2026-26658", "BOE-A-2026-7124", "BOE-A-2026-4276"}:
-            self.assertTrue(tr.conflicto_modificacion_longitud(oficial), ref)
-            return
-        self.fail(f"{ref}: {len(titular)} caracteres: {titular}")
+    def test_quita_fecha_inicial_de_resolucion_acuerdo_e_instruccion(self):
+        for tipo in ("Resolución", "Acuerdo", "Instrucción"):
+            with self.subTest(tipo=tipo):
+                oficial = f"{tipo} de 26 de marzo de 2026, del Consejo de Ministros, por la que se aprueba el plan."
+                self.assertEqual(
+                    tr._sin_fecha_acto(oficial),
+                    f"{tipo} del Consejo de Ministros, por la que se aprueba el plan.",
+                )
 
     def test_invariantes_195_titulares_sustituidos(self):
         ruta = Path(__file__).parent / "referencias_boe" / "titulares_sustituidos_195.json"
         casos = json.loads(ruta.read_text(encoding="utf-8"))
         self.assertEqual(len(casos), 195)
-        largos = []
+        excepciones = []
         for c in casos:
             with self.subTest(ref=c["ref"]):
                 titular = tr.titular_visible(c["antes"], c["oficial"])
                 self.assertNotEqual(titular, c["antes"])
                 self.comprobar_modificacion(c["oficial"], titular)
-                self.comprobar_longitud(c["oficial"], titular, c["ref"])
-                if len(titular) > 141:
-                    largos.append((c["ref"], len(titular)))
+                detalle = tr.detalle_titulo(c["oficial"])
+                self.assertTrue(tr._contiene_asunto(detalle["texto"], titular), titular)
+                if detalle["etapa"] == "a1":
+                    self.assertEqual(detalle["texto"], tr._preparar_etapas(c["oficial"])[0][1])
+                if len(titular) > 140:
+                    self.assertEqual(detalle["etapa"], "a3")
+                    self.assertTrue(detalle["excepcion"])
+                    excepciones.append(c["ref"])
+                else:
+                    self.assertFalse(detalle["excepcion"])
+                # Una etapa anterior solo se descarta si no cabía.
+                for etapa, texto in tr._preparar_etapas(c["oficial"]):
+                    if etapa == detalle["etapa"]:
+                        break
+                    anterior = tr._recortar_con_asunto(texto)
+                    self.assertFalse(tr._cabe(texto, anterior, c["oficial"]), (c["ref"], etapa))
         self.assertEqual(
-            sorted(ref for ref, _ in largos),
-            sorted(["BOE-A-2026-26658", "BOE-A-2026-7124", "BOE-A-2026-4276", "BOE-A-2026-1034"]),
+            sorted(set(excepciones)),
+            sorted(["BOE-A-2026-26786", "BOE-A-2026-7124", "BOE-A-2026-4266",
+                    "BOE-A-2026-4159", "BOE-A-2026-1033", "BOE-A-2026-1034"]),
         )
-
-    def test_invariante_longitud_y_excepcion_1034(self):
-        oficial = 'Resolución 1A0/38005/2025, de 22 de diciembre, del Centro Criptológico Nacional, por la que se certifica la seguridad del producto «WSO2 Identity Server v7.0.0, update level 126», solicitado por WSO2 LLC.'
-        titular = tr.titulo_desde_oficial(oficial)
-        self.assertEqual(len(titular), 183)
-        self.assertTrue(tr.es_excepcion_longitud(oficial, titular))
-        self.comprobar_longitud(oficial, titular)
-        sin_limites = "Orden ABC/1/2026, del Ministerio de Industria, " + " ".join(
-            ["transferencia"] * 20
-        )
-        self.comprobar_longitud(sin_limites, tr.titulo_desde_oficial(sin_limites))
 
     def test_no_reescribe_si_no_hay_titulo_oficial(self):
         roto = "INDUSTRIA Y DE FOMENTO EMPRESARIAL"

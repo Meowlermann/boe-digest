@@ -250,19 +250,15 @@ def _fin_del_asunto(texto: str) -> int:
     return fin
 
 
-def _titulo_con_asunto(oficial: str) -> str:
-    """Título oficial preparado como titular de respaldo, en mayúsculas.
+def _recortar_con_asunto(t: str) -> str:
+    """Título preparado como titular de respaldo, en mayúsculas.
 
-    Orden: se quitan las fechas que siguen a un número de norma y se conserva
+    Orden: y se conserva
     la cadena de modificaciones en su orden, sin omitir «se modifica». Si el
     resultado supera 120 caracteres en 20 o menos, no se corta. Si hay que
     cortar, solo en un límite natural y nunca antes del asunto. Si el recorte
     deja el título incompleto, termina en «…».
     """
-    t = " ".join((oficial or "").split()).strip().rstrip(".")
-    if not t:
-        return ""
-    t = _sin_fechas_de_norma(t)
     if len(t) <= _LIMITE + 20:
         return t.upper()
     hueco = _LIMITE - 1
@@ -297,28 +293,6 @@ def _titulo_con_asunto(oficial: str) -> str:
     return t.upper()
 
 
-_LIMITE_SUSTITUTO = re.compile(
-    r"[,;:]"
-    r"|\s+(?=por\s+(?:el|la|los|las)\s+(?:que|cual)\b)"
-    r"|\s+(?=de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+)"
-    r"|\s+(?=de\s+(?:la|el|los|las)\s+(?:ley|real\s+decreto|decreto|orden|"
-    r"resolución|reglamento|directiva|circular|instrucción|acuerdo|convenio)\b)"
-    r"|\s+(?=del\s+(?:real\s+decreto|decreto|reglamento|acuerdo|convenio|estatuto)\b)",
-    re.I,
-)
-_LIMITE_SECUNDARIO = re.compile(
-    r"\s+(?=(?:para|sobre|mediante|contra|en\s+(?:el|la|los|las)|"
-    r"de\s+(?:la|el|los|las)|del)\s+)",
-    re.I,
-)
-
-
-_LIMITE_SUSTITUTO_TODO = re.compile(
-    _LIMITE_SUSTITUTO.pattern + "|" + _LIMITE_SECUNDARIO.pattern,
-    re.I,
-)
-
-
 def _tiene_modificacion(texto: str) -> bool:
     bajo = texto.lower()
     return "modifica" in bajo or "modificación" in bajo
@@ -329,157 +303,147 @@ def _exige_modificacion(texto: str) -> bool:
     return any(x in bajo for x in ("se modifica", "se modifican", "modificación"))
 
 
-def _minimo_clausula(texto: str) -> int:
-    """Fin de la primera cláusula completa tras el tipo y número de la norma."""
-    limites = []
-    patron = re.compile(
-        r"[,;]|\s+(?=por\s+(?:el|la|los|las)\s+(?:que|cual)\b)", re.I
+_FECHA_ACTO = re.compile(
+    r"^((?:corrección\s+de\s+errores\s+(?:de\s+la|del)\s+|extracto\s+(?:de\s+la|del)\s+)?"
+    r"(?:resolución|acuerdo|instrucción))\s+de\s+\d{1,2}\s+de\s+"
+    r"(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)"
+    r"(?:\s+de\s+\d{4})?\s*,\s*",
+    re.I,
+)
+
+_ORGANO_INICIAL = re.compile(
+    r"^(?:corrección\s+de\s+errores\s+(?:de\s+la|del)\s+|extracto\s+(?:de\s+la|del)\s+)?"
+    r"(?:resolución|acuerdo|instrucción|orden|circular|real\s+orden|decreto)\b",
+    re.I,
+)
+
+
+def _sin_fecha_acto(texto: str) -> str:
+    m = _FECHA_ACTO.match(texto)
+    if not m:
+        return texto
+    resto = texto[m.end():]
+    if re.match(r"(?:de|del)\s+", resto, re.I):
+        return m.group(1) + " " + resto
+    return m.group(1) + ", " + resto
+
+
+def _sin_organo(texto: str) -> str:
+    """Quita el órgano emisor situado entre la cabecera y la parte dispositiva."""
+    if not _ORGANO_INICIAL.match(texto):
+        return texto
+
+    # Resolución DEL CONGRESO..., tras eliminar la fecha.
+    m = re.match(
+        r"^((?:corrección\s+de\s+errores\s+(?:de\s+la|del)\s+|extracto\s+(?:de\s+la|del)\s+)?"
+        r"(?:[Rr]esolución|[Aa]cuerdo|[Ii]nstrucción))\s+(?=(?:de\s+la|de\s+las|de\s+los|del|de)\s+[A-ZÁÉÍÓÚÑ])",
+        texto,
     )
-    for m in patron.finditer(texto):
-        if not _fuera_de_comillas(texto, m.start()):
-            continue
-        c = len(texto[:m.start()].rstrip(" ,;:"))
-        if c > 0 and (not limites or c != limites[-1]):
-            limites.append(c)
-        if len(limites) == 2:
-            return limites[1]
-    return limites[0] if limites else 0
+    if m:
+        inicio = m.end()
+        cab = texto[:m.start(1) + len(m.group(1))]
+    else:
+        m = re.match(
+            r"^([^,]+),\s+(?=(?i:de\s+la|de\s+las|de\s+los|del|de)\s+[A-ZÁÉÍÓÚÑ])",
+            texto,
+        )
+        if not m:
+            return texto
+        inicio = m.end()
+        cab = m.group(1)
+
+    siguiente = re.search(
+        r",\s+(?=(?:por\s+(?:el|la|los|las)|en\s+el\s+recurso|sobre|relativa|relativo|"
+        r"mediante|que|para|en\s+relación|adoptad[oa]|referente)\b)",
+        texto[inicio:],
+        re.I,
+    )
+    if siguiente:
+        fin = inicio + siguiente.end()
+    else:
+        coma = texto.find(",", inicio)
+        if coma == -1:
+            return texto
+        fin = coma + 1
+        while fin < len(texto) and texto[fin] == " ":
+            fin += 1
+    organo = texto[inicio:fin]
+    if re.search(r"\bse\s+\w+", organo, re.I):
+        return texto
+    return cab + ", " + texto[fin:]
 
 
-def _corte_alternativo(texto: str) -> str:
-    """Último límite natural dentro de 120 cuando el asunto no aparece antes."""
-    minimo = _minimo_clausula(texto)
-    exige = _exige_modificacion(texto)
-
-    def elegir(patron, limite):
-        validos = []
-        for m in patron.finditer(texto):
-            pos = m.start()
-            pref = texto[:pos].rstrip(" ,;:")
-            if not pref or len(pref) < minimo or len(pref.upper()) > limite:
-                continue
-            if not _fuera_de_comillas(texto, pos):
-                continue
-            if pref.count("(") != pref.count(")"):
-                continue
-            if _COLGANTE.search(pref):
-                continue
-            if exige and not _tiene_modificacion(pref):
-                continue
-            if len(pref) < len(texto):
-                validos.append(pref)
-        return max(validos, key=len) if validos else ""
-
-    for pref in (
-        elegir(_LIMITE_SUSTITUTO_TODO, _LIMITE - 1),
-        elegir(_LIMITE_SUSTITUTO_TODO, 140),
-    ):
-        if pref:
-            return pref.upper() + "…"
-
-    # Último recurso: límite de palabra, sin dejar preposiciones al final.
-    for m in reversed(list(re.finditer(r"\s+", texto))):
-        pref = texto[:m.start()].rstrip(" ,;:")
-        if len(pref.upper()) <= 140 and pref and not _COLGANTE.search(pref):
-            if (not exige or _tiene_modificacion(pref)) and _fuera_de_comillas(texto, m.start()):
-                return pref.upper() + "…"
-    return texto.upper()
+def _conserva_significado(oficial: str, titular: str) -> bool:
+    return not _exige_modificacion(oficial) or _tiene_modificacion(titular)
 
 
-def _titulo_con_asunto_excepcion(oficial: str) -> str:
-    """Título entero conservado porque tras un corte tardío quedan ≤32 caracteres."""
-    t = " ".join((oficial or "").split()).strip().rstrip(".")
-    t = _sin_fechas_de_norma(t)
-    if len(t) <= _LIMITE + 20:
-        return ""
-    asunto = _fin_del_asunto(t)
-    cortes = [c for c in _cortes_naturales(t, _LIMITE - 1) if c >= asunto]
-    if cortes:
-        pref = t[:max(cortes)].rstrip(" ,;:")
-        return t.upper() if len(t) - len(pref) <= 32 else ""
-    posteriores = [c for c in _cortes_naturales(t, len(t)) if c >= asunto]
-    if posteriores and len(t) - len(t[:min(posteriores)].rstrip(" ,;:")) <= 32:
-        return t.upper()
-    candidatos = list(posteriores)
-    if asunto < len(t):
-        candidatos.append(asunto)
-    if candidatos:
-        pref = t[:min(candidatos)].rstrip(" ,;:")
-        if len(pref) < len(t) and len(t) - len(pref) <= 32:
-            return t.upper()
-    return ""
+def _contiene_asunto(texto: str, titular: str) -> bool:
+    if not titular.endswith("…"):
+        return True
+    asunto = _fin_del_asunto(texto)
+    return len(titular[:-1].rstrip(" ,;:")) >= len(texto[:asunto].upper().rstrip(" ,;:"))
 
 
-def es_excepcion_longitud(oficial: str, titular: str) -> bool:
-    """Excepción documentada: tras un corte tardío quedan 32 caracteres o menos."""
+def _cabe(texto: str, titular: str, oficial: str) -> bool:
     return (
-        len(titular) > 141
-        and not titular.endswith("…")
-        and bool(_titulo_con_asunto_excepcion(oficial))
-        and titular == _titulo_con_asunto_excepcion(oficial)
+        len(titular) <= 140
+        and _conserva_significado(oficial, titular)
+        and _contiene_asunto(texto, titular)
     )
 
 
-def conflicto_modificacion_longitud(oficial: str) -> bool:
-    """La modificación aparece después del carácter 140: ningún prefijo literal
-    de hasta 141 caracteres puede conservar a la vez esa palabra."""
-    t = _sin_fechas_de_norma(" ".join((oficial or "").split()).strip().rstrip("."))
-    if not _exige_modificacion(t):
-        return False
-    m = re.search(r"modifica(?:ción)?", t, re.I)
-    return bool(m and len(t[:m.end()].upper()) > 140)
+def _preparar_etapas(oficial: str) -> list[tuple[str, str]]:
+    t = " ".join((oficial or "").split()).strip().rstrip(".")
+    a1 = _sin_fechas_de_norma(t)
+    a2 = _sin_fecha_acto(a1)
+    a3 = _sin_organo(a2)
+    return [("a1", a1), ("a2", a2), ("a3", a3)]
+
+
+def detalle_titulo(oficial: str) -> dict:
+    etapas = _preparar_etapas(oficial)
+    elegido = {"titular": "", "etapa": "", "texto": "", "excepcion": ""}
+    previo = None
+    for etapa, texto in etapas:
+        if not texto:
+            return elegido
+        if texto != previo:
+            titular = _recortar_con_asunto(texto)
+            # La modificación tiene prioridad sobre el asunto y la longitud.
+            if not _conserva_significado(oficial, titular):
+                m = re.search(r"modifica\w*|modificación\w*", texto, re.I)
+                if m:
+                    candidatos = [c for c in _cortes_naturales(texto, len(texto)) if c >= m.end()]
+                    if candidatos:
+                        titular = texto[:min(candidatos)].rstrip(" ,;:").upper() + "…"
+                    else:
+                        titular = texto.upper()
+            elegido = {"titular": titular, "etapa": etapa, "texto": texto, "excepcion": ""}
+        previo = texto
+        if _cabe(texto, elegido["titular"], oficial):
+            return elegido
+
+    elegido["etapa"] = "a3"
+    titular = elegido["titular"]
+    texto = elegido["texto"]
+    if len(titular) > 140:
+        if not _VERBO_ASUNTO.search(texto):
+            motivo = "No se reconoce un verbo de asunto; se conserva el título para no cortar antes del asunto."
+        elif not titular.endswith("…") and _fin_del_asunto(texto) < len(texto):
+            motivo = "El asunto termina cerca del final del título; se conserva la cola para no dejar un recorte mínimo."
+        elif _exige_modificacion(oficial):
+            motivo = "Tras a1, a2 y a3, el asunto y la modificación siguen apareciendo después del límite de 140 caracteres."
+        else:
+            motivo = "Tras a1, a2 y a3, el asunto sigue apareciendo después del límite de 140 caracteres; no se corta antes de él."
+        elegido["excepcion"] = "Excepción documentada: " + motivo + " En móvil, el H1 se limita a 5 líneas."
+    return elegido
 
 
 def titulo_desde_oficial(oficial: str) -> str:
-    """Título oficial como titular, con un máximo real de 141 caracteres.
-
-    Si no se detecta el asunto dentro de los primeros 120 caracteres, se corta
-    en el último límite natural dentro de 120. Se conserva un recorte anterior
-    de hasta 141 caracteres si el verbo ya aparece en los primeros 120.
+    """Reduce por pasos: fechas tras números, fechas del acto y órgano emisor.
+    Nunca cambia el sentido ni corta antes del asunto para cumplir la longitud.
     """
-    resultado = _titulo_con_asunto(oficial)
-    if not resultado:
-        return resultado
-    t = _sin_fechas_de_norma(" ".join((oficial or "").split()).strip().rstrip("."))
-    if len(t.upper()) <= _LIMITE + 20:
-        return resultado
-    if es_excepcion_longitud(oficial, resultado):
-        return resultado
-    if _fin_del_asunto(t) <= _LIMITE and len(resultado) <= 141:
-        return resultado
-
-    verbo = _VERBO_ASUNTO.search(t)
-    if (
-        verbo
-        and verbo.start() < _LIMITE
-        and len(resultado) <= 141
-        and resultado.endswith("…")
-        and len(resultado.rstrip("…")) >= _fin_del_asunto(t)
-    ):
-        # El verbo está dentro de 120 y el recorte ya incluye el asunto sin
-        # superar el máximo: no se pierde información acortándolo más.
-        return resultado
-
-    if conflicto_modificacion_longitud(oficial):
-        # No se presenta una modificación como si fuera otra cosa.
-        # Se usa el primer límite posterior a la palabra de modificación.
-        m = re.search(r"modifica(?:ción)?", t, re.I)
-        fin = m.end()
-        resto = re.match(r"\w*", t[fin:])
-        fin += resto.end()
-        candidatos = []
-        for c in _LIMITE_SUSTITUTO_TODO.finditer(t, fin):
-            if c.start() >= fin and _fuera_de_comillas(t, c.start()):
-                pref = t[:c.start()].rstrip(" ,;:")
-                if pref and not _COLGANTE.search(pref):
-                    candidatos.append(pref)
-                    break
-        if candidatos:
-            corto = candidatos[0].upper() + "…"
-            if len(corto) < len(resultado):
-                return corto
-        return resultado
-    return _corte_alternativo(t)
+    return detalle_titulo(oficial)["titular"]
 
 
 def titular_visible(headline: str, oficial: str) -> str:
