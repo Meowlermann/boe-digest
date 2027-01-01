@@ -222,7 +222,7 @@ class PortadaSalaYDiario(unittest.TestCase):
         self.assertEqual(len(visibles), 3)
         self.assertIn("Los 1 anteriores", h)
         corto42 = portada_sd.titulo_corto_rdl(datos["decretos"][0]["numero"], datos["decretos"][0]["titulo"])
-        self.assertTrue(corto42.startswith("RDL 42/2026: Estatuto de los Trabajadores y EBEP"))
+        self.assertTrue(corto42.startswith("RDL 42/2026: modifican el texto refundido de la Ley del Estatuto de los Trabajadores"))
         self.assertEqual(portada_sd.rango_fechas_decretos([{"numero": "Real Decreto-ley 1/2026"}]), "")
 
     def test_topes_diputados_consultado_flechas_y_sin_punto_suelto(self):
@@ -265,6 +265,84 @@ class PortadaSalaYDiario(unittest.TestCase):
         css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
         self.assertIn(".sd-portada .leg-corta", css)
         self.assertIn(".sd .sd-no-partir", css)
+
+
+
+    def test_enlaces_con_flecha_conservan_los_espacios(self):
+        """Informe 102: «Ver qué votó cadadiputado» / «Todas lasvotaciones».
+
+        Un enlace flex con texto suelto junto a un <span> pierde el espacio que los
+        separa al pintarse. Cada enlace con flecha debe tener un único hijo (un
+        elemento) o no ser flex; y su texto debe conservar los espacios."""
+        frag = (
+            '<p class="vt-ultimo">Último pleno con votaciones: <a class="vt-a" href="/votaciones/2026-09-30.html">'
+            'miércoles, 30 de septiembre de 2026</a> · 20 votaciones.</p><ul class="vt-filas"></ul>'
+            '<p class="vt-pie"><a class="vt-a" href="/votaciones/2026-09-30.html">Ver qué votó cada diputado&nbsp;→</a> · '
+            '<a class="vt-a" href="/votaciones/">Todas las votaciones&nbsp;→</a></p>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / "ultimas-votaciones.html").write_text(frag, encoding="utf-8")
+            cortes = portada_sd.render_cortes_rail_sd(
+                {"id": "2026-12-31"}, "ediciones/2026-12-31.html", "31 DIC.", datos_dir=d,
+            )
+        soup = BeautifulSoup(cortes, "html.parser")
+        pie = soup.select_one(".vt-pie")
+        textos = [" ".join(a.get_text("").replace("\xa0", " ").split()) for a in pie.find_all("a")]
+        self.assertEqual(textos, ["Ver qué votó cada diputado →", "Todas las votaciones →"])
+        # Las filas de votaciones no se envuelven: su maquetación no cambia.
+        self.assertIsNone(soup.select_one(".vt-ultimo .sd-enlace-txt"))
+
+        css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
+        flex_pie = ".sd-portada .sd-vot-bloque .vt-pie a" in css
+        self.assertTrue(flex_pie)
+        enlaces = [a for a in soup.find_all("a") if "→" in a.get_text() or "›" in a.get_text()]
+        self.assertGreaterEqual(len(enlaces), 3)
+        for a in enlaces:
+            hijos = [h for h in a.children if not (isinstance(h, str) and not h.strip())]
+            mezcla = any(isinstance(h, str) for h in hijos) and any(not isinstance(h, str) for h in hijos)
+            self.assertFalse(mezcla, f"texto suelto junto a un elemento en enlace flex: {a}")
+            visible = " ".join(a.get_text("").replace("\xa0", " ").split())
+            self.assertNotRegex(visible, r"\b(cadadiputado|lasvotaciones)\b")
+            self.assertRegex(visible, r"\S\s+(→|›)$")
+
+    def test_titulos_cortos_de_decretos_ley_con_titulos_reales(self):
+        reales = {
+            "Real Decreto-ley 45/2026": "Real Decreto-ley 45/2026, de 24 de noviembre, de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027 y de medidas financieras para la renovación de la flota española por razones medioambientales.",
+            "Real Decreto-ley 44/2026": "Real Decreto-ley 44/2026, de 24 de noviembre, de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos.",
+            "Real Decreto-ley 43/2026": "Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria para incentivar la actividad económica llevada a cabo por los trabajadores autónomos y medidas urgentes para el impulso de la competitividad económica.",
+            "Real Decreto-ley 42/2026": "Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.",
+        }
+        esperado = {
+            "Real Decreto-ley 45/2026": "RDL 45/2026: de medidas de promoción del uso del transporte público mediante la bonificación de abonos y títulos multiviaje en el año 2027",
+            "Real Decreto-ley 44/2026": "RDL 44/2026: de contratos de créditos al consumo y de protección de los prestatarios en la cesión de carteras de créditos dudosos",
+            "Real Decreto-ley 43/2026": "RDL 43/2026: prorroga para 2027 la aplicación del Impuesto sobre el margen de intereses y comisiones de determinadas entidades financieras, se adoptan medidas de naturaleza tributaria",
+            "Real Decreto-ley 42/2026": "RDL 42/2026: modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre",
+        }
+        for num, titulo in reales.items():
+            corto = portada_sd.titulo_corto_rdl(num, titulo)
+            self.assertEqual(corto, esperado[num])
+            self.assertNotIn("…", corto)
+            asunto = corto.split(": ", 1)[1]
+            # Solo palabras del título oficial, en su orden.
+            self.assertIn(asunto, " ".join(titulo.split()))
+            self.assertNotIn(asunto.split()[-1].lower(), {"y", "e", "de", "del", "para", "en", "la", "el"})
+
+        ruta = RAIZ / "curated" / "decretos_ley.json"
+        if ruta.is_file():
+            for r in json.loads(ruta.read_text(encoding="utf-8"))["decretos"]:
+                corto = portada_sd.titulo_corto_rdl(r["numero"], r["titulo"])
+                self.assertNotIn("…", corto, r["numero"])
+                asunto = corto.split(": ", 1)[1]
+                self.assertIn(asunto, " ".join(r["titulo"].split()), r["numero"])
+
+    def test_leyenda_justo_debajo_del_hemiciclo_en_movil(self):
+        css = (RAIZ / "assets/sala-y-diario.css").read_text(encoding="utf-8")
+        bloque = css[css.index("Leyenda justo debajo del hemiciclo"):]
+        bloque = bloque[:bloque.index("@media (min-width: 768px)", 10) if "@media (min-width: 768px)" in bloque[10:] else len(bloque)]
+        self.assertIn("@media (max-width: 1039px)", css[css.index("Fase 3 v3"):])
+        self.assertIn(".sd-portada .sd-sala-leyenda-bloque {\n    order: 2;", css)
+        self.assertIn(".sd-portada .sd-lector-panel {\n    order: 3;", css)
 
 
 if __name__ == "__main__":

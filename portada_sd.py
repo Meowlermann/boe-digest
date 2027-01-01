@@ -60,6 +60,11 @@ _MESES_ES = (
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
 _RE_FECHA_BOE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
+_RE_RDL_PREFIJO_FECHA = re.compile(
+    r"^Real Decreto-ley\s+\d+/\d{4},\s*de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?,\s*",
+    re.I,
+)
+_RE_RDL_CONECTOR = re.compile(r"^(?:por el que|por la que)\s+se\s+", re.I)
 _RE_RDL_PREF = re.compile(
     r"^Real Decreto-ley\s+\d+/\d{4}(?:,\s*de\s+\d+\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?)?,?\s*",
     re.I,
@@ -111,26 +116,60 @@ def rango_fechas_decretos(decretos: list[dict]) -> str:
     )
 
 
-def titulo_corto_rdl(numero: str, titulo: str, max_len: int = 72) -> str:
-    """Deriva de forma 100 % determinista un título corto a partir del título oficial del BOE."""
+_LIMITE_TITULO_CORTO = 170
+_RE_FECHA_TRAS_COMA = re.compile(r"^\s*de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+", re.I)
+
+
+def _limites_naturales(t: str) -> list[int]:
+    """Posiciones de corte que dejan una frase entera: coma (no la de una fecha),
+    punto y coma, « y », « e » o « para »."""
+    cortes = set()
+    for m in re.finditer(r"[,;]", t):
+        if m.group(0) == "," and _RE_FECHA_TRAS_COMA.match(t[m.end():]):
+            continue
+        cortes.add(m.start())
+    for m in re.finditer(r"\s(?:y|e)\s", t):
+        # «entre el 28 de octubre y el 4 de noviembre»: la «y» une fechas, no frases.
+        if re.match(r"(?:el|la|los|las)?\s*\d", t[m.end():]):
+            continue
+        # Solo separa frases si lo que sigue empieza otra cláusula o complemento.
+        if not re.match(r"(?:el|la|los|las|de|del|se|por|para|otras|otros|medidas)\b", t[m.end():], re.I):
+            continue
+        cortes.add(m.start())
+    for m in re.finditer(r"\spara\s", t):
+        cortes.add(m.start())
+    return sorted(c for c in cortes if c > 0)
+
+
+def titulo_corto_rdl(numero: str, titulo: str, max_len: int = _LIMITE_TITULO_CORTO) -> str:
+    """Título breve determinista: «RDL N/AAAA: » + el asunto entero del título oficial,
+    sin el prefijo «Real Decreto-ley N/AAAA, de …,» ni «por el que se».
+
+    Si el asunto supera max_len, se corta solo en un límite natural (coma, «y»,
+    «para») que deja una frase completa, sin puntos suspensivos. Nunca añade palabras."""
     m = re.search(r"(\d+/\d{4})", str(numero or ""))
     pref = f"RDL {m.group(1)}" if m else str(numero or "RDL").strip()
     t = " ".join(str(titulo or "").split()).rstrip(".")
-    t = _RE_RDL_PREF.sub("", t, count=1).strip()
-    t = _RE_RDL_APROB.sub("", t)
-    t = _RE_RDL_TREF.sub("", t)
-    t = re.sub(r"\bEstatuto Básico del Empleado Público\b", "EBEP", t)
-    t = _RE_RDL_BOILER.sub("", t, count=1).strip()
-    t = re.sub(r"\s+,", ",", t)
-    t = re.sub(r"\s{2,}", " ", t).strip(" ,;.")
+    t = _RE_RDL_PREFIJO_FECHA.sub("", t, count=1).strip()
+    t = _RE_RDL_CONECTOR.sub("", t, count=1).strip()
+    t = re.sub(r"\s+,", ",", t).strip(" ,;.")
     if not t:
         return pref
-    t = t[0].upper() + t[1:]
     if len(t) > max_len:
-        palabras = t[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:").split()
-        while len(palabras) > 3 and palabras[-1].lower().rstrip(",;:") in _PREPOS_FINAL:
-            palabras.pop()
-        t = " ".join(palabras).rstrip(" ,;:") + "…"
+        cortes = [c for c in _limites_naturales(t) if c <= max_len]
+        # No dejar la frase colgando en una conjunción o preposición.
+        cortes = [c for c in cortes
+                  if t[:c].rstrip(" ,;:").split()[-1].lower() not in _PREPOS_FINAL]
+        if cortes:
+            corte = cortes[-1]
+            # Si el último tramo empieza por «y»/«e», es un complemento que
+            # necesita lo que sigue: se corta antes de esa conjunción.
+            previos = [c for c in _limites_naturales(t) if c < corte]
+            inicio = (previos[-1] + 1) if previos else 0
+            tramo = t[inicio:corte].lstrip(" ,;: ")
+            if tramo.lower().startswith(("y ", "e ")):
+                corte = previos[-1] if previos else corte
+            t = t[:corte].rstrip(" ,;:")
     return f"{pref}: {t}"
 
 
@@ -185,7 +224,7 @@ def render_decretos_sd(datos: dict | None, votos: dict | None, votacion_url, nor
         return (
             '<li class="dl-fila sd-dl-fila">'
             f'<p class="dl-tit sd-dl-tit">{tit_html}</p>'
-            f'<p class="dl-est sd-dl-est">{estado}' + (f' · {boe_txt}' if boe_txt else '') + '</p>'
+            f'<p class="dl-est sd-dl-est">{estado}' + (f' {boe_txt}' if boe_txt else '') + '</p>'
             '<details class="sd-dl-det">'
             '<summary>Título oficial y fuente</summary>'
             f'<p class="sd-dl-oficial">{_esc(r.get("titulo") or "")}</p>'
@@ -804,6 +843,16 @@ def _limpiar_ultimas_votaciones(html_raw: str) -> str:
         r'<span class="sd-no-partir">\1&nbsp;<span aria-hidden="true">→</span></span></a>',
         h,
     )
+    # El enlace es flex: un texto suelto junto a un <span> pierde el espacio que
+    # los separa. Se envuelve todo el contenido en un único <span>.
+    def _envolver(m):
+        if 'class="sd-enlace-txt"' in m.group(2):
+            return m.group(0)
+        return m.group(1) + '<span class="sd-enlace-txt">' + m.group(2) + "</span>" + m.group(3)
+    def _pie(m):
+        interior = re.sub(r"(<a\b[^>]*>)((?:(?!</a>).)*?)(</a>)", _envolver, m.group(2), flags=re.S)
+        return m.group(1) + interior + m.group(3)
+    h = re.sub(r'(<p class="vt-pie">)(.*?)(</p>)', _pie, h, flags=re.S)
     return h
 
 

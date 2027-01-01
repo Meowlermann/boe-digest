@@ -2329,3 +2329,107 @@ body.sd {
     margin-top: auto;
   }
 }
+
+/* ---------------------------------------- Fase 3 v3: ajustes informe 102 */
+
+/* Enlaces flex con texto y <span>: el contenido va en un único contenedor. */
+.sd .sd-enlace-txt {
+  display: inline;
+}
+
+/* Leyenda justo debajo del hemiciclo en móvil y tableta, compacta. */
+@media (max-width: 1039px) {
+  .sd-portada .sd-sala-panel {
+    order: 1;
+    padding-bottom: 6px;
+  }
+  .sd-portada .sd-sala-leyenda-bloque {
+    order: 2;
+    gap: 4px;
+    padding: 6px var(--sd-sp-4) 10px;
+    border-top: 0;
+    border-bottom: 1px solid var(--sd-filete-fuerte);
+  }
+  .sd-portada .sd-lector-panel {
+    order: 3;
+  }
+  .sd-portada .sd-sala-leyenda-bloque .sd-g-leyenda {
+    gap: 2px 12px;
+    font-size: 0.6875rem;
+  }
+  .sd-portada .sd-sala-leyenda-bloque .sd-g-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .sd-portada .sd-sala-leyenda-bloque .sd-sala-acciones {
+    padding-top: 4px;
+    gap: 0 var(--sd-sp-3);
+  }
+  .sd-portada .sd-sala-leyenda-bloque .sd-enlace-dir {
+    font-size: var(--sd-texto-xs);
+  }
+  .sd-portada .sd-sala-cab-lin {
+    gap: 0;
+  }
+  .sd-portada .sd-sala-cab-lin .sd-sala-h {
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid var(--sd-separador);
+  }
+}
+
+/* Referencia del BOE: el separador va unido a la referencia. */
+.sd-portada .sd-dl-est .dl-boe {
+  white-space: nowrap;
+}
+
+/* Navegación móvil: el siguiente elemento se desvanece antes del borde. */
+@media (max-width: 767px) {
+  .sd .sd-cabecera .sd-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 84px), transparent calc(100% - 12px));
+    mask-image: linear-gradient(to right, #000 calc(100% - 84px), transparent calc(100% - 12px));
+  }
+}
+
+/* Escritorio: «Lo que te cambia» con flechas alineadas arriba y columnas separadas;
+   banda «La edición» repartida sin hueco amplio antes de «Ayer». */
+@media (min-width: 1040px) {
+  .sd-portada .sd-b-dossier .sd-dossier-lista {
+    gap: 0;
+  }
+  .sd-portada .sd-b-dossier .sd-dossier-lista li {
+    padding-inline: var(--sd-sp-5);
+    border-left: 1px solid var(--sd-filete-fuerte);
+  }
+  .sd-portada .sd-b-dossier .sd-dossier-lista li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .sd-portada .sd-b-dossier .sd-dossier-lista li:last-child {
+    padding-right: 0;
+  }
+  .sd-portada .sd-b-dossier .sd-dossier-a {
+    align-items: start;
+  }
+  .sd-portada .sd-b-dossier .sd-dossier-f {
+    grid-row: 1;
+    align-self: start;
+    line-height: 1.54;
+  }
+  .sd-portada .sd-franja-in {
+    justify-content: space-between;
+  }
+  .sd-portada .sd-franja-fin {
+    margin-left: 0;
+  }
+}
+
+/* Escritorio: menos aire en «Lo más consultado» para que las columnas acaben a menos de 200 px. */
+@media (min-width: 1040px) {
+  .sd-portada .sd-b-consultado .sd-cons-a {
+    padding-block: 4px;
+  }
+  .sd-portada .sd-b-consultado {
+    padding-top: var(--sd-sp-4);
+  }
+}
