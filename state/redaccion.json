@@ -20817,9 +20817,184 @@
    ],
    "modelo": "gemini-3.5-flash",
    "fecha": "2027-01-01"
+  },
+  "BOE-A-2027-104": {
+   "huella": "c428e99248cd8834",
+   "fuente": "2f94bcc419c021e0",
+   "titular": "La Audiencia Nacional repartirá por semanas las medidas cautelares sobre asilo",
+   "entradilla": "La Sala de lo Contencioso-Administrativo de la Audiencia Nacional distribuye por turnos semanales entre sus secciones las solicitudes cautelares de protección internacional.",
+   "claves": [
+    "Las medidas cautelares sobre protección internacional se repartirán semanalmente entre las diferentes secciones de la Sala de lo Contencioso-Administrativo.",
+    "El nuevo sistema se inició el lunes 30 de noviembre con la Sección Séptima, seguida el 7 de diciembre por la Sección Octava y el 14 de diciembre por la Sección Primera.",
+    "El acuerdo deja sin efecto la regulación previa de reparto fijada el 21 de octubre de 2026."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-106": {
+   "huella": "9f4835bb404c9977",
+   "descartado": "nombre «Orgánica» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2027-107": {
+   "huella": "e6de2c891a58ef6b",
+   "fuente": "06203e8bd557e166",
+   "titular": "El TSJ de Andalucía reasigna apelaciones de extranjería a la Sección Cuarta",
+   "entradilla": "La Sala de lo Contencioso-Administrativo reorganiza la distribución de recursos de apelación acumulados entre 2024 y 2026 sobre responsabilidad patrimonial y extranjería.",
+   "claves": [
+    "La Sección Cuarta asumirá los recursos de apelación en materia de responsabilidad patrimonial de 2025 y los terminados en 2, 4 y 9 de los años 2024 a 2026.",
+    "Los recursos de extranjería del año 2024 terminados en 3 de la Sección Primera pasan también a ser tramitados por la Sección Cuarta.",
+    "Las apelaciones terminadas en 3 sobre expulsiones de extranjeros se distribuirán en autorrefuerzo voluntario a los magistrados de otras secciones que completen su cupo mensual."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-108": {
+   "huella": "691c6574bf4c92f0",
+   "fuente": "613badbd3fd55d48",
+   "titular": "El TSJ de Asturias fija el reparto de asuntos contenciosos entre sus dos secciones",
+   "entradilla": "La Sala de lo Contencioso-Administrativo del Tribunal Superior de Justicia de Asturias establece la distribución de asuntos y materias entre la Sección Primera y la Sección Segunda.",
+   "claves": [
+    "La Sección Primera tramitará los asuntos de personal, subvenciones, contratación, expropiación forzosa y la extranjería no vinculada a sanciones.",
+    "La Sección Segunda asumirá los recursos sobre tributos, urbanismo, asuntos laborales y de Seguridad Social, además de las sanciones de extranjería.",
+    "Los recursos contencioso-electorales y las cuestiones sobre el derecho de reunión se repartirán indistintamente entre ambas secciones.",
+    "Prevalecerá el criterio de la materia sobre la Administración autora del acto cuando un asunto pueda corresponder a distintas secciones."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-109": {
+   "huella": "a0b468540c3608c8",
+   "fuente": "42c7a1310783c0dd",
+   "titular": "Opción Legal gestionará una subvención de la AECID a la justicia de paz en Colombia",
+   "entradilla": "La entidad colombiana actuará como colaboradora en la ejecución del proyecto de apoyo y consolidación de la Jurisdicción Especial para la Paz en Colombia.",
+   "claves": [
+    "La Corporación Opción Legal asumirá las funciones de entidad colaboradora para gestionar los fondos transferidos por la agencia de cooperación española.",
+    "Los fondos financiarán la IV fase de la intervención dedicada a fortalecer el trabajo y la misión de la Jurisdicción Especial para la Paz."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-111": {
+   "huella": "5f3833edc6a3b115",
+   "fuente": "37535dd68af220f2",
+   "titular": "Justicia obliga a un registrador de Cambrils a responder a peticiones por burofax",
+   "entradilla": "La Dirección General de Seguridad Jurídica concluye que el burofax con constancia fehaciente es un medio válido para solicitar publicidad registral y exige al registrador emitir una respuesta motivada.",
+   "claves": [
+    "El organismo da la razón a la solicitante tras la falta de contestación del registro a una petición formal remitida por burofax el 29 de abril de 2026.",
+    "La resolución precisa que el burofax con identificación del remitente es válido para pedir publicidad formal, mientras que el correo electrónico ordinario no lo es.",
+    "El registrador de Cambrils-Mont-roig del Camp deberá resolver sobre cada petición deducida mediante una calificación motivada con firma electrónica."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-112": {
+   "huella": "d2384d7b0ad86407",
+   "fuente": "5182cd1ad203bf77",
+   "titular": "Un propietario en San Bartolomé de Tirajana frena la cesión turística de su finca",
+   "entradilla": "El dueño de una subfinca privativa formula un apercibimiento registral para evitar que empresas gestoras le impongan un régimen de explotación turística sin su consentimiento.",
+   "claves": [
+    "El titular declara no haber otorgado ningún contrato ni autorización a terceras empresas para la comercialización turística de su inmueble privativo.",
+    "El escrito advierte de que cualquier intento de anotar una vinculación turística forzosa sin consentimiento expreso vulnerará el principio de tracto sucesivo.",
+    "El interesado exige ser notificado fehacientemente en caso de que cualquier sociedad pretenda inscribir gravámenes o limitaciones sobre la finca matriz."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-113": {
+   "huella": "920a0d2ae2850cf2",
+   "fuente": "587024eae9acf9f3",
+   "titular": "Un notario recurre la suspensión de una escritura de herencia pactada en Elda",
+   "entradilla": "El notario defiende la validez de la escritura en la que las herederas acordaron entregar a una hija preterida una parte superior a la legítima estricta para evitar litigios.",
+   "claves": [
+    "La registradora de Elda n.º 1 suspendió el registro al considerar que a la hija omitida intencionadamente en el testamento solo podía corresponderle la legítima estricta.",
+    "El notario de Petrer interpuso recurso argumentando que los herederos son libres de acordar una distribución patrimonial diferente para evitar acudir a los tribunales.",
+    "La calificación negativa concedió una prórroga de 60 días en la vigencia del asiento de presentación a partir de su última notificación."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-133": {
+   "huella": "95b711137d339fe5",
+   "fuente": "cc45a53ea1995208",
+   "titular": "Un titular rechaza la vinculación turística de su inmueble en San Bartolomé",
+   "entradilla": "El dueño de una finca en San Bartolomé de Tirajana solicita al registro hacer constar su negativa expresamente previa a cualquier pretensión de explotación por terceros.",
+   "claves": [
+    "El compareciente declara ser titular exclusivo de la finca registral 4.596 y niega haber cedido derechos de explotación turística a ninguna mercantil.",
+    "El propietario fundamenta que la legislación canaria requiere un título otorgado por el dueño antes de explotar un inmueble privativo.",
+    "El escrito exige la notificación previa ante la presentación de cualquier título que busque inscribir la adscripción turística de la finca matriz."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-134": {
+   "huella": "3fc18ce1a66cfa84",
+   "descartado": "cifra «31000» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2027-135": {
+   "huella": "e2f2163b33566663",
+   "fuente": "e9ac2b96f6f0675c",
+   "titular": "Defensa declara de interés general el campo de pruebas del Cetedex en Jaén",
+   "entradilla": "La decisión afecta al proyecto del Centro Tecnológico de Desarrollo y Experimentación en el municipio jiennense por su impacto directo en la Defensa Nacional.",
+   "claves": [
+    "El Ministerio de Defensa otorga la calificación de interés general al proyecto del Campo de Pruebas Avanzadas en Jaén a propuesta del INTA.",
+    "La declaración de interés general para la defensa exime al proyecto de los trámites habituales de control preventivo municipal de obras.",
+    "Contra la orden ministerial se podrá interponer un recurso contencioso-administrativo ante la Audiencia Nacional en el plazo de dos meses."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-136": {
+   "huella": "13a1d1e018f5eec2",
+   "fuente": "55e4eb07652d2af4",
+   "titular": "La Policía Local de Calvià se suma al sistema estatal contra la violencia de género",
+   "entradilla": "El Ayuntamiento de Calvià firma un convenio con la Secretaría de Estado de Seguridad para compartir la base de datos de protección y evaluación de riesgos de las víctimas.",
+   "claves": [
+    "El acuerdo habilita la integración del cuerpo de seguridad municipal en el Sistema de Seguimiento Integral de los casos de Violencia de Género.",
+    "La medida persigue realizar una valoración objetiva del riesgo que sufren las víctimas y coordinar las actuaciones entre administraciones.",
+    "La colaboración se enmarca en la Ley Orgánica de Medidas de Protección Integral contra la Violencia de Género y el catálogo de medidas del Gobierno."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-137": {
+   "huella": "cac6494396bebb47",
+   "fuente": "42df945c07365a09",
+   "titular": "La Policía Local de Arona se suma al sistema estatal contra la violencia de género",
+   "entradilla": "La Secretaría de Estado de Seguridad y el Ayuntamiento de Arona acuerdan la integración de la policía municipal en la red de seguimiento y protección de las víctimas.",
+   "claves": [
+    "La Policía Local de Arona tendrá acceso al sistema común de datos de las Fuerzas y Cuerpos de Seguridad para hacer un seguimiento individualizado de las víctimas.",
+    "El convenio busca mejorar la prevención ante nuevas agresiones mediante la evaluación objetiva del riesgo en el entorno familiar.",
+    "El acuerdo da continuidad a las competencias en seguridad ciudadana asignadas a las entidades locales en la normativa de violencia de género."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
+  },
+  "BOE-A-2027-138": {
+   "huella": "7ac2415212f4a64f",
+   "descartado": "cifra «32110» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2027-139": {
+   "huella": "b0e407642831965a",
+   "descartado": "cifra «64» que no está en el texto oficial",
+   "intentos": 1
+  },
+  "BOE-A-2027-140": {
+   "huella": "8b36554001514c88",
+   "fuente": "d016dba95d9383eb",
+   "titular": "La Autoridad Portuaria de Melilla reorganiza sus delegaciones de competencias",
+   "entradilla": "El Consejo de Administración ratifica un listado actualizado de competencias delegadas y anula las que no figuren expresamente en él.",
+   "claves": [
+    "El Consejo de Administración ratificó las atribuciones delegadas recogidas en el primer anexo del acuerdo y dejó sin efecto todas las anteriores no incluidas.",
+    "Toda resolución que haga uso de las facultades delegadas deberá hacer mención expresa al acuerdo publicado en el Boletín Oficial del Estado."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
   }
  },
  "uso": {
-  "2027-01-01": 3
+  "2027-01-02": 2
  }
 }

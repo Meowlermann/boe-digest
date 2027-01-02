@@ -3,12 +3,18 @@
   "modo": "diario",
   "fecha": "2027-01-02",
   "graves": 0,
-  "avisos": 1,
+  "avisos": 2,
   "hallazgos": [
     {
       "nivel": "aviso",
-      "comprobacion": "titulares",
-      "detalle": "No hay edición del 2027-01-02.",
+      "comprobacion": "duplicados",
+      "detalle": "[boe] titular repetido del 2026-12-26: «RESOLUCIÓN, DE LA DIRECCIÓN GENERAL DE SEGURIDAD JURÍDICA Y FE PÚBLICA, EN EL RECURSO INTERPUESTO».",
+      "fichero": "data/2027-01-02.json"
+    },
+    {
+      "nivel": "aviso",
+      "comprobacion": "duplicados",
+      "detalle": "[boe] titular repetido del 2027-01-01: «DENIEGA LA PRÁCTICA DE UN ASIENTO DE PRESENTACIÓN: CALIFICACIÓN DEL REGISTRADOR DE LA PROPIEDAD DE SAN BARTOLOMÉ».",
       "fichero": "data/2027-01-02.json"
     }
   ]
