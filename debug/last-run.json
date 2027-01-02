@@ -1,5 +1,5 @@
 {
-  "inicio": "2027-01-02T06:40:55.607785+00:00",
+  "inicio": "2027-01-02T12:35:04.207055+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270102",
@@ -10,41 +10,6 @@
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270102",
       "status": 200,
       "bytes": 195163
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-97",
-      "status": 200,
-      "bytes": 134877
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-98",
-      "status": 200,
-      "bytes": 19780
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-99",
-      "status": 200,
-      "bytes": 134932
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-100",
-      "status": 200,
-      "bytes": 29428
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-101",
-      "status": 200,
-      "bytes": 63180
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-102",
-      "status": 200,
-      "bytes": 14971
-    },
-    {
-      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-103",
-      "status": 200,
-      "bytes": 61284
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
@@ -154,7 +119,7 @@
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;d55ec817&#46;1798872065&#46;a2fa170 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;d55ec817&#46;1798872065&#46;a2fa170</P> </BODY> </HTML>"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;cd94d817&#46;1798893307&#46;1ead34e5 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;cd94d817&#46;1798893307&#46;1ead34e5</P> </BODY> </HTM"
   },
   "resumen": {
     "boe_entradas": 46,
@@ -166,5 +131,5 @@
     "DELEGACIÓN DE COMPETENCIAS — menos de cinco palabras"
   ],
   "semanas": [],
-  "fin": "2027-01-02T06:41:23.184632+00:00"
+  "fin": "2027-01-02T12:35:26.025397+00:00"
 }

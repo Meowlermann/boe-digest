@@ -20833,8 +20833,8 @@
   },
   "BOE-A-2027-106": {
    "huella": "9f4835bb404c9977",
-   "descartado": "nombre «Orgánica» que no está en el texto oficial",
-   "intentos": 1
+   "descartado": "acaba en el número «2027» sin decir de qué",
+   "intentos": 3
   },
   "BOE-A-2027-107": {
    "huella": "e6de2c891a58ef6b",
@@ -20929,8 +20929,16 @@
   },
   "BOE-A-2027-134": {
    "huella": "3fc18ce1a66cfa84",
-   "descartado": "cifra «31000» que no está en el texto oficial",
-   "intentos": 1
+   "fuente": "27371c1a4d0ebb0e",
+   "titular": "Defensa aporta hasta 31.000,00 euros al prorrogar a 2027 su convenio con la UCM",
+   "entradilla": "El Ministerio de Defensa y la Universidad Complutense de Madrid amplían por un año su acuerdo de actividades docentes e investigadoras e incluyen la financiación para el ejercicio 2027.",
+   "claves": [
+    "La aportación económica máxima del Ministerio de Defensa para el ejercicio 2027 será de 31.000,00 euros, con cargo a la aplicación presupuestaria 14.02.121N.1.226.06.",
+    "La Universidad Complutense de Madrid financiará su parte con los ingresos generados por las tasas académicas.",
+    "Las labores de gestión del profesorado y personal administrativo se estiman en 16.100,00 euros por año, y las del personal becario en 5.500,00 euros."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
   },
   "BOE-A-2027-135": {
    "huella": "e2f2163b33566663",
@@ -20973,13 +20981,30 @@
   },
   "BOE-A-2027-138": {
    "huella": "7ac2415212f4a64f",
-   "descartado": "cifra «32110» que no está en el texto oficial",
-   "intentos": 1
+   "fuente": "e20a43ac6e31cc31",
+   "titular": "El IGN y el ICGC destinarán 348.072,40 euros al vuelo fotogramétrico de Cataluña",
+   "entradilla": "El Instituto Geográfico Nacional y el Institut Cartogràfic i Geològic de Catalunya aprueban un convenio para realizar un vuelo fotogramétrico y obtener la ortofoto expedita sobre el territorio catalán.",
+   "claves": [
+    "El presupuesto total del proyecto asciende a 348.072,40 euros IVA incluido, calculado a razón de 10,84 euros por kilómetro cuadrado.",
+    "El IGN y el ICGC cofinanciarán al 50% los trabajos, aportando el IGN un importe máximo de 174.036,20 euros.",
+    "El vuelo fotogramétrico digital y la ortofoto expedita cubrirán una superficie total de 32.110,00 km 2 de la comunidad autónoma.",
+    "La entrega final de los datos del vuelo fotogramétrico se realizará dentro de los tres meses posteriores a su finalización y no más tarde del 31 de octubre de 2027."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
   },
   "BOE-A-2027-139": {
    "huella": "b0e407642831965a",
-   "descartado": "cifra «64» que no está en el texto oficial",
-   "intentos": 1
+   "fuente": "55a69696cdd36c35",
+   "titular": "Adif financia la renovación del ramal ferroviario de la Zona Franca de Barcelona",
+   "entradilla": "Adif, el Consorcio de la Zona Franca y la Autoridad Portuaria de Barcelona modifican su convenio para adaptar el presupuesto de renovación e integración del ramal C/4 en el Corredor Mediterráneo.",
+   "claves": [
+    "Adif financiará y ejecutará el proyecto de renovación del ramal ferroviario de la C/4 con un presupuesto aproximado de 6.454.576,93 euros.",
+    "Las obras incluyen la renovación de una de las dos vías actuales con tecnología de tres carriles para anchos Estándar Europeo e Ibérico.",
+    "Las actuaciones se llevarán a cabo para integrar el tráfico de mercancías en el Corredor Mediterráneo hasta que entre en servicio el nuevo acceso al puerto."
+   ],
+   "modelo": "gemini-3.5-flash",
+   "fecha": "2027-01-02"
   },
   "BOE-A-2027-140": {
    "huella": "8b36554001514c88",
@@ -20995,6 +21020,6 @@
   }
  },
  "uso": {
-  "2027-01-02": 2
+  "2027-01-02": 4
  }
 }
