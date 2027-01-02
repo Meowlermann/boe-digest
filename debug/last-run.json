@@ -1,28 +1,135 @@
 {
-  "inicio": "2027-01-02T12:43:10.325926+00:00",
+  "inicio": "2027-01-02T15:25:54.851695+00:00",
   "peticiones": [
     {
       "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270102",
-      "status": "HTTPSConnectionPool(host='www.boe.es', port=443): Max retries exceeded with url: /datosabiertos/api/boe/sumario/20270102"
+      "status": 200,
+      "bytes": 195163
+    },
+    {
+      "url": "https://www.boe.es/datosabiertos/api/boe/sumario/20270102",
+      "status": 200,
+      "bytes": 195163
     },
     {
       "url": "https://www.congreso.es/es/opendata/intervenciones",
       "status": 403
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-104",
+      "status": 200,
+      "bytes": 16005
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-106",
+      "status": 200,
+      "bytes": 43681
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-107",
+      "status": 200,
+      "bytes": 16238
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-108",
+      "status": 200,
+      "bytes": 20340
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-109",
+      "status": 200,
+      "bytes": 46412
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-111",
+      "status": 200,
+      "bytes": 62730
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-112",
+      "status": 200,
+      "bytes": 56037
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-113",
+      "status": 200,
+      "bytes": 54821
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-133",
+      "status": 200,
+      "bytes": 56017
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-134",
+      "status": 200,
+      "bytes": 24581
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-135",
+      "status": 200,
+      "bytes": 15840
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-136",
+      "status": 200,
+      "bytes": 37445
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-137",
+      "status": 200,
+      "bytes": 37432
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-138",
+      "status": 200,
+      "bytes": 160342
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-139",
+      "status": 200,
+      "bytes": 42420
+    },
+    {
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2027-140",
+      "status": 200,
+      "bytes": 28430
     }
   ],
-  "boe_error": "la API de datos abiertos del BOE no respondió para el 2027-01-02 (último estado: HTTPSConnectionPool(host='www.boe.es', port=443): Max retries exceeded with url: /datosabiertos/api/boe/sumario/20270102) en https://www.boe.es/datosabiertos/api/boe/sumario/20270102",
+  "nombramientos": {
+    "fecha": "2027-01-02",
+    "fuente": "api",
+    "incluidos": 2,
+    "descartes": {
+      "sin nombre propio": 2,
+      "II.B: sin nombre propio": 9
+    }
+  },
+  "provincias": {
+    "fecha": "2027-01-02",
+    "incluidos": 15,
+    "descartes": {}
+  },
+  "empleo": {
+    "fecha": "2027-01-02",
+    "incluidos": 9
+  },
   "403": {
     "url": "https://www.congreso.es/es/opendata/intervenciones",
     "server": "",
     "via": "",
     "set_cookie": "",
-    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;4e951eb8&#46;1798894021&#46;e72fa717 <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;4e951eb8&#46;1798894021&#46;e72fa717</P> </BODY> </HTM"
+    "cuerpo": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;congreso&#46;es&#47;es&#47;opendata&#47;intervenciones\" on this server.<P> Reference&#32;&#35;18&#46;4e951eb8&#46;1798903558&#46;e8b6a2cf <P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;4e951eb8&#46;1798903558&#46;e8b6a2cf</P> </BODY> </HTM"
   },
   "resumen": {
-    "boe_entradas": 0,
+    "boe_entradas": 46,
     "congreso_piezas": 0,
     "senado_docs": 0
   },
+  "titulares_descartados": [
+    "DELEGACIÓN DE COMPETENCIAS — menos de cinco palabras",
+    "DELEGACIÓN DE COMPETENCIAS — menos de cinco palabras"
+  ],
   "semanas": [],
-  "fin": "2027-01-02T12:47:04.774084+00:00"
+  "fin": "2027-01-02T15:26:16.784131+00:00"
 }
